@@ -1,0 +1,122 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import { entryCount, provinces } from '../lib/postcode';
+import '../styles/postcode.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+
+const modes = [
+  { id: 'region', label: zh ? '按地区查邮编' : 'By place' },
+  { id: 'code', label: zh ? '按邮编查地区' : 'By postcode' }
+];
+---
+
+<section class="postcode" data-postcode data-locale={locale}>
+
+  <div class="postcode-tabs" data-mode role="tablist">
+    {modes.map((mode, index) => (
+      <button
+        type="button"
+        role="tab"
+        data-mode-value={mode.id}
+        class:list={{ 'is-active': index === 0 }}
+        aria-selected={index === 0 ? 'true' : 'false'}
+      >
+        {mode.label}
+      </button>
+    ))}
+  </div>
+
+  <!-- 地区 → 邮编：三级联动，避免自由输入带来的写法差异与错别字 -->
+  <div class="postcode-panel" data-panel="region">
+    <div class="postcode-selects">
+      <label class="postcode-field">
+        <span>{zh ? '省 / 直辖市' : 'Province'}</span>
+        <select data-province></select>
+      </label>
+      <label class="postcode-field">
+        <span>{zh ? '市' : 'City'}</span>
+        <select data-city></select>
+      </label>
+      <label class="postcode-field">
+        <span>{zh ? '区 / 县' : 'District'}</span>
+        <select data-county></select>
+      </label>
+    </div>
+
+    <div class="postcode-answer" data-answer>
+      <span class="postcode-answer-label" data-answer-label></span>
+      <strong class="postcode-answer-value" data-answer-value></strong>
+      <button class="text-button" type="button" data-answer-copy hidden>{zh ? '复制邮编' : 'Copy'}</button>
+    </div>
+
+    <div class="postcode-table-wrap">
+      <table class="postcode-table">
+        <thead>
+          <tr>
+            <th>{zh ? '省 / 直辖市' : 'Province'}</th>
+            <th>{zh ? '市' : 'City'}</th>
+            <th>{zh ? '区 / 县' : 'District'}</th>
+            <th>{zh ? '邮编' : 'Postcode'}</th>
+          </tr>
+        </thead>
+        <tbody data-region-rows></tbody>
+      </table>
+    </div>
+    <p class="postcode-note" data-region-note></p>
+  </div>
+
+  <!-- 邮编 → 地区：反查，仍需要一个输入框，因为邮编无法用下拉穷举 -->
+  <div class="postcode-panel" data-panel="code" hidden>
+    <form class="postcode-form" data-code-form novalidate>
+      <label class="sr-only" for="postcode-code">{zh ? '邮政编码' : 'Postcode'}</label>
+      <input
+        id="postcode-code"
+        data-code-input
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        spellcheck="false"
+        maxlength="6"
+        placeholder="100093"
+        value="100093"
+      />
+      <button class="button-primary" type="submit">{zh ? '查询' : 'Search'}</button>
+    </form>
+
+    <p class="postcode-error" data-code-error hidden></p>
+
+    <p class="postcode-answer" data-code-answer hidden>
+      <span class="postcode-answer-label" data-code-answer-label></span>
+      <strong class="postcode-answer-value" data-code-answer-value></strong>
+    </p>
+
+    <div class="postcode-table-wrap">
+      <table class="postcode-table">
+        <thead>
+          <tr>
+            <th>{zh ? '省 / 直辖市' : 'Province'}</th>
+            <th>{zh ? '市' : 'City'}</th>
+            <th>{zh ? '区 / 县' : 'District'}</th>
+            <th>{zh ? '邮编' : 'Postcode'}</th>
+          </tr>
+        </thead>
+        <tbody data-code-rows></tbody>
+      </table>
+    </div>
+    <p class="postcode-note" data-code-note></p>
+  </div>
+
+  <p class="postcode-foot">
+    {zh
+      ? `数据来自 chinese-postcode 项目（ISC 许可），共 ${entryCount} 条，覆盖 ${provinces().length} 个省级单位、344 个市，定位到区县一级。两处局限请留意：每个区县只收录一个代表邮编（北京朝阳区既有 100020 也有 100102，本表是 100102）；区划是若干年前的快照，含少量已撤销的区（如 2010 年并入东城区的崇文区）。邮编本身极少变动，但区划名称可能过时，正式寄件请以邮政官方为准。`
+      : `Data from the chinese-postcode project (ISC): ${entryCount} rows across ${provinces().length} province-level units and 344 cities, down to district level. Two limitations: each district contributes a single representative postcode (Chaoyang in Beijing has both 100020 and 100102; this table lists 100102), and the district list is a snapshot that still contains a few abolished districts (Chongwen, merged into Dongcheng in 2010). Postcodes rarely change, but names may be stale — for anything official, check with China Post.`}
+  </p>
+</section>
+
+<script>
+  import '../scripts/postcode';
+</script>

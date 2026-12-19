@@ -1,0 +1,174 @@
+/* 工具页评论区。 */
+
+.cmt { display: grid; gap: .9rem; margin-top: 1.4rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
+
+.cmt-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.cmt-head h2 {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  margin: 0;
+  color: var(--muted);
+  font: 700 .74rem/1.4 var(--font-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.cmt-head h2 .tool-icon { width: .95rem; height: .95rem; color: var(--accent); }
+.cmt-count { color: var(--line-strong); }
+.cmt-identity { display: inline-flex; align-items: center; gap: .4rem; color: var(--body); font-size: .76rem; }
+
+/* ---- 头像：首个文字图，圆形 ---- */
+.cmt-avatar-img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.cmt-avatar { position: relative; overflow: hidden;
+  display: inline-grid;
+  width: 1.7rem;
+  height: 1.7rem;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  font: 700 .78rem/1 var(--font-ui);
+  flex: none;
+  user-select: none;
+}
+.cmt-identity .cmt-avatar { width: 1.4rem; height: 1.4rem; font-size: .7rem; }
+
+/* ---- 发表区 ---- */
+.cmt-composer { display: grid; gap: .5rem; }
+.cmt-reply-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  justify-self: start;
+  padding: .15rem .5rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: .72rem;
+}
+/*
+ * 高度必须显式给：global.css 里 `textarea { min-height: 16rem }` 是给工具编辑器的，
+ * 评论框会白继承它（实测被顶到 256px，看起来像「一大块空白」）。
+ * 8rem = 原来的一半，仍可纵向拖拽放大。
+ */
+.cmt-input {
+  width: 100%;
+  height: 8rem;
+  min-height: 8rem;
+  padding: .6rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: .84rem/1.6 var(--font-ui);
+  resize: vertical;
+}
+.cmt-input:focus-visible { border-color: var(--accent); }
+.cmt-composer-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.cmt-counter { color: var(--muted); font: .7rem/1.4 var(--font-mono); }
+.cmt-notice { color: var(--danger); font-size: .74rem; margin-left: auto; }
+.cmt-composer-foot .button-primary { margin-left: auto; }
+.cmt-notice:not([hidden]) + .button-primary { margin-left: .4rem; }
+
+.cmt-hint { margin: 0; color: var(--accent); font-size: .74rem; }
+.cmt-failed { margin: 0; color: var(--danger); font-size: .76rem; }
+
+/* 圆形 loading：静态骨架先渲染出来，只有数据是异步的 */
+.cmt-loading { display: flex; align-items: center; gap: .45rem; margin: 0; color: var(--muted); font-size: .76rem; }
+.cmt-spinner {
+  width: .85rem;
+  height: .85rem;
+  border: 2px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: cmt-spin .8s linear infinite;
+}
+@keyframes cmt-spin { to { transform: rotate(360deg); } }
+.cmt-empty { margin: 0; color: var(--muted); font-size: .78rem; }
+
+/* ---- 列表 ---- */
+.cmt-list { display: grid; gap: .8rem; margin: 0; padding: 0; list-style: none; }
+.cmt-item {
+  display: grid;
+  gap: .35rem;
+  padding: .7rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.cmt-item-head { display: flex; align-items: center; gap: .55rem; }
+.cmt-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem; min-width: 0; }
+.cmt-meta strong { color: var(--text); font-size: .84rem; }
+.cmt-meta time { color: var(--muted); font: .7rem/1.4 var(--font-mono); }
+.cmt-location { color: var(--line-strong); font: .68rem/1.4 var(--font-mono); }
+.cmt-body { margin: 0; color: var(--body); font-size: .86rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cmt-actions { display: flex; gap: .5rem; align-items: center; }
+/* 未登录：一个 GitHub 登录入口 + 一句说明 */
+.cmt-signin { display: grid; gap: .5rem; justify-items: start; }
+.cmt-signin-note { margin: 0; color: var(--muted); font-size: .72rem; line-height: 1.6; max-width: 46rem; }
+.cmt-github { display: inline-flex; align-items: center; gap: .45rem; text-decoration: none; }
+.cmt-identity-name { font-weight: 600; }
+.cmt-rule { margin: .45rem 0 0; color: var(--muted); font-size: .72rem; }
+.cmt-actions .text-button { font-size: .72rem; }
+
+/* 回复不再嵌套：引用块说明它在回复谁，缩进只用来区分层级 */
+.cmt-item[data-is-reply] { background: var(--surface-soft); padding: .5rem .65rem; border-left: 2px solid var(--line); }
+.cmt-item[data-is-reply] .cmt-avatar { width: 1.4rem; height: 1.4rem; font-size: .68rem; }
+.cmt-quote {
+  margin: 0;
+  padding: .3rem .5rem;
+  border-left: 2px solid var(--line);
+  color: var(--muted);
+  font-size: .74rem;
+  line-height: 1.5;
+  /* 父内容只做上下文，太长就截断，不要抢走本条评论的视觉重量 */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.cmt-quote-label { font-weight: 600; }
+.cmt-quote[data-deleted] { font-style: italic; }
+.cmt-delete { color: var(--danger, #c0392b); }
+
+/* ---- 分页 ---- */
+.cmt-pager { display: flex; align-items: center; justify-content: center; gap: .8rem; }
+.cmt-page-info { color: var(--muted); font: .74rem/1.4 var(--font-mono); }
+
+/* ---- 登录/注册弹窗 ---- */
+
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+
+
+
+
+
+  color: var(--muted);
+  font: 700 .68rem/1.4 var(--font-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+  width: 100%;
+  padding: .5rem .6rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font: .84rem/1.5 var(--font-ui);
+}
+
+
+
+@media (max-width: 640px) {
+  .cmt-item[data-is-reply] { padding: .45rem .5rem; }
+  .cmt-composer-foot .button-primary { margin-left: 0; width: 100%; }
+}

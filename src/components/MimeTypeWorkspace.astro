@@ -1,0 +1,85 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import { mimeCount, mimeEntriesOf, mimeGroups } from '../lib/mime-types';
+import '../styles/mime-type.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+---
+
+<section class="mime" data-mime data-locale={locale}>
+
+  <div class="mime-panel">
+    <label class="mime-search">
+      <span>{zh ? '扩展名或 MIME 类型' : 'Extension or MIME type'}</span>
+      <input
+        class="mime-input"
+        type="text"
+        data-mime-input
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        placeholder={zh ? 'json、.png、image/、纯文本…' : 'json, .png, image/, lossless…'}
+      />
+    </label>
+    <div class="mime-match" data-mime-match hidden></div>
+    <p class="mime-summary" data-mime-summary></p>
+  </div>
+
+  <section class="mime-list">
+    <h2>{zh ? `全部 MIME 类型（${mimeCount} 条）` : `All MIME types (${mimeCount})`}</h2>
+
+    <nav class="mime-nav" aria-label={zh ? '类别导航' : 'Category navigation'}>
+      {mimeGroups.map((group) => (
+        <a href={`#mime-${group.category}`} data-nav={group.category}>
+          <span>{group.title[locale]}</span>
+          <em>{mimeEntriesOf(group.category).length}</em>
+        </a>
+      ))}
+    </nav>
+
+    {mimeGroups.map((group) => (
+      <section class="mime-group" id={`mime-${group.category}`} data-group={group.category}>
+        <header class="mime-group-head">
+          <h3>{group.title[locale]}</h3>
+          <p>{group.description[locale]}</p>
+        </header>
+        <div class="mime-table-wrap">
+          <table class="mime-table">
+            <thead>
+              <tr>
+                <th scope="col">{zh ? '扩展名' : 'Extension'}</th>
+                <th scope="col">MIME</th>
+                <th scope="col">{zh ? '说明' : 'Notes'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {mimeEntriesOf(group.category).map((entry) => (
+                <tr data-type={entry.type} data-extensions={entry.extensions.join(' ')}>
+                  <td class="mime-ext">
+                    {entry.extensions.length > 0
+                      ? entry.extensions.map((extension) => <code>.{extension}</code>)
+                      : <span class="mime-none">—</span>}
+                  </td>
+                  <td class="mime-value">
+                    <button class="mime-copy" type="button" data-copy={entry.type} title={t.copy}>
+                      <code>{entry.type}</code>
+                    </button>
+                    {entry.unofficial && <span class="mime-flag">{zh ? '非标准' : 'unofficial'}</span>}
+                  </td>
+                  <td class="mime-note">{entry.note?.[locale] ?? ''}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))}
+  </section>
+</section>
+
+<script>
+  import '../scripts/mime-type';
+</script>

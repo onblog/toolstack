@@ -1,0 +1,132 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import { cronDialects, dialectOrder } from '../lib/cron';
+import '../styles/crontab.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+
+const text = {
+  expression: zh ? 'Crontab 表达式' : 'Cron expression',
+  run: zh ? '查看执行时间' : 'Show run times',
+  field: zh ? '字段' : 'Field',
+  required: zh ? '是否必填' : 'Required',
+  yes: zh ? '是' : 'Yes',
+  no: zh ? '否' : 'No',
+  allowed: zh ? '允许值' : 'Allowed values',
+  specialChars: zh ? '特殊字符' : 'Special characters',
+  notes: zh ? '说明' : 'Notes',
+  presets: zh ? '常用表达式' : 'Common expressions',
+  details: zh ? '语法格式、字段规则与特殊字符' : 'Field layout, rules and special characters',
+  layout: zh ? '字段位置' : 'Field layout',
+  rules: zh ? '字段规则' : 'Field rules',
+  specialTitle: zh ? '特殊字符说明' : 'Special characters',
+  dialectLabel: zh ? 'Crontab 表达式类型' : 'Crontab dialect'
+};
+
+const specials: Array<{ token: string; text: string }> = [
+  { token: '*', text: zh ? '匹配该字段的所有取值，表示不限定。' : 'Matches every value of the field.' },
+  { token: ',', text: zh ? '分隔列表，例如 MON,WED,FRI 表示周一、周三和周五。' : 'Separates a list, for example MON,WED,FRI.' },
+  { token: '-', text: zh ? '定义范围，例如 9-17 表示 9 点到 17 点。' : 'Defines a range, for example 9-17.' },
+  { token: '/', text: zh ? '定义步长，例如 */5 表示每 5 分钟，0-30/10 表示 0 到 30 之间每 10 分钟。' : 'Defines a step, for example */5 or 0-30/10.' },
+  { token: '?', text: zh ? '不指定，仅用于「日」与「星期」中的其中一个字段。' : 'Not specified; used for the day of month or the day of week.' },
+  { token: 'L', text: zh ? 'Last：在「日」中表示当月最后一天，在「星期」中搭配使用，例如 5L 表示当月最后一个周五。' : 'Last: the last day of the month, or with a weekday such as 5L for the last Friday.' },
+  { token: 'W', text: zh ? '最接近给定日期的工作日，例如 15W 表示最接近 15 日的工作日。' : 'The weekday nearest to a given day, for example 15W.' },
+  { token: '#', text: zh ? '当月第 N 个星期几，例如 5#3 表示当月第 3 个周五。' : 'The nth weekday of the month, for example 5#3.' }
+];
+---
+
+<section class="crontab" data-crontab data-locale={locale}>
+
+  <div class="crontab-bar">
+    <div class="crontab-dialects" role="group" aria-label={text.dialectLabel}>
+      {dialectOrder.map((dialect) => (
+        <button class="crontab-dialect" type="button" data-dialect={dialect} aria-pressed={dialect === 'linux' ? 'true' : 'false'}>
+          {cronDialects[dialect].label}
+        </button>
+      ))}
+    </div>
+    <p class="crontab-dialect-note" data-dialect-note>{cronDialects.linux.note[locale]}</p>
+  </div>
+
+  <div class="crontab-input-row">
+    <div class="crontab-input-field">
+      <label for="cron-expression">{text.expression}</label>
+      <input id="cron-expression" class="crontab-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" value={cronDialects.linux.example} />
+    </div>
+    <button class="button-primary crontab-run" type="button" data-crontab-run>{text.run}</button>
+  </div>
+
+  <div class="crontab-fields" data-crontab-fields></div>
+
+  <div class="crontab-presets">
+    <span class="crontab-presets-label">{text.presets}</span>
+    <div class="crontab-chips" data-crontab-presets></div>
+  </div>
+
+  <div class="crontab-alerts" data-crontab-alerts hidden></div>
+
+  <div class="crontab-result" data-crontab-result hidden>
+    <div class="crontab-summary">
+      <span class="crontab-summary-label">{t.result}</span>
+      <strong class="crontab-summary-text" data-crontab-summary></strong>
+    </div>
+    <ol class="crontab-runs" data-crontab-runs></ol>
+    <p class="crontab-empty" data-crontab-empty hidden></p>
+    <div class="crontab-result-actions">
+      <button class="text-button crontab-copy" type="button" data-crontab-copy>
+        {zh ? '复制执行时间' : 'Copy run times'}
+      </button>
+    </div>
+  </div>
+
+  <details class="crontab-details" open>
+    <summary>{text.details}</summary>
+    <div class="crontab-details-body">
+      {dialectOrder.map((dialect) => (
+        <div data-crontab-panel={dialect} hidden={dialect !== 'linux'}>
+          <h3>{text.layout}</h3>
+          <pre class="crontab-diagram">{cronDialects[dialect].diagram[locale].join('\n')}</pre>
+          <h3>{text.rules}</h3>
+          <div class="crontab-table-wrap">
+            <table class="crontab-table">
+              <thead>
+                <tr>
+                  <th scope="col">{text.field}</th>
+                  <th scope="col">{text.required}</th>
+                  <th scope="col">{text.allowed}</th>
+                  <th scope="col">{text.specialChars}</th>
+                  <th scope="col">{text.notes}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {cronDialects[dialect].fields.map((spec) => (
+                  <tr>
+                    <th scope="row">{spec.label[locale]}</th>
+                    <td>{spec.required ? text.yes : text.no}</td>
+                    <td><code>{spec.min}-{spec.max}</code></td>
+                    <td>{spec.specialChars.map((character, index) => <>{index > 0 && ' '}<code>{character}</code></>)}</td>
+                    <td>{spec.note[locale]}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ))}
+
+      <h3>{text.specialTitle}</h3>
+      <ul class="crontab-specials">
+        {specials.map((item) => (
+          <li><code>{item.token}</code> — {item.text}</li>
+        ))}
+      </ul>
+    </div>
+  </details>
+</section>
+
+<script>
+  import '../scripts/crontab';
+</script>

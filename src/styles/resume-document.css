@@ -1,0 +1,236 @@
+/* Resume document styles — paper, body type, the six themes and the print rules.
+ *
+ * This file is deliberately free of any site-level styling and of any selector
+ * outside `.rs-paper` / `.rs-preview`, because the "Export HTML" action inlines
+ * it verbatim into a standalone file. `resume.css` imports it for the tool page,
+ * and `src/scripts/resume.ts` pulls it in with `?raw`.
+ */
+
+/* 794px is 210mm at 96 dpi, and the padding is the 15mm print margin, so the
+   text column measures the same here as it will on the exported page. */
+.rs-paper {
+  width: 794px;
+  margin: 0 auto;
+  padding: 56.7px;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .3);
+}
+
+/* --------------------------------------------------------------- body type */
+
+.rs-preview {
+  font-family: var(--rs-font-family, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif);
+  font-size: var(--rs-font-size, 14px);
+  line-height: var(--rs-line-height, 1.5);
+  color: #333;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.rs-preview h1,
+.rs-preview h2,
+.rs-preview h3,
+.rs-preview h4,
+.rs-preview h5,
+.rs-preview h6 {
+  margin: calc(var(--rs-paragraph, .5em) * 1.5) 0 var(--rs-paragraph, .5em);
+  color: var(--rs-title-color, #2c3e50);
+  line-height: 1.25;
+}
+
+.rs-preview h1 { font-size: var(--rs-h1-size, 24px); }
+.rs-preview h2 {
+  font-size: var(--rs-h2-size, 22px);
+  padding-bottom: .3em;
+  border-bottom: 1px solid var(--rs-line-color, #2c3e50);
+}
+.rs-preview h3 { font-size: var(--rs-h3-size, 20px); }
+.rs-preview h4 { font-size: 1.08em; }
+.rs-preview h5 { font-size: 1em; }
+.rs-preview h6 { font-size: .95em; }
+
+.rs-preview p { margin: var(--rs-paragraph, .5em) 0; }
+.rs-preview ul,
+.rs-preview ol { margin: calc(var(--rs-paragraph, .5em) * .8) 0; padding-left: 2em; }
+.rs-preview li { margin: .15em 0; }
+.rs-preview li > ul,
+.rs-preview li > ol { margin: .15em 0; }
+
+.rs-preview blockquote {
+  margin: var(--rs-paragraph, .5em) 0;
+  padding: .1em 0 .1em 1em;
+  border-left: 4px solid #7f8c8d;
+  color: #7f8c8d;
+}
+
+.rs-preview pre {
+  margin: var(--rs-paragraph, .5em) 0;
+  padding: 10px;
+  overflow-x: auto;
+  border-radius: 4px;
+  background: #ecf0f1;
+}
+.rs-preview code {
+  padding: 2px 4px;
+  border-radius: 3px;
+  background: #ecf0f1;
+  font-family: "SFMono-Regular", Menlo, Consolas, "Courier New", monospace;
+  font-size: .92em;
+}
+.rs-preview pre code { padding: 0; background: transparent; }
+
+.rs-preview table { width: 100%; margin: var(--rs-paragraph, .5em) 0; border-collapse: collapse; }
+.rs-preview th,
+.rs-preview td { padding: 8px; border: 1px solid #bdc3c7; text-align: left; }
+.rs-preview th { background: #f2f2f2; font-weight: 700; }
+
+.rs-preview a { color: #3498db; }
+.rs-preview hr {
+  height: 1px;
+  margin: 1em 0;
+  border: 0;
+  background: var(--rs-line-color, #2c3e50);
+}
+.rs-preview img { max-width: 100%; height: auto; }
+.rs-preview strong { font-weight: 700; }
+.rs-preview em { font-style: italic; }
+
+/* ------------------------------------------------------------------- photo */
+
+/* Floated at the head of the body, which is what places it in the top-right
+   corner with the name and contact lines wrapping beside it. The first heading
+   gets its own block formatting context so its underline stops at the photo
+   instead of running underneath it. */
+.rs-photo {
+  float: right;
+  margin: 0 0 .7em 1.1em;
+  overflow: hidden;
+  background: #f2f4f7;
+}
+.rs-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.rs-preview.has-photo > h1:first-of-type,
+.rs-preview.has-photo > h2:first-of-type { overflow: hidden; }
+
+/* ------------------------------------------------------------------ themes */
+
+.rs-preview.theme-default { color: #333; }
+.rs-preview.theme-default h1,
+.rs-preview.theme-default h2,
+.rs-preview.theme-default h3 { font-weight: 600; }
+.rs-preview.theme-default ul { list-style-type: disc; }
+
+.rs-preview.theme-modern { color: #444; }
+.rs-preview.theme-modern h1,
+.rs-preview.theme-modern h2,
+.rs-preview.theme-modern h3 { font-weight: 500; letter-spacing: -.02em; }
+.rs-preview.theme-modern h2 { border-bottom-style: dashed; border-bottom-width: 1px; }
+.rs-preview.theme-modern ul { list-style-type: circle; }
+.rs-preview.theme-modern blockquote {
+  padding: 10px 15px;
+  border-left-color: #ddd;
+  border-radius: 0 4px 4px 0;
+  background: #f9f9f9;
+  color: #666;
+}
+
+.rs-preview.theme-classic { color: #222; }
+.rs-preview.theme-classic h1,
+.rs-preview.theme-classic h2,
+.rs-preview.theme-classic h3 { font-weight: 700; }
+.rs-preview.theme-classic h2 { padding-bottom: .4em; border-bottom-style: double; border-bottom-width: 3px; }
+.rs-preview.theme-classic ul { list-style-type: square; }
+.rs-preview.theme-classic blockquote { border-left-color: #555; color: #555; font-style: italic; }
+
+.rs-preview.theme-minimal { color: #333; letter-spacing: .01em; }
+.rs-preview.theme-minimal h1,
+.rs-preview.theme-minimal h2,
+.rs-preview.theme-minimal h3 { font-weight: 400; letter-spacing: .02em; }
+.rs-preview.theme-minimal h2 { padding-bottom: 0; border-bottom: none; }
+.rs-preview.theme-minimal hr { height: 2px; margin: 1.5em 0; background: #f0f0f0; }
+.rs-preview.theme-minimal ul { padding-left: 1em; list-style-type: none; }
+.rs-preview.theme-minimal ul li { position: relative; }
+.rs-preview.theme-minimal ul li::before { content: "–"; position: absolute; margin-left: -1em; }
+.rs-preview.theme-minimal blockquote { padding-left: 1em; border-left: none; color: #666; font-style: normal; }
+
+.rs-preview.theme-elegant { color: #333; }
+.rs-preview.theme-elegant h1,
+.rs-preview.theme-elegant h2,
+.rs-preview.theme-elegant h3 { font-weight: 400; font-style: italic; }
+.rs-preview.theme-elegant h2 { padding-bottom: .5em; border-bottom-style: solid; border-bottom-width: 1px; }
+.rs-preview.theme-elegant ul { list-style-type: disc; }
+.rs-preview.theme-elegant blockquote { border-left-width: 2px; color: #666; font-style: italic; }
+.rs-preview.theme-elegant a { text-decoration: none; border-bottom: 1px dotted; }
+
+.rs-preview.theme-professional { color: #222; }
+.rs-preview.theme-professional h1,
+.rs-preview.theme-professional h2,
+.rs-preview.theme-professional h3 { margin-top: 1.2em; margin-bottom: .6em; font-weight: 600; }
+.rs-preview.theme-professional h2 { padding-bottom: .4em; border-bottom-style: solid; border-bottom-width: 2px; }
+.rs-preview.theme-professional ul { list-style-type: square; }
+.rs-preview.theme-professional table { border: 1px solid #ddd; }
+.rs-preview.theme-professional th { background: #f5f5f5; font-weight: 700; }
+.rs-preview.theme-professional blockquote { border-left-color: #ccc; background: #f9f9f9; color: #555; }
+
+/* ------------------------------------------------------------------- print */
+
+/* The paper's own padding is dropped for print and the margin comes from `@page`:
+   15 mm on all four sides, so **every** page — including the ones created by a
+   page break mid-document — starts and ends with the same gutter. (This used to
+   be `margin: 0 15mm` plus 15 mm of padding on `.rs-preview`; the padding only
+   lands on the start and end of the whole block, so page 2 started 5.6 mm from
+   the paper edge. `box-decoration-break: clone` fixed that, but a real page
+   margin does the same in every browser, so the padding hack is gone.)
+
+   Chrome draws its own header (date, document title) and footer (URL, page
+   number) inside the page margin, and prints them whenever the print dialog's
+   "Headers and footers" box is ticked. That checkbox is browser UI — no page CSS
+   can switch it off, and a zero vertical margin does **not** suppress it either:
+   measured on Chrome 154 with `@page { margin: 0 15mm }`, the header still lands
+   7.4 mm from the top edge and the footer 4.3 mm from the bottom, drawn over the
+   content box. An earlier comment here claimed the zero margin suppressed them;
+   that is no longer true. The UI copy now tells the user to untick the box
+   (`.rs-tip` in ResumeWorkspace.astro), and the 15 mm page margin keeps those
+   lines inside the margin so they never overlap the resume text. */
+@media print {
+  .rs-paper {
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+
+  .rs-preview { padding: 0 !important; }
+
+  .rs-preview h1,
+  .rs-preview h2,
+  .rs-preview h3,
+  .rs-preview h4,
+  .rs-preview h5,
+  .rs-preview h6 {
+    break-after: avoid !important;
+    break-inside: avoid !important;
+    page-break-after: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  .rs-preview table,
+  .rs-preview tr,
+  .rs-preview img,
+  .rs-photo,
+  .rs-preview blockquote,
+  .rs-preview pre { break-inside: avoid !important; page-break-inside: avoid !important; }
+  .rs-preview p,
+  .rs-preview li { orphans: 3; widows: 3; }
+  .rs-preview pre { white-space: pre-wrap !important; }
+  .rs-preview a { text-decoration: underline !important; }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* 四边 15mm：每一页（含中间翻页出来的页）都有同样的天地留白 */
+  @page { size: A4; margin: 15mm; }
+}

@@ -1,0 +1,254 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import {
+  canvasPresets,
+  fontGroups,
+  legacyFontMap,
+  textImageFonts,
+  DEFAULT_FONT_ID,
+  DEFAULT_PRESET_ID,
+  LIMITS,
+  SAMPLE_TEXT,
+  findFont
+} from '../lib/text-image';
+import '../styles/image-tools.css';
+import '../styles/image-processing.css';
+import '../styles/text-image.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+
+const defaults = findFont(DEFAULT_FONT_ID);
+const fontsByGroup = fontGroups.map((group) => ({
+  ...group,
+  fonts: textImageFonts.filter((font) => font.group === group.id)
+}));
+---
+
+<section class="img-tool ti-tool" data-text-image data-locale={locale}>
+
+  <div class="ti-split">
+    <div class="ti-preview-panel">
+      <div class="ti-stage" data-stage>
+        <canvas data-preview width="800" height="450"></canvas>
+        <div class="ti-busy" data-busy hidden>
+          <span class="ti-spinner" aria-hidden="true"></span>
+          <span data-busy-text>{zh ? '正在加载字体…' : 'Loading the font…'}</span>
+        </div>
+      </div>
+
+      <p class="ti-meta" data-meta></p>
+      <p class="img-error" data-error hidden></p>
+      <p class="ti-hint" data-font-hint hidden></p>
+
+      <div class="img-actions">
+        <button class="button-primary" type="button" data-download>{zh ? '下载图片' : 'Download image'}</button>
+        <button class="button-secondary" type="button" data-copy-image>{zh ? '复制到剪贴板' : 'Copy to clipboard'}</button>
+      </div>
+    </div>
+
+    <div class="ti-controls">
+      <label class="ti-field ti-field--wide">
+        <span class="ti-label">{zh ? '文字内容' : 'Text'}</span>
+        <textarea data-input="text" rows="3" spellcheck="false">{SAMPLE_TEXT}</textarea>
+      </label>
+
+      <label class="ti-field ti-field--wide">
+        <span class="ti-label">{zh ? '字体' : 'Font'}</span>
+        <select data-input="fontId">
+          {fontsByGroup.map((group) => (
+            <optgroup label={group.label[locale]}>
+              {group.fonts.map((font) => (
+                <option value={font.id} selected={font.id === DEFAULT_FONT_ID}>{font.label[locale]}</option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      </label>
+
+      <p class="ti-note ti-field--wide" data-font-note>{defaults.note?.[locale] ?? ''}</p>
+
+      <label class="ti-field">
+        <span class="ti-label">{zh ? '字号' : 'Size'} <output data-out="fontSize">72</output></span>
+        <input type="range" data-input="fontSize" min={LIMITS.fontSize[0]} max="240" step="1" value="72" />
+      </label>
+
+      <label class="ti-field">
+        <span class="ti-label">{zh ? '行高' : 'Line height'} <output data-out="lineHeight">1.35</output></span>
+        <input type="range" data-input="lineHeight" min="0.8" max="2.5" step="0.05" value="1.35" />
+      </label>
+
+      <label class="ti-field">
+        <span class="ti-label">{zh ? '字间距' : 'Letter spacing'} <output data-out="letterSpacing">0</output></span>
+        <input type="range" data-input="letterSpacing" min="-10" max="60" step="1" value="0" />
+      </label>
+
+      <label class="ti-field">
+        <span class="ti-label">{zh ? '内边距' : 'Padding'} <output data-out="padding">64</output></span>
+        <input type="range" data-input="padding" min="0" max="300" step="4" value="64" />
+      </label>
+
+      <div class="ti-field">
+        <span class="ti-label">{zh ? '对齐' : 'Align'}</span>
+        <div class="ti-seg" data-seg="align">
+          <button type="button" data-value="left">{zh ? '左' : 'Left'}</button>
+          <button type="button" data-value="center" class="is-active">{zh ? '中' : 'Centre'}</button>
+          <button type="button" data-value="right">{zh ? '右' : 'Right'}</button>
+        </div>
+      </div>
+
+      <label class="ti-field">
+        <span class="ti-label">{zh ? '文字颜色' : 'Text colour'}</span>
+        <input type="color" data-input="color" value="#ffffff" />
+      </label>
+
+      <label class="ti-field">
+        <span class="ti-label">{zh ? '描边粗细' : 'Stroke width'} <output data-out="strokeWidth">0</output></span>
+        <input type="range" data-input="strokeWidth" min="0" max="24" step="1" value="0" />
+      </label>
+
+      <label class="ti-field">
+        <span class="ti-label">{zh ? '描边颜色' : 'Stroke colour'}</span>
+        <input type="color" data-input="strokeColor" value="#111111" />
+      </label>
+
+      <label class="ti-field">
+        <span class="ti-label">{zh ? '加粗（描边模拟）' : 'Bold (stroke-faked)'} <output data-out="bold">0</output></span>
+        <input type="range" data-input="bold" min="0" max="10" step="0.5" value="0" />
+      </label>
+
+      <label class="ti-check">
+        <input type="checkbox" data-input="outlineOnly" />
+        <span>{zh ? '只描边（空心字）' : 'Outline only (hollow text)'}</span>
+      </label>
+
+      <div class="ti-field ti-field--wide">
+        <span class="ti-label">{zh ? '背景' : 'Background'}</span>
+        <div class="ti-seg" data-seg="background">
+          <button type="button" data-value="solid">{zh ? '纯色' : 'Solid'}</button>
+          <button type="button" data-value="gradient" class="is-active">{zh ? '渐变' : 'Gradient'}</button>
+          <button type="button" data-value="transparent">{zh ? '透明' : 'Transparent'}</button>
+        </div>
+      </div>
+
+      <label class="ti-field" data-when="background:solid,gradient">
+        <span class="ti-label">{zh ? '起始色' : 'From'}</span>
+        <input type="color" data-input="backgroundFrom" value="#2563eb" />
+      </label>
+
+      <label class="ti-field" data-when="background:gradient">
+        <span class="ti-label">{zh ? '结束色' : 'To'}</span>
+        <input type="color" data-input="backgroundTo" value="#7c3aed" />
+      </label>
+
+      <label class="ti-field" data-when="background:gradient">
+        <span class="ti-label">{zh ? '渐变角度' : 'Angle'} <output data-out="gradientAngle">135</output></span>
+        <input type="range" data-input="gradientAngle" min="0" max="360" step="5" value="135" />
+      </label>
+
+      <div class="ti-field ti-field--wide">
+        <span class="ti-label">{zh ? '画布' : 'Canvas'}</span>
+        <div class="ti-seg" data-seg="canvasMode">
+          <button type="button" data-value="auto" class="is-active">{zh ? '跟随文字' : 'Fit text'}</button>
+          <button type="button" data-value="preset">{zh ? '固定比例' : 'Preset'}</button>
+          <button type="button" data-value="custom">{zh ? '自定义' : 'Custom'}</button>
+        </div>
+      </div>
+
+      <label class="ti-field ti-field--wide" data-when="canvasMode:preset">
+        <span class="ti-label">{zh ? '尺寸预设' : 'Preset size'}</span>
+        <select data-input="presetId">
+          {canvasPresets.map((preset) => (
+            <option value={preset.id} selected={preset.id === DEFAULT_PRESET_ID}>{preset.label[locale]}</option>
+          ))}
+        </select>
+      </label>
+
+      <label class="ti-field" data-when="canvasMode:custom">
+        <span class="ti-label">{zh ? '宽度' : 'Width'}</span>
+        <input type="number" data-input="canvasWidth" min={LIMITS.canvasWidth[0]} max={LIMITS.canvasWidth[1]} step="10" value="1080" />
+      </label>
+
+      <label class="ti-field" data-when="canvasMode:custom">
+        <span class="ti-label">{zh ? '高度' : 'Height'}</span>
+        <input type="number" data-input="canvasHeight" min={LIMITS.canvasHeight[0]} max={LIMITS.canvasHeight[1]} step="10" value="1080" />
+      </label>
+
+      <label class="ti-field">
+        <span class="ti-label">{zh ? '导出格式' : 'Format'}</span>
+        <select data-input="format">
+          <option value="png">PNG</option>
+          <option value="jpeg">JPEG</option>
+          <option value="webp">WebP</option>
+        </select>
+      </label>
+
+      <label class="ti-field">
+        <span class="ti-label">{zh ? '导出倍率' : 'Scale'}</span>
+        <select data-input="scale">
+          <option value="1">1×</option>
+          <option value="2" selected>2×</option>
+          <option value="3">3×</option>
+          <option value="4">4×</option>
+        </select>
+      </label>
+
+      <label class="ti-field" data-when="format:jpeg,webp">
+        <span class="ti-label">{zh ? '质量' : 'Quality'} <output data-out="quality">0.92</output></span>
+        <input type="range" data-input="quality" min="0.4" max="1" step="0.02" value="0.92" />
+      </label>
+
+      <label class="ti-field ti-field--wide">
+        <span class="ti-label">{zh ? '文件名' : 'File name'}</span>
+        <input type="text" data-input="filename" value="text-image" spellcheck="false" />
+      </label>
+    </div>
+  </div>
+
+  <details class="ti-about">
+    <summary>{zh ? '关于字体：原来那 9 种怎么处理的' : 'About the fonts: what happened to the original nine'}</summary>
+    <div class="ti-about-body">
+      <p>
+        {zh
+          ? '原项目把 6 个 TTF 放在仓库里，其中几个是商业字体，不能随站点分发。这个版本一个字体文件都不带，全部按需从 jsDelivr 上的 @fontsource 包拉取，浏览器只会下载你用到的那些字对应的分片。'
+          : 'The original project shipped six TTF files, several of them commercial. This version bundles no font at all: each one is fetched on demand from the @fontsource packages on jsDelivr, and the browser downloads only the slices covering the characters you typed.'}
+      </p>
+      <table class="ti-map">
+        <thead>
+          <tr>
+            <th>{zh ? '原字体' : 'Original'}</th>
+            <th>{zh ? '现在的对应' : 'Now'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {legacyFontMap.map((entry) => (
+            <tr>
+              <td>{entry.from}</td>
+              <td>
+                {findFont(entry.to).label[locale]}
+                {entry.repro ? <em> — {entry.repro[locale]}</em> : null}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <ul class="ti-licences">
+        {textImageFonts
+          .filter((font) => font.kind === 'webfont')
+          .map((font) => (
+            <li>
+              <strong>{font.label[locale]}</strong>
+              <span>{font.license}</span>
+              <code>{font.stylesheet}</code>
+            </li>
+          ))}
+      </ul>
+    </div>
+  </details>
+</section>
+
+<script>
+  import '../scripts/text-image';
+</script>

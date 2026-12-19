@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Toolstack site configuration",
+  "type": "object",
+  "required": ["schemaVersion", "product", "contactEmail", "author", "repository"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "product": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "type": "object",
+          "required": ["en", "zh"],
+          "properties": {
+            "en": { "type": "string", "minLength": 1 },
+            "zh": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "contactEmail": { "type": "string", "format": "email" },
+    "author": {
+      "type": "object",
+      "required": ["name", "url"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "format": "uri" }
+      },
+      "additionalProperties": false
+    },
+    "repository": { "type": "string", "format": "uri" },
+    "externalLinks": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "format": "uri" }
+    }
+  },
+  "additionalProperties": false
+}

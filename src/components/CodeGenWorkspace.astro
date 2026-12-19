@@ -1,0 +1,94 @@
+---
+/**
+ * JSON 转代码。
+ *
+ * 原文是两个表单字段（根类型名 / 目标语言）+ 一个小文本框 + 下方一段代码，语言既在
+ * 选项卡里又在只读输入框里重复一遍。改版后：语言只留选项卡，左侧 JSON 示例、右侧
+ * 生成的代码，两栏等高铺满 —— 「左边进、右边出」是这页最自然的形状。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import { languageLabel, type TargetLanguage } from '../lib/codegen';
+import '../styles/json-to-code.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const t = copy[locale];
+const zh = locale === 'zh';
+
+const tabs = tool.tabs ?? [];
+// A tab's id is the target language, so the merged page needs no lookup table.
+const language: TargetLanguage = (tabs[0]?.id as TargetLanguage) ?? 'typescript';
+
+const sample = `{
+  "name": "Toolstack",
+  "tools": 98,
+  "free": true,
+  "tags": ["json", "yaml"],
+  "owner": { "login": "dev", "id": 7 }
+}`;
+const hint = zh
+  ? '嵌套对象会按字段名单独生成一个类型。'
+  : 'Nested objects become their own type named after the key.';
+---
+
+<section class="cg wk" data-codegen data-language={language} data-locale={locale} aria-label={tool.title[locale]}>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      {tabs.length > 0 && (
+        <div class="wk-segment cg-langs" role="tablist" aria-label={tool.title[locale]}>
+          {tabs.map((tab, index) => (
+            <button type="button" role="tab" class="tool-tab" data-tab-language={tab.id} aria-selected={index === 0}>{tab.label[locale]}</button>
+          ))}
+        </div>
+      )}
+      <label class="wk-field cg-root">{zh ? '根类型名' : 'Root type'}
+        <input class="cg-root-input" data-root type="text" value="Project" autocomplete="off" />
+      </label>
+      <button class="wk-btn wk-btn-active" type="button" data-generate>{zh ? '生成代码' : 'Generate'}</button>
+    </div>
+    <div class="wk-actions">
+      <span class="cg-hint">{hint}</span>
+    </div>
+  </div>
+
+  <div class="wk-grid cg-grid">
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <label class="wk-pane-label" for="cg-json">{zh ? 'JSON 示例' : 'JSON sample'}</label>
+      </div>
+      <div class="code-editor">
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea id="cg-json" class="cg-input" data-json spellcheck="false" autocapitalize="off" autocomplete="off">{sample}</textarea>
+        </div>
+      </div>
+      <div class="wk-pane-foot">{zh ? '粘贴一整个接口响应也可以' : 'A whole API response works too'}</div>
+    </div>
+
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <span class="wk-pane-label">{zh ? '生成的代码' : 'Generated code'}</span>
+        <button class="wk-link" type="button" data-copy>{t.copy}</button>
+      </div>
+      <div class="code-editor">
+        <div class="cg-output" data-output role="region" aria-label={zh ? '生成的代码' : 'Generated code'}></div>
+      </div>
+      <div class="wk-pane-foot"><span data-cg-lang>{languageLabel(language)}</span></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/codegen';
+</script>
+
+<script define:vars={{}}>
+  // 语言标签跟着选项卡走（脚本会把 dataset.language 改掉），这里只做展示同步。
+  const root = document.querySelector('.cg');
+  const label = root?.querySelector('[data-cg-lang]');
+  root?.querySelectorAll('.tool-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      if (label) label.textContent = tab.textContent ?? '';
+    });
+  });
+</script>

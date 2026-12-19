@@ -1,0 +1,138 @@
+---
+/**
+ * JSON Schema 生成器。
+ *
+ * 与格式化页同样是双栏，但这页的产出是**文件**而不是一段文本 —— 所以结果窗格头
+ * 多一个「下载 .json」，而不是只有复制。左边也允许直接粘一整条接口响应。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/json-schema.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+
+const sample = `{
+  "name": "Toolstack",
+  "version": 1,
+  "free": true,
+  "tags": ["json", "schema"],
+  "owner": { "login": "dev", "id": 7 }
+}`;
+---
+
+<section
+  class="js wk"
+  data-tool-workspace
+  data-tool="json-schema-generator"
+  data-slug="json-schema-generator"
+  data-locale={locale}
+  aria-label={zh ? 'JSON Schema 生成器' : 'JSON Schema generator'}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <button class="wk-btn wk-btn-active" type="button" data-action="0">{zh ? '生成 Schema' : 'Generate schema'}</button>
+      <span class="js-note">{zh ? '输出 draft 2020-12' : 'Emits draft 2020-12'}</span>
+    </div>
+    <div class="wk-actions">
+      <button class="wk-link js-sample" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link clear-tool" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <div class="wk-grid js-grid">
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <label class="wk-pane-label" for="js-input">{zh ? 'JSON 样例' : 'JSON sample'}</label>
+      </div>
+      <div class="code-editor has-gutter">
+        <div class="code-editor-gutter" aria-hidden="true"></div>
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea id="js-input" class="tool-input" spellcheck="false" autocapitalize="off" autocomplete="off" data-sample={sample}>{sample}</textarea>
+        </div>
+      </div>
+      <div class="wk-pane-foot"><span data-stat="keys">0</span> {zh ? '个顶层字段' : 'top-level fields'}</div>
+    </div>
+
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <label class="wk-pane-label" for="js-output">{zh ? '生成结果' : 'Schema'}</label>
+        <button class="wk-link js-download" type="button">{zh ? '下载 .json' : 'Download .json'}</button>
+        <button class="wk-link copy-output" type="button">{t.copy}</button>
+      </div>
+      <div class="code-editor has-gutter">
+        <div class="code-editor-gutter" aria-hidden="true"></div>
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea id="js-output" class="tool-output" readonly spellcheck="false" aria-label={t.result}></textarea>
+        </div>
+      </div>
+      <div class="wk-pane-foot"><span class="wk-status" data-status="idle">{zh ? '等待生成' : 'Waiting'}</span></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/tool-workspace';
+</script>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('.js');
+  const input = root?.querySelector('.tool-input');
+  const output = root?.querySelector('.tool-output');
+  const status = root?.querySelector('[data-status]');
+  const keys = root?.querySelector('[data-stat="keys"]');
+
+  const refresh = () => {
+    const source = (input?.value ?? '').trim();
+    const raw = (output?.value ?? '').trim();
+    let fieldCount = 0;
+    if (source) {
+      try {
+        const parsed = JSON.parse(source);
+        fieldCount = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? Object.keys(parsed).length : 1;
+      } catch {
+        fieldCount = 0;
+      }
+    }
+    if (keys) keys.textContent = String(fieldCount);
+    if (!status) return;
+    if (!raw) {
+      status.dataset.status = 'idle';
+      status.textContent = zh ? '等待生成' : 'Waiting';
+      return;
+    }
+    const failed = raw.startsWith(zh ? '无法处理输入' : 'Could not process input');
+    status.dataset.status = failed ? 'error' : 'ok';
+    status.textContent = failed
+      ? (zh ? 'JSON 解析失败，请检查输入' : 'Invalid JSON — check the input')
+      : (zh ? `已生成 · ${raw.split('\n').length} 行` : `Generated · ${raw.split('\n').length} lines`);
+  };
+
+  root?.querySelectorAll('[data-action]').forEach((button) => {
+    button.addEventListener('click', () => window.setTimeout(refresh, 40));
+  });
+  root?.querySelector('.js-sample')?.addEventListener('click', () => {
+    if (!input) return;
+    input.value = input.dataset.sample ?? '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    root?.querySelector('[data-action]')?.click();
+  });
+  root?.querySelector('.clear-tool')?.addEventListener('click', () => window.setTimeout(refresh, 60));
+  root?.querySelector('.js-download')?.addEventListener('click', () => {
+    const raw = output?.value ?? '';
+    if (!raw.trim()) return;
+    const blob = new Blob([raw], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'schema.json';
+    link.click();
+    URL.revokeObjectURL(url);
+  });
+  input?.addEventListener('input', () => window.setTimeout(refresh, 200));
+  window.setTimeout(refresh, 180);
+</script>

@@ -1,0 +1,495 @@
+---
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import {
+  MAX_FILES,
+  MAX_IMAGES,
+  MARGIN_MM,
+  PAGE_NUMBER_MARGIN,
+  PAGE_NUMBER_SIZE,
+  PAGE_NUMBER_START,
+  PDF_DPI,
+  WATERMARK,
+  anchors,
+  numberScopes,
+  pageNumberFormats,
+  pageOrientations,
+  pageSizePresets,
+  splitModes,
+  watermarkLayouts
+} from '../lib/pdf';
+import ToolIcon from './ToolIcon.astro';
+import '../styles/pdf.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const t = copy[locale];
+const zh = locale === 'zh';
+const mode = tool.slug.replace(/^pdf-/, '');
+
+const hintFor: Record<string, { en: string; zh: string }> = {
+  merge: {
+    en: `Pick two or more PDFs, drag them into order, then merge. Up to ${MAX_FILES} files.`,
+    zh: `选择两个以上 PDF，拖成想要的顺序后合并。最多 ${MAX_FILES} 个文件。`
+  },
+  split: {
+    en: 'Pick one PDF, choose how to cut it, then review the output list before saving.',
+    zh: '选择一个 PDF，设定拆分方式，确认输出清单后再保存。'
+  },
+  organize: {
+    en: 'Pick one PDF and rearrange its pages — reorder, rotate, duplicate or delete.',
+    zh: '选择一个 PDF，然后调整页面：排序、旋转、复制或删除。'
+  },
+  'page-number': {
+    en: 'Pick one PDF and stamp page numbers in the position and format you want.',
+    zh: '选择一个 PDF，按需要的位置与格式插入页码。'
+  },
+  watermark: {
+    en: 'Pick one PDF, then stamp a text or image watermark with the metadata you want.',
+    zh: '选择一个 PDF，然后加上文字或图片水印，可调透明度与角度。'
+  },
+  'from-images': {
+    en: `Pick images (JPG or PNG), arrange them, then build one PDF. Up to ${MAX_IMAGES} images.`,
+    zh: `选择图片（JPG 或 PNG），排好顺序后生成一个 PDF。最多 ${MAX_IMAGES} 张。`
+  },
+  'to-images': {
+    en: 'Pick one PDF and render its pages to PNG or JPEG at the resolution you need.',
+    zh: '选择一个 PDF，按需要的分辨率把页面渲染成 PNG 或 JPEG。'
+  },
+  'extract-text': {
+    en: 'Pick one PDF and pull its text layer out as plain text or Markdown.',
+    zh: '选择一个 PDF，把文字层抽取成纯文本或 Markdown。'
+  },
+  info: {
+    en: 'Pick one PDF to inspect its page count, page sizes, metadata and protection.',
+    zh: '选择一个 PDF，查看页数、页面尺寸、元数据与是否加密。'
+  }
+};
+const dropHint = hintFor[mode] ?? hintFor.info;
+const multi = mode === 'merge' || mode === 'from-images';
+const accept = mode === 'from-images' ? 'image/*' : 'application/pdf';
+---
+
+<section class="pdf" data-pdf data-pdf-mode={mode} data-locale={locale}>
+
+  <label class="pdf-drop" data-drop>
+    <input type="file" accept={accept} multiple={multi} data-file hidden />
+    <ToolIcon name={tool.icon} />
+    <strong>
+      {mode === 'from-images'
+        ? zh
+          ? '点击选择图片，或拖到这里'
+          : 'Choose images, or drop them here'
+        : mode === 'merge'
+          ? zh
+            ? '点击选择多个 PDF，或拖到这里'
+            : 'Choose several PDFs, or drop them here'
+          : zh
+            ? '点击选择一个 PDF，或拖到这里'
+            : 'Choose a PDF, or drop it here'}
+    </strong>
+    <span>{dropHint[locale]}</span>
+  </label>
+
+  <p class="pdf-error" data-error hidden></p>
+
+  <p class="pdf-busy" data-busy hidden>
+    <span class="pdf-spinner" aria-hidden="true"></span><span data-busy-text></span>
+  </p>
+
+  <div class="pdf-workspace" data-workspace>
+    {mode === 'merge' && (
+      <>
+        <section class="pdf-block">
+          <h2>{zh ? '文件顺序' : 'Order'} <span data-count></span></h2>
+          <ol class="pdf-files" data-files></ol>
+          <ol class="pdf-files pdf-placeholder" aria-hidden="true">
+            {[1, 2].map((slot) => (
+              <li class="pdf-file is-ghost">
+                <span class="pdf-file-order">#{slot}</span>
+                <div class="pdf-file-info">
+                  <strong>{zh ? '等待添加 PDF' : 'Waiting for a PDF'}</strong>
+                  <span>{zh ? '选择文件后这里显示页数与大小' : 'Page count and size show up here'}</span>
+                </div>
+                <div class="pdf-file-actions"></div>
+              </li>
+            ))}
+          </ol>
+        </section>
+        <div class="pdf-actions">
+          <button class="button-primary" type="button" data-run>{zh ? '合并 PDF' : 'Merge PDF'}</button>
+          <button class="button-secondary" type="button" data-clear>{zh ? '清空' : 'Clear'}</button>
+          <label class="pdf-inline-field">
+            <span>{zh ? '输出文件名' : 'Output name'}</span>
+            <input type="text" data-output-name placeholder={zh ? '留空则用第一个文件名' : 'Blank uses the first file name'} />
+          </label>
+        </div>
+      </>
+    )}
+
+    {mode === 'split' && (
+      <>
+        <div class="pdf-controls">
+          <label class="pdf-field">
+            <span>{zh ? '拆分方式' : 'Split mode'}</span>
+            <select data-split-mode>
+              {splitModes.map((entry, index) => (
+                <option value={entry.id} selected={index === 0}>{entry.label[locale]}</option>
+              ))}
+            </select>
+          </label>
+          <label class="pdf-field" data-ranges-field>
+            <span>{zh ? '页码范围' : 'Page ranges'}</span>
+            <input type="text" data-ranges value="1-" placeholder="1-3, 5, 8-" />
+          </label>
+          <label class="pdf-field" data-every-field hidden>
+            <span>{zh ? '每几页一份' : 'Pages per file'}</span>
+            <input type="number" data-every min="1" max="500" step="1" value="2" />
+          </label>
+        </div>
+        <p class="pdf-note">
+          {zh
+            ? '范围写法：1-3 表示区间，5 表示单页，8- 表示到末页，-3 表示从首页开始；逗号分隔可写多段。'
+            : 'Ranges: 1-3 is an interval, 5 a single page, 8- to the end, -3 from the start; separate several with commas.'}
+        </p>
+        <section class="pdf-block">
+          <h2>{zh ? '输出清单' : 'Output'} <span data-summary></span></h2>
+          <ul class="pdf-plan" data-plan></ul>
+          <ul class="pdf-plan pdf-placeholder" aria-hidden="true">
+            {[1, 2, 3].map((slot) => (
+              <li class="pdf-plan-item is-ghost">
+                <span class="pdf-plan-name">{zh ? `第 ${slot} 份输出文件名` : `output file ${slot}`}</span>
+                <span class="pdf-plan-meta">{zh ? '待计算' : 'pending'}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <div class="pdf-actions">
+          <button class="button-primary" type="button" data-run>{zh ? '拆分并下载' : 'Split and download'}</button>
+          <button class="button-secondary" type="button" data-clear>{zh ? '重新选择' : 'Choose another'}</button>
+        </div>
+      </>
+    )}
+
+    {mode === 'organize' && (
+      <>
+        <div class="pdf-actions">
+          <button class="button-secondary" type="button" data-rotate-all="left">{zh ? '全部左转' : 'Rotate all left'}</button>
+          <button class="button-secondary" type="button" data-rotate-all="right">{zh ? '全部右转' : 'Rotate all right'}</button>
+          <button class="button-secondary" type="button" data-reset>{zh ? '重置顺序与旋转' : 'Reset'}</button>
+          <span class="pdf-summary">{zh ? '页面' : 'Pages'} <span data-count></span></span>
+        </div>
+        <div class="pdf-grid" data-grid></div>
+        <div class="pdf-grid pdf-placeholder" aria-hidden="true">
+          {[1, 2, 3, 4].map((slot) => (
+            <figure class="pdf-page is-ghost">
+              <div class="pdf-page-frame"></div>
+              <figcaption class="pdf-page-caption">#{slot}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <div class="pdf-actions">
+          <button class="button-primary" type="button" data-run>{zh ? '保存为新 PDF' : 'Save as a new PDF'}</button>
+          <button class="button-secondary" type="button" data-clear>{zh ? '重新选择' : 'Choose another'}</button>
+        </div>
+      </>
+    )}
+
+    {mode === 'page-number' && (
+      <>
+        <div class="pdf-controls">
+          <label class="pdf-field">
+            <span>{zh ? '位置' : 'Position'}</span>
+            <select data-anchor>
+              {anchors.map((entry) => (
+                <option value={entry.id} selected={entry.id === 'bottom-center'}>{entry.label[locale]}</option>
+              ))}
+            </select>
+          </label>
+          <label class="pdf-field">
+            <span>{zh ? '格式' : 'Format'}</span>
+            <select data-format>
+              {pageNumberFormats.map((entry, index) => (
+                <option value={entry.id} selected={index === 0}>{entry.label[locale]}</option>
+              ))}
+            </select>
+          </label>
+          <label class="pdf-field">
+            <span>{zh ? '应用范围' : 'Pages'}</span>
+            <select data-scope>
+              {numberScopes.map((entry, index) => (
+                <option value={entry.id} selected={index === 0}>{entry.label[locale]}</option>
+              ))}
+            </select>
+          </label>
+          <label class="pdf-field">
+            <span>{zh ? '起始编号' : 'Start at'}</span>
+            <input type="number" data-start min={PAGE_NUMBER_START.min} max={PAGE_NUMBER_START.max} value={PAGE_NUMBER_START.default} />
+          </label>
+          <label class="pdf-field">
+            <span>{zh ? '字号' : 'Size'}</span>
+            <input type="number" data-size min={PAGE_NUMBER_SIZE.min} max={PAGE_NUMBER_SIZE.max} value={PAGE_NUMBER_SIZE.default} />
+          </label>
+          <label class="pdf-field">
+            <span>{zh ? '边距' : 'Margin (pt)'}</span>
+            <input type="number" data-margin min={PAGE_NUMBER_MARGIN.min} max={PAGE_NUMBER_MARGIN.max} value={PAGE_NUMBER_MARGIN.default} />
+          </label>
+          <label class="pdf-field">
+            <span>{zh ? '颜色' : 'Colour'}</span>
+            <input type="color" data-colour value="#333333" />
+          </label>
+        </div>
+        <p class="pdf-preview" data-preview></p>
+        <p class="pdf-preview pdf-placeholder" aria-hidden="true">{zh ? '选择一个 PDF，这里会显示将要加页码的页数与第一个编号。' : 'Pick a PDF and this line shows how many pages get numbered and what the first label is.'}</p>
+        <div class="pdf-actions">
+          <button class="button-primary" type="button" data-run>{zh ? '添加页码并下载' : 'Add numbers and download'}</button>
+          <button class="button-secondary" type="button" data-clear>{zh ? '重新选择' : 'Choose another'}</button>
+        </div>
+      </>
+    )}
+
+    {mode === 'watermark' && (
+      <>
+        <div class="pdf-controls">
+          <label class="pdf-field">
+            <span>{zh ? '水印类型' : 'Kind'}</span>
+            <select data-kind>
+              <option value="text" selected>{zh ? '文字' : 'Text'}</option>
+              <option value="image">{zh ? '图片' : 'Image'}</option>
+            </select>
+          </label>
+          <label class="pdf-field" data-text-field>
+            <span>{zh ? '文字' : 'Text'}</span>
+            <input type="text" data-text value={WATERMARK.text[locale]} />
+          </label>
+          <label class="pdf-field" data-image-field hidden>
+            <span>{zh ? '图片' : 'Image'}</span>
+            <input type="file" data-image accept="image/*" />
+          </label>
+          <label class="pdf-field">
+            <span>{zh ? '布局' : 'Layout'}</span>
+            <select data-layout>
+              {watermarkLayouts.map((entry, index) => (
+                <option value={entry.id} selected={index === 0}>{entry.label[locale]}</option>
+              ))}
+            </select>
+          </label>
+          <label class="pdf-field" data-anchor-field>
+            <span>{zh ? '位置' : 'Position'}</span>
+            <select data-anchor>
+              {anchors.map((entry) => (
+                <option value={entry.id} selected={entry.id === 'middle-center'}>{entry.label[locale]}</option>
+              ))}
+            </select>
+          </label>
+          <label class="pdf-field" data-gap-field="x" hidden>
+            <span>{zh ? '横向间距' : 'Gap X'}</span>
+            <input type="number" data-gap-x min={WATERMARK.gapX.min} max={WATERMARK.gapX.max} value={WATERMARK.gapX.default} />
+          </label>
+          <label class="pdf-field" data-gap-field="y" hidden>
+            <span>{zh ? '纵向间距' : 'Gap Y'}</span>
+            <input type="number" data-gap-y min={WATERMARK.gapY.min} max={WATERMARK.gapY.max} value={WATERMARK.gapY.default} />
+          </label>
+          <label class="pdf-field">
+            <span>{zh ? '不透明度' : 'Opacity'}</span>
+            <input type="range" data-opacity min={WATERMARK.opacity.min} max={WATERMARK.opacity.max} step="0.01" value={WATERMARK.opacity.default} />
+            <output data-opacity-out>{WATERMARK.opacity.default.toFixed(2)}</output>
+          </label>
+          <label class="pdf-field">
+            <span>{zh ? '旋转角度' : 'Rotation'}</span>
+            <input type="range" data-rotation min={WATERMARK.rotation.min} max={WATERMARK.rotation.max} step="1" value={WATERMARK.rotation.default} />
+            <output data-rotation-out>{WATERMARK.rotation.default}°</output>
+          </label>
+          <label class="pdf-field">
+            <span>{zh ? '字号 / 尺寸' : 'Size'}</span>
+            <input type="number" data-size min={WATERMARK.size.min} max={WATERMARK.size.max} value={WATERMARK.size.default} />
+          </label>
+          <label class="pdf-field">
+            <span>{zh ? '颜色' : 'Colour'}</span>
+            <input type="color" data-colour value={WATERMARK.colour.default} />
+          </label>
+        </div>
+        <p class="pdf-preview" data-preview></p>
+        <p class="pdf-preview pdf-placeholder" aria-hidden="true">{zh ? '选择一个 PDF，这里会显示水印将应用到的页数。' : 'Pick a PDF and this line shows how many pages get the watermark.'}</p>
+        <div class="pdf-actions">
+          <button class="button-primary" type="button" data-run>{zh ? '添加水印并下载' : 'Apply watermark and download'}</button>
+          <button class="button-secondary" type="button" data-clear>{zh ? '重新选择' : 'Choose another'}</button>
+        </div>
+      </>
+    )}
+
+    {mode === 'from-images' && (
+      <>
+        <div class="pdf-controls">
+          <label class="pdf-field">
+            <span>{zh ? '纸张' : 'Page size'}</span>
+            <select data-size>
+              {pageSizePresets.map((preset, index) => (
+                <option value={preset.id} selected={index === 0}>{preset.label[locale]}</option>
+              ))}
+            </select>
+          </label>
+          <label class="pdf-field">
+            <span>{zh ? '方向' : 'Orientation'}</span>
+            <select data-orientation>
+              {pageOrientations.map((entry, index) => (
+                <option value={entry.id} selected={index === 0}>{entry.label[locale]}</option>
+              ))}
+            </select>
+          </label>
+          <label class="pdf-field">
+            <span>{zh ? '边距（毫米）' : 'Margin (mm)'}</span>
+            <input type="number" data-margin min={MARGIN_MM.min} max={MARGIN_MM.max} value={MARGIN_MM.default} />
+          </label>
+          <label class="pdf-field">
+            <span>{zh ? '适应方式' : 'Fit'}</span>
+            <select data-fit>
+              <option value="contain" selected>{zh ? '完整显示（留边）' : 'Fit (letterbox)'}</option>
+              <option value="cover">{zh ? '铺满（裁切）' : 'Fill (crop)'}</option>
+            </select>
+          </label>
+          <label class="pdf-field">
+            <span>{zh ? '输出文件名' : 'Output name'}</span>
+            <input type="text" data-output-name placeholder={zh ? '留空自动命名' : 'Blank names it automatically'} />
+          </label>
+        </div>
+        <section class="pdf-block">
+          <h2>{zh ? '图片顺序' : 'Images'} <span data-summary></span></h2>
+          <ol class="pdf-files" data-files></ol>
+          <ol class="pdf-files pdf-placeholder" aria-hidden="true">
+            {[1, 2].map((slot) => (
+              <li class="pdf-file is-ghost">
+                <span class="pdf-file-thumb is-ghost"></span>
+                <div class="pdf-file-info">
+                  <strong>{zh ? '等待添加图片' : 'Waiting for an image'}</strong>
+                  <span>{zh ? '选择图片后这里显示尺寸与体积' : 'Dimensions and size show up here'}</span>
+                </div>
+                <div class="pdf-file-actions"></div>
+              </li>
+            ))}
+          </ol>
+        </section>
+        <div class="pdf-actions">
+          <button class="button-primary" type="button" data-run>{zh ? '生成 PDF' : 'Build PDF'}</button>
+          <button class="button-secondary" type="button" data-clear>{zh ? '清空' : 'Clear'}</button>
+        </div>
+      </>
+    )}
+
+    {mode === 'to-images' && (
+      <>
+        <div class="pdf-controls">
+          <label class="pdf-field">
+            <span>{zh ? '格式' : 'Format'}</span>
+            <select data-format>
+              <option value="png" selected>PNG</option>
+              <option value="jpeg">JPEG</option>
+            </select>
+          </label>
+          <label class="pdf-field">
+            <span>{zh ? '分辨率（DPI）' : 'Resolution (dpi)'}</span>
+            <input type="number" data-dpi min={PDF_DPI.min} max={PDF_DPI.max} step="10" value={PDF_DPI.default} />
+          </label>
+          <label class="pdf-field" data-quality-field hidden>
+            <span>{zh ? 'JPEG 质量' : 'JPEG quality'}</span>
+            <input type="number" data-quality min="0.3" max="1" step="0.01" value="0.92" />
+          </label>
+          <label class="pdf-field">
+            <span>{zh ? '页码范围' : 'Page ranges'}</span>
+            <input type="text" data-ranges value="1-" placeholder="1-3, 5, 8-" />
+          </label>
+        </div>
+        <p class="pdf-note">
+          {zh
+            ? '渲染即导出：页面按 DPI 放大后逐张成图，不经过服务端。页数多、DPI 高时会明显吃内存，建议分批。'
+            : 'Rendering is the export: pages are rasterised at the given dpi locally. High dpi over many pages is memory-heavy, so work in batches.'}
+        </p>
+        <div class="pdf-actions">
+          <button class="button-primary" type="button" data-run>{zh ? '开始渲染' : 'Render pages'}</button>
+          <button class="button-secondary" type="button" data-download-all disabled>{zh ? '全部下载' : 'Download all'}</button>
+          <button class="button-secondary" type="button" data-clear>{zh ? '重新选择' : 'Choose another'}</button>
+          <span class="pdf-summary" data-summary></span>
+        </div>
+        <div class="pdf-grid" data-grid></div>
+        <div class="pdf-grid pdf-placeholder" aria-hidden="true">
+          {[1, 2, 3].map((slot) => (
+            <figure class="pdf-page is-ghost">
+              <div class="pdf-page-frame"></div>
+              <figcaption class="pdf-page-caption">{zh ? `第 ${slot} 页` : `page ${slot}`}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </>
+    )}
+
+    {mode === 'extract-text' && (
+      <>
+        <div class="pdf-controls">
+          <label class="pdf-field">
+            <span>{zh ? '输出格式' : 'Output'}</span>
+            <select data-format>
+              <option value="text" selected>{zh ? '纯文本' : 'Plain text'}</option>
+              <option value="markdown">Markdown</option>
+            </select>
+          </label>
+          <label class="pdf-field">
+            <span>{zh ? '页码范围' : 'Page ranges'}</span>
+            <input type="text" data-ranges value="1-" placeholder="1-3, 5, 8-" />
+          </label>
+          <label class="pdf-check">
+            <input type="checkbox" data-headers />
+            <span>{zh ? '插入分页标记' : 'Add page markers'}</span>
+          </label>
+        </div>
+        <div class="pdf-actions">
+          <button class="button-primary" type="button" data-run>{zh ? '提取文字' : 'Extract text'}</button>
+          <button class="button-secondary" type="button" data-copy>{zh ? '复制' : 'Copy'}</button>
+          <button class="button-secondary" type="button" data-save>{zh ? '下载' : 'Download'}</button>
+          <button class="button-secondary" type="button" data-clear>{zh ? '重新选择' : 'Choose another'}</button>
+          <span class="pdf-summary" data-summary></span>
+        </div>
+        <textarea class="pdf-output" data-output rows="16" spellcheck="false" placeholder={zh ? '提取结果会出现在这里' : 'The extracted text lands here'}></textarea>
+      </>
+    )}
+
+    {mode === 'info' && (
+      <>
+        <section class="pdf-info" data-info></section>
+        <section class="pdf-info pdf-placeholder" aria-hidden="true">
+          {[
+            { zh: '文件', en: 'File' },
+            { zh: '页数', en: 'Pages' },
+            { zh: '页面尺寸', en: 'Page sizes' },
+            { zh: '元数据', en: 'Metadata' }
+          ].map((row) => (
+            <div class="pdf-info-row is-ghost">
+              <span class="pdf-info-key">{row[locale]}</span>
+              <span class="pdf-info-value">{zh ? '选择文件后显示' : 'shown after you pick a file'}</span>
+            </div>
+          ))}
+        </section>
+      </>
+    )}
+
+    <p class="pdf-hint" data-hint hidden></p>
+  </div>
+
+  {/*
+   * 原来这里是一整段公式化的技术说明（库许可、CDN、为什么中文水印是位图……），
+   * 直接横在工具和正文之间。现在只留一句用户真正需要知道的差异，技术细节折进折叠区。
+   */}
+  <div class="pdf-foot">
+    <p>{zh
+      ? '全部在浏览器内完成，文件不会上传。中文页码与水印以位图嵌入，放大时不如矢量清晰；纯英文与数字仍是矢量。'
+      : 'Everything runs in the browser; files are never uploaded. Chinese page numbers and watermarks are embedded as bitmaps, so they soften when zoomed — Latin text and digits stay vector.'}</p>
+    <details>
+      <summary>{zh ? '技术细节与已知限制' : 'Technical notes and known limits'}</summary>
+      <p>{zh
+        ? '文档改写由 pdf-lib（MIT）、渲染与文字抽取由 PDF.js（Apache-2.0）完成，两者都在你开始处理时才加载。图标与运行时的 cmap、标准字体从 jsDelivr 取用。中文页码与水印改用 canvas 绘制后以位图贴入，因为嵌入中文字体意味着数兆下载。加密 PDF 会被忽略限制打开，能否成功取决于加密方式。'
+        : 'pdf-lib (MIT) rewrites documents; PDF.js (Apache-2.0) renders and extracts text. Both load only when you start. Icons plus runtime cmaps and standard fonts come from jsDelivr. Chinese page numbers and watermarks are drawn on a canvas because embedding a CJK font would mean a multi-megabyte download. Encrypted PDFs are opened with the restriction ignored; whether that works depends on the encryption.'}</p>
+    </details>
+  </div>
+</section>
+
+<script>
+  import '../scripts/pdf';
+</script>

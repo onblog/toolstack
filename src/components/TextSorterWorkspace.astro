@@ -1,0 +1,102 @@
+---
+/**
+ * 文本排序去重。
+ *
+ * 选项（排序方式、去重开关）不是藏在设置里的细节，而是这页的主要玩法，所以放在工具条上，
+ * 改一次立刻重排（引擎对这几个控件自带 250ms 防抖）。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/text-tools.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+
+const sample = 'banana\nApple\ncherry\nbanana\napple\nDate';
+---
+
+<section
+  class="conv ts wk"
+  data-tool-workspace
+  data-tool="text-sorter"
+  data-slug="text-sorter"
+  data-locale={locale}
+  aria-label={zh ? '文本排序去重' : 'Text sorter'}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <label class="wk-field">{zh ? '排序方式' : 'Sort by'}
+        <select class="sort-mode" aria-label={zh ? '排序方式' : 'Sort by'}>
+          <option value="alpha">{zh ? '字母顺序' : 'Alphabetical'}</option>
+          <option value="numeric">{zh ? '按数值' : 'Numeric'}</option>
+          <option value="length">{zh ? '按长度' : 'By length'}</option>
+          <option value="reverse">{zh ? '反向字母' : 'Reverse'}</option>
+        </select>
+      </label>
+      <label class="wk-field ts-check">
+        <input class="sort-dedupe" type="checkbox" checked /> {zh ? '去除重复行' : 'Remove duplicates'}
+      </label>
+      <button class="wk-btn wk-btn-active" type="button" data-action="0">{zh ? '重新排序' : 'Sort'}</button>
+    </div>
+    <div class="wk-actions">
+      <button class="wk-link ts-sample" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link clear-tool" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <div class="wk-grid ts-grid">
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <label class="wk-pane-label" for="ts-input">{t.source}</label>
+      </div>
+      <textarea id="ts-input" class="tool-input ts-input" spellcheck="false" autocomplete="off" data-sample={sample}>{sample}</textarea>
+      <div class="wk-pane-foot"><span data-stat="chars">0</span> {zh ? '字符' : 'chars'}</div>
+    </div>
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <label class="wk-pane-label" for="ts-output">{t.result}</label>
+        <button class="wk-link copy-output" type="button">{t.copy}</button>
+      </div>
+      <textarea id="ts-output" class="tool-output ts-input" readonly spellcheck="false" aria-label={t.result}></textarea>
+      <div class="wk-pane-foot"><span class="wk-status" data-status="idle">{zh ? '改选项即刻重排' : 'Changing an option re-sorts'}</span></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/tool-workspace';
+</script>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('.ts');
+  const input = root?.querySelector('.tool-input');
+  const output = root?.querySelector('.tool-output');
+  const status = root?.querySelector('[data-status]');
+  const chars = root?.querySelector('[data-stat="chars"]');
+
+  const refresh = () => {
+    if (chars) chars.textContent = String((input?.value ?? '').length);
+    if (!status) return;
+    const rows = (output?.value ?? '').split('\n').filter((line) => line.trim() !== '').length;
+    status.dataset.status = rows > 0 ? 'ok' : 'idle';
+    status.textContent = rows > 0 ? (zh ? `${rows} 行` : `${rows} rows`) : (zh ? '等待输入' : 'Waiting');
+  };
+
+  root?.querySelectorAll('[data-action]').forEach((button) => {
+    button.addEventListener('click', () => window.setTimeout(refresh, 60));
+  });
+  root?.querySelectorAll('.sort-mode, .sort-dedupe').forEach((control) => {
+    control.addEventListener('change', () => window.setTimeout(refresh, 380));
+  });
+  root?.querySelector('.ts-sample')?.addEventListener('click', () => {
+    if (!input) return;
+    input.value = input.dataset.sample ?? '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    root?.querySelector('[data-action]')?.click();
+  });
+  root?.querySelector('.clear-tool')?.addEventListener('click', () => window.setTimeout(refresh, 40));
+  input?.addEventListener('input', refresh);
+  window.setTimeout(refresh, 140);
+</script>

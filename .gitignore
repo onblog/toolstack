@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.dev.vars
+.DS_Store
+
+# Local environment
+.env
+
+# SEO files are generated from SITE_URL by scripts/render-seo.mjs at build time
+public/robots.txt
+public/sitemap.xml

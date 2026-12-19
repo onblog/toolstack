@@ -1,0 +1,22 @@
+/* 空白清理：双栏 + 量化对比。 */
+
+.conv { display: flex; min-height: 0; flex-direction: column; gap: .5rem; }
+.wc-grid { height: clamp(19rem, calc(100dvh - 14.5rem), 44rem); }
+.wc-input {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: .7rem;
+  border: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: .86rem/1.8 var(--font-mono);
+  resize: none;
+  white-space: pre;
+  overflow: auto;
+}
+.wc-input:focus { outline: none; }
+
+@media (max-width: 860px) {
+  .wc-grid { grid-template-columns: 1fr; height: auto; }
+  .wc-input { min-height: 13rem; white-space: pre-wrap; }
+}

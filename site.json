@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "product": {
+    "name": {
+      "en": "Toolstack",
+      "zh": "工具栈"
+    }
+  },
+  "contactEmail": "hello@wordtk.com",
+  "author": {
+    "name": "Martin",
+    "url": "https://github.com/onblog"
+  },
+  "repository": "https://github.com/onblog/toolstack",
+  "externalLinks": {
+    "github": "https://github.com/onblog"
+  }
+}

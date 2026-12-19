@@ -1,0 +1,107 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import { gridPresets } from '../lib/slice';
+import ToolIcon from './ToolIcon.astro';
+import '../styles/image-tools.css';
+import '../styles/image-processing.css';
+import '../styles/image-slicer.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+// 3 x 3 is the default, so preview its nine placeholder tiles.
+const placeholders = Array.from({ length: 9 }, (_, index) => index + 1);
+---
+
+<section class="img-tool" data-image-slicer data-locale={locale}>
+
+  <label class="img-drop" data-drop>
+    <input type="file" accept="image/*" data-file hidden />
+    <ToolIcon name="layout-grid" />
+    <strong>{zh ? '点击选择，或把图片拖到这里' : 'Click to choose, or drop an image here'}</strong>
+    <span>PNG · JPG · WebP</span>
+  </label>
+
+  <p class="img-error" data-error hidden></p>
+
+  <div class="img-split" data-result>
+    <div class="img-preview-pane">
+      <div class="img-canvas" data-placeholder>
+        <span class="img-placeholder"><ToolIcon name="layout-grid" />{zh ? '上传图片后在这里看到切分预览' : 'Your split preview appears here'}</span>
+      </div>
+      <div class="slice-stage" data-stage hidden>
+        <img data-source alt="" />
+        <div class="slice-lines" data-lines></div>
+      </div>
+      <p class="img-caption" data-caption></p>
+    </div>
+
+    <div class="img-config">
+      <div class="ip-controls">
+        <div class="ip-control">
+          <span>{zh ? '切分方式' : 'Grid'}</span>
+          <div class="slice-presets" role="group" aria-label={zh ? '切分方式' : 'Grid'}>
+            {gridPresets.map((preset) => (
+              <button type="button" data-preset={preset.id} data-rows={preset.rows} data-columns={preset.columns} aria-pressed={preset.id === '3x3'}>
+                {preset.label[locale]}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="slice-fields">
+          <label class="ip-control">
+            <span>{zh ? '行' : 'Rows'}</span>
+            <input class="sp-input" type="number" min="1" max="20" step="1" value="3" data-rows />
+          </label>
+          <label class="ip-control">
+            <span>{zh ? '列' : 'Columns'}</span>
+            <input class="sp-input" type="number" min="1" max="20" step="1" value="3" data-columns />
+          </label>
+        </div>
+
+        <label class="ip-control">
+          <span>{zh ? '间隙' : 'Gutter'} <em data-gap-value>0 px</em></span>
+          <input type="range" data-gap min="0" max="40" step="2" value="0" />
+        </label>
+
+        <label class="ip-control">
+          <span>{zh ? '输出格式' : 'Output format'}</span>
+          <select class="sp-select" data-format>
+            <option value="image/png" selected>PNG</option>
+            <option value="image/jpeg">JPEG</option>
+            <option value="image/webp">WebP</option>
+          </select>
+        </label>
+
+        <label class="ip-control">
+          <span>{zh ? '质量' : 'Quality'} <em data-quality-value>92%</em></span>
+          <input type="range" data-quality min="10" max="100" step="2" value="92" />
+          <small class="ip-note" data-quality-note hidden></small>
+        </label>
+      </div>
+
+      <div class="ip-summary" data-summary>
+        <div class="ip-summary-row"><span>{zh ? '状态' : 'Status'}</span><code>{zh ? '等待上传图片' : 'Waiting for an image'}</code></div>
+      </div>
+
+      <div class="img-actions">
+        <button class="button-primary" type="button" data-download-all disabled>{zh ? '下载全部切片' : 'Download every tile'}</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ip-sizes" data-slices>
+    {placeholders.map((index) => (
+      <div class="ip-size" data-placeholder>
+        <span>{zh ? `第 ${index} 块` : `Tile ${index}`}</span>
+        <span>{zh ? '待切分' : 'pending'}</span>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  import '../scripts/image-slicer';
+</script>

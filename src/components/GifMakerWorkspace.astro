@@ -1,0 +1,120 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import { DEFAULT_DELAY, MAX_FRAMES, fitModes, loopOptions, paletteSizes, sizePresets } from '../lib/gif';
+import ToolIcon from './ToolIcon.astro';
+import '../styles/gif.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+---
+
+<section class="gif" data-gif data-locale={locale}>
+
+  <label class="gif-drop" data-drop>
+    <input type="file" accept="image/*" multiple data-file hidden />
+    <ToolIcon name="image" />
+    <strong>{zh ? '点击选择多张图片，或拖到这里' : 'Choose several images, or drop them here'}</strong>
+    <span>
+      {zh
+        ? `按选择顺序成帧，最多 ${MAX_FRAMES} 张。全部在浏览器内编码，不会上传。`
+        : `Framed in the order you pick them, up to ${MAX_FRAMES}. Encoded entirely in your browser.`}
+    </span>
+  </label>
+
+  <p class="gif-error" data-error hidden></p>
+
+  <div class="gif-workspace" data-workspace>
+    <section class="gif-block">
+      <h2>{zh ? '帧序列' : 'Frames'} <span data-count></span></h2>
+      <ol class="gif-frames" data-frames></ol>
+      <p class="gif-frames-hint" data-frames-hint>
+        {zh
+          ? '还没有图片，下面用空白占位帧示意顺序：点任意一格即可选择图片，或用上面的区域一次选多张。每一帧都能单独调时长、上下移动。'
+          : 'No images yet — the blank slots below show where frames will land. Click any slot to pick images, or use the area above to select several at once. Each frame gets its own delay and can be reordered.'}
+      </p>
+    </section>
+
+    <div class="gif-controls">
+      <label class="gif-field">
+        <span>{zh ? '统一帧时长（毫秒）' : 'Frame delay (ms)'}</span>
+        <input type="number" data-delay min="20" max="10000" step="10" value={DEFAULT_DELAY} />
+      </label>
+      <label class="gif-field">
+        <span>{zh ? '画布尺寸' : 'Canvas size'}</span>
+        <select data-size>
+          {sizePresets.map((preset, index) => (
+            <option value={preset.id} selected={index === 0}>{preset.label[locale]}</option>
+          ))}
+          <option value="custom">{zh ? '自定义' : 'Custom'}</option>
+        </select>
+      </label>
+      <label class="gif-field" data-custom-size hidden>
+        <span>{zh ? '宽 × 高' : 'Width × height'}</span>
+        <span class="gif-pair">
+          <input type="number" data-width min="16" max="2000" step="2" value="480" />
+          <input type="number" data-height min="16" max="2000" step="2" value="480" />
+        </span>
+      </label>
+      <label class="gif-field">
+        <span>{zh ? '适应方式' : 'Fit'}</span>
+        <select data-fit>
+          {fitModes.map((mode, index) => (
+            <option value={mode.id} selected={index === 0}>{mode.label[locale]}</option>
+          ))}
+        </select>
+      </label>
+      <label class="gif-field">
+        <span>{zh ? '背景色（留边时可见）' : 'Background'}</span>
+        <input type="color" data-background value="#000000" />
+      </label>
+      <label class="gif-field">
+        <span>{zh ? '调色板' : 'Palette'}</span>
+        <select data-palette>
+          {paletteSizes.map((size_, index) => (
+            <option value={size_} selected={index === 0}>
+              {size_} {zh ? '色' : 'colours'}{size_ === 256 ? (zh ? '（最佳画质）' : ' (best)') : ''}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label class="gif-field">
+        <span>{zh ? '循环' : 'Loop'}</span>
+        <select data-loop>
+          {loopOptions.map((option, index) => (
+            <option value={option.value} selected={index === 0}>{option.label[locale]}</option>
+          ))}
+        </select>
+      </label>
+    </div>
+
+    <div class="gif-actions">
+      <button class="button-primary" type="button" data-generate>{zh ? '生成 GIF' : 'Build GIF'}</button>
+      <button class="button-secondary" type="button" data-clear>{zh ? '清空' : 'Clear'}</button>
+      <span class="gif-summary" data-summary></span>
+    </div>
+
+    <p class="gif-busy" data-busy hidden>
+      <span class="gif-spinner" aria-hidden="true"></span><span data-busy-text></span>
+    </p>
+
+    <div class="gif-result" data-result hidden>
+      <img data-preview alt={zh ? 'GIF 预览' : 'GIF preview'} />
+      <div class="gif-result-meta">
+        <span data-result-meta></span>
+        <button class="button-primary" type="button" data-download>{zh ? '下载 GIF' : 'Download GIF'}</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="gif-foot">
+    {zh
+      ? '编码由 gifenc（MIT）完成，只在点「生成」时加载。GIF 的帧延迟精度是 1/100 秒，所以时长会取整到 10 毫秒；每帧尺寸必须一致，因此所有图片都会按所选方式缩放贴进同一块画布。调色板越小文件越小，但渐变与照片会出现色带。'
+      : 'Encoding uses gifenc (MIT), loaded only when you press Build. GIF stores frame delays in 1/100 s, so values are rounded to 10 ms; and since every frame must share one size, images are scaled into a common canvas. A smaller palette means a smaller file but adds banding to gradients and photos.'}
+  </p>
+</section>
+
+<script>
+  import '../scripts/gif';
+</script>

@@ -1,0 +1,66 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import { statusGroups, statusesOfClass } from '../lib/http-status';
+import '../styles/http-status.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+
+const groups = statusGroups.map((group) => ({ ...group, entries: statusesOfClass(group.klass) }));
+const total = groups.reduce((sum, group) => sum + group.entries.length, 0);
+---
+
+<section class="hs" data-http-status data-locale={locale}>
+
+  <nav class="hs-nav" aria-label={zh ? '状态码分类' : 'Status code classes'}>
+    {groups.map((group) => (
+      <a class="hs-nav-item" href={`#hs-${group.klass}xx`} data-class={group.klass}>
+        <span class="hs-nav-code">{group.klass}xx</span>
+        <span class="hs-nav-title">{group.title[locale]}</span>
+        <span class="hs-nav-count">{group.entries.length}</span>
+      </a>
+    ))}
+  </nav>
+
+  <p class="hs-intro">
+    {zh
+      ? `收录 ${total} 个状态码：RFC 标准码以及 nginx、Cloudflare 等广泛使用的扩展，并按分类给出常见原因。`
+      : `${total} codes: the RFC standards plus the nginx and Cloudflare extensions that show up in practice, each error class with its common causes.`}
+  </p>
+
+  {groups.map((group) => (
+    <section class="hs-group" id={`hs-${group.klass}xx`} data-class={group.klass}>
+      <header class="hs-group-head">
+        <span class="hs-group-code" aria-hidden="true">{group.klass}xx</span>
+        <div class="hs-group-copy">
+          <h2>{group.title[locale]}</h2>
+          <p>{group.description[locale]}</p>
+        </div>
+        <span class="hs-group-count">{group.entries.length} {zh ? '个' : 'codes'}</span>
+      </header>
+      <ul class="hs-list">
+        {group.entries.map((entry) => (
+          <li class="hs-item" id={`hs-${entry.code}`} data-code={entry.code}>
+            <span class="hs-code">{entry.code}</span>
+            <div class="hs-body">
+              <p class="hs-name">
+                <strong>{entry.name.en}</strong>
+                {zh && <span class="hs-name-native">{entry.name.zh}</span>}
+                {entry.vendor && <span class="hs-vendor">{entry.vendor}</span>}
+              </p>
+              <p class="hs-summary">{entry.summary[locale]}</p>
+              {entry.hint && (
+                <p class="hs-hint">
+                  <span class="hs-hint-label">{zh ? '常见原因' : 'Common cause'}</span>
+                  <span>{entry.hint[locale]}</span>
+                </p>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</section>

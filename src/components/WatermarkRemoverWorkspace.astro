@@ -1,0 +1,79 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import ToolIcon from './ToolIcon.astro';
+import '../styles/image-tools.css';
+import '../styles/image-processing.css';
+import '../styles/watermark.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+---
+
+<section class="img-tool" data-watermark-remover data-locale={locale}>
+
+  <label class="img-drop" data-drop>
+    <input type="file" accept="image/*" data-file hidden />
+    <ToolIcon name="eraser" />
+    <strong>{zh ? '点击选择，或把图片拖到这里' : 'Choose an image, or drop it here'}</strong>
+    <span>{zh ? '背景越简单（纯色、渐变）修复效果越好' : 'Plain or graded backgrounds reconstruct best'}</span>
+  </label>
+
+  <p class="img-error" data-error hidden></p>
+
+  <div class="wm-split" data-result>
+    <div class="wm-stage-pane">
+      <div class="img-canvas" data-placeholder>
+        <span class="img-placeholder"><ToolIcon name="eraser" />{zh ? '上传图片后在上面涂抹水印' : 'Upload an image, then brush over the watermark'}</span>
+      </div>
+      <div class="wm-stage" data-stage hidden>
+        <img data-source alt="" />
+        <canvas data-result-canvas hidden></canvas>
+        <canvas data-overlay></canvas>
+      </div>
+
+      <div class="wm-compare" data-compare-wrap hidden>
+        <button class="button-secondary" type="button" data-toggle-view aria-pressed="false" disabled>
+          {zh ? '查看原图' : 'Show original'}
+        </button>
+        <span class="wm-compare-hint" data-view-hint></span>
+      </div>
+      <p class="img-caption" data-caption></p>
+    </div>
+
+    <div class="img-config">
+      <div class="ip-controls">
+        <label class="ip-control">
+          <span>{zh ? '画笔大小' : 'Brush size'} <em data-brush-value>24 px</em></span>
+          <input type="range" data-brush min="4" max="120" step="2" value="24" />
+        </label>
+        <label class="ip-control">
+          <span>{zh ? '修复半径' : 'Fill radius'} <em data-radius-value>5</em></span>
+          <input type="range" data-radius min="1" max="16" step="1" value="5" />
+        </label>
+        <label class="wm-check">
+          <input type="checkbox" data-show-mask checked />
+          <span>{zh ? '显示涂抹范围' : 'Show the brushed area'}</span>
+        </label>
+      </div>
+
+      <div class="ip-summary" data-summary>
+        <div class="ip-summary-row"><span>{zh ? '状态' : 'Status'}</span><code>{zh ? '等待上传图片' : 'Waiting for an image'}</code></div>
+      </div>
+
+      <p class="wm-note">{zh ? '做法是把涂抹区域当作缺失，用边界像素向内扩散填补。纹理复杂（草地、毛发、树叶）或水印很宽时，修复痕迹会明显。' : 'The brushed area is treated as missing and grown inwards from its edges. Wide watermarks, or ones over busy texture like grass or hair, will leave visible smearing.'}</p>
+
+      <div class="img-actions">
+        <button class="button-primary" type="button" data-process disabled>{zh ? '开始修复' : 'Fill it in'}</button>
+        <button class="button-primary" type="button" data-download disabled>{zh ? '下载结果' : 'Download'}</button>
+        <button class="button-secondary" type="button" data-undo disabled>{zh ? '撤销涂抹' : 'Undo brush'}</button>
+        <button class="button-secondary" type="button" data-clear disabled>{zh ? '清空涂抹' : 'Clear'}</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/watermark-remover';
+</script>

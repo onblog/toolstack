@@ -1,0 +1,63 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import { GROUP_LABELS, buildGitignore, gitignoreTemplates, templatesByGroup, type GitignoreGroup } from '../lib/gitignore';
+import '../styles/special-tools.css';
+import '../styles/gitignore.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+
+const groups = Object.keys(GROUP_LABELS) as GitignoreGroup[];
+// A sensible starting selection so the page shows a real file immediately, and so the
+// output is present in the HTML even before the script runs.
+const initialKeys = ['node', 'macos', 'visualstudiocode'];
+const initialOutput = buildGitignore(initialKeys);
+---
+
+<section class="sp" data-gitignore data-locale={locale} data-initial={JSON.stringify(initialKeys)}>
+  <div class="sp-panel">
+    <div class="gi-pickers">
+      {groups.map((group) => (
+        <label class="sp-field">
+          <span>{GROUP_LABELS[group][locale]}</span>
+          <select class="sp-select" data-add-group={group}>
+            <option value="">{zh ? '选择后自动添加…' : 'Pick to add…'}</option>
+            {templatesByGroup(group).map((template) => (
+              <option value={template.key}>{template.label[locale]}</option>
+            ))}
+          </select>
+        </label>
+      ))}
+    </div>
+
+    <div class="gi-chosen-row">
+      <span class="gi-chosen-label">{zh ? '已选模板' : 'Selected'}</span>
+      <div class="gi-chosen" data-chosen></div>
+    </div>
+
+    <div class="gi-output-head">
+      <span>.gitignore</span>
+      <div class="gi-output-actions">
+        <button class="button-secondary" type="button" data-copy>{zh ? '复制' : 'Copy'}</button>
+        <button class="button-secondary" type="button" data-download>{zh ? '下载文件' : 'Download'}</button>
+        <button class="text-button" type="button" data-clear>{zh ? '清空' : 'Clear'}</button>
+      </div>
+    </div>
+
+    <pre class="gi-output" data-output>{initialOutput}</pre>
+
+    <div class="ip-summary" data-summary></div>
+
+    <p class="sp-hint">
+      {zh
+        ? '模板参考 github/gitignore 的命名习惯；同一规则在多个模板里重复出现时只会输出一次。'
+        : 'Keys follow the naming used by github/gitignore. A rule shared by several templates is written once.'}
+    </p>
+  </div>
+</section>
+
+<script>
+  import '../scripts/gitignore';
+</script>

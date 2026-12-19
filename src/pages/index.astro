@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HomeContent from '../components/HomeContent.astro';
+import type { Locale } from '../data/tools';
+import { brands } from '../lib/i18n';
+
+const locale: Locale = 'zh';
+const brand = brands[locale].brand;
+/*
+ * 站点根就是**中文首页**（2026-10 改版）。原先根路径是个语言选择页，等于把最值钱的
+ * 一个入口浪费掉：搜索进来的中文用户要先点一次，爬虫在根上拿到的也只是一个跳转按钮。
+ * 英文用户从右上角切到 `/en/`，工具页地址不变。
+ *
+ * 标题与描述是搜索结果里唯一会被读到的两行，所以把范围说全：111 个工具、8 个分类，
+ * 而不是只列 JSON / Base64 —— 那会把绝大多数工具挡在用户预期之外。
+ */
+const title = `${brand} · 免费在线工具箱｜111 个工具本地运行，无需登录`;
+const description = `${brand}是一个免费在线工具箱：JSON 格式化与互转、编码转换、文本处理、图片与 PDF、时间戳、单位与生活计算等 111 个工具。绝大多数在你的浏览器里本地运行，输入不会上传；只有评论区需要联网。`;
+---
+
+<BaseLayout locale={locale} title={title} description={description} pathname="/">
+  <HomeContent locale={locale} />
+</BaseLayout>

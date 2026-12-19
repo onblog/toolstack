@@ -1,0 +1,136 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import { deductionItems } from '../lib/tax';
+import '../styles/tax.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+---
+
+<section class="tax" data-tax data-locale={locale}>
+
+  <div class="tax-grid">
+    <label class="tax-field">
+      <span>{zh ? '税前月薪（元）' : 'Gross monthly salary'}</span>
+      <input type="number" data-tax-gross min="0" step="100" value="20000" />
+    </label>
+    <label class="tax-field">
+      <span>{zh ? '五险一金（元/月）' : 'Social insurance + housing fund'}</span>
+      <input type="number" data-tax-social min="0" step="100" value="3000" />
+    </label>
+    <label class="tax-field">
+      <span>{zh ? '年终奖（元，可选）' : 'Year-end bonus (optional)'}</span>
+      <input type="number" data-tax-bonus min="0" step="1000" value="0" />
+    </label>
+  </div>
+
+  <section class="tax-block">
+    <h2>{zh ? '专项附加扣除（每月）' : 'Additional deductions (monthly)'}</h2>
+    <div class="tax-deductions">
+      {deductionItems.map((item) => (
+        <div class="tax-deduction" data-deduction={item.id}>
+          <label class="tax-check">
+            <input type="checkbox" data-deduction-toggle={item.id} />
+            <span>
+              {item.label[locale]}
+              <em>{item.monthly.toLocaleString('en-US')} {zh ? '元/月' : 'CNY/mo'}</em>
+            </span>
+          </label>
+          {item.perPerson ? (
+            <input
+              class="tax-count"
+              type="number"
+              data-deduction-count={item.id}
+              min="1"
+              max="10"
+              step="1"
+              value="1"
+              disabled
+              aria-label={zh ? '人数' : 'Number'}
+            />
+          ) : null}
+          {item.note ? <p class="tax-note">{item.note[locale]}</p> : null}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <div class="tax-summary" data-tax-summary>
+    <div class="tax-stat">
+      <span>{zh ? '全年应纳税所得额' : 'Annual taxable income'}</span>
+      <strong data-tax-taxable>—</strong>
+    </div>
+    <div class="tax-stat">
+      <span>{zh ? '适用税率' : 'Marginal bracket'}</span>
+      <strong data-tax-rate>—</strong>
+    </div>
+    <div class="tax-stat">
+      <span>{zh ? '全年个税' : 'Annual tax'}</span>
+      <strong data-tax-amount>—</strong>
+    </div>
+    <div class="tax-stat">
+      <span>{zh ? '税后年收入' : 'Annual take-home'}</span>
+      <strong data-tax-net>—</strong>
+    </div>
+    <div class="tax-stat">
+      <span>{zh ? '实际税负' : 'Effective rate'}</span>
+      <strong data-tax-effective>—</strong>
+    </div>
+    <div class="tax-stat">
+      <span>{zh ? '月均到手' : 'Average per month'}</span>
+      <strong data-tax-monthly-net>—</strong>
+    </div>
+  </div>
+
+  <section class="tax-block" data-tax-bonus-block hidden>
+    <h2>{zh ? '年终奖计税方式对比' : 'Bonus: separate vs combined'}</h2>
+    <div class="tax-bonus">
+      <div class="tax-bonus-option" data-bonus-separate>
+        <span>{zh ? '单独计税' : 'Taxed separately'}</span>
+        <strong data-bonus-separate-amount>—</strong>
+      </div>
+      <div class="tax-bonus-option" data-bonus-combined>
+        <span>{zh ? '并入综合所得' : 'Added to income'}</span>
+        <strong data-bonus-combined-amount>—</strong>
+      </div>
+    </div>
+    <p class="tax-note" data-bonus-verdict></p>
+  </section>
+
+  <section class="tax-block">
+    <h2>{zh ? '月度累计预扣明细' : 'Monthly withholding schedule'}</h2>
+    <div class="tax-table-wrap">
+      <table class="tax-table">
+        <thead>
+          <tr>
+            <th>{zh ? '月份' : 'Month'}</th>
+            <th>{zh ? '累计收入' : 'Cumulative gross'}</th>
+            <th>{zh ? '累计扣除' : 'Cumulative deduction'}</th>
+            <th>{zh ? '累计应纳税所得额' : 'Cumulative taxable'}</th>
+            <th>{zh ? '税率' : 'Rate'}</th>
+            <th>{zh ? '本月个税' : 'Tax this month'}</th>
+            <th>{zh ? '本月到手' : 'Take-home'}</th>
+          </tr>
+        </thead>
+        <tbody data-tax-rows></tbody>
+      </table>
+    </div>
+    <p class="tax-note">
+      {zh
+        ? '采用累计预扣法：本月税额 = 截至本月的累计应纳税额 − 已预扣税额。因此月薪不变时，跨过级距的月份到手会突然变少。'
+        : 'Withholding is cumulative: this month’s tax is the running total minus what was already withheld, so take-home drops in the month the running total crosses a bracket.'}
+    </p>
+  </section>
+
+  <p class="tax-note tax-disclaimer">
+    {zh
+      ? '依据现行综合所得税率表（7 级，速算扣除数 0/2520/16920/31920/52920/85920/181920）与基本减除费用 5000 元/月；专项附加扣除按定额标准。仅计算工资薪金，不含劳务报酬、稿酬、经营所得。结果供参考，以税务机关口径为准。'
+      : 'Based on the current seven-bracket comprehensive income table (quick deductions 0/2520/16920/31920/52920/85920/181920) and the 5000 CNY/month basic deduction. Salary income only — freelance, royalty and business income follow different rules. For reference; the tax authority’s own figure prevails.'}
+    </p>
+</section>
+
+<script>
+  import '../scripts/tax';
+</script>

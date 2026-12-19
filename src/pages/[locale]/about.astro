@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import type { Locale } from '../../data/tools';
+import { brands, supportedLocales } from '../../lib/i18n';
+import { site } from '../../data/site';
+
+export function getStaticPaths() { return supportedLocales.map((locale) => ({ params: { locale } })); }
+const locale = Astro.params.locale as Locale;
+const chinese = locale === 'zh';
+const brand = brands[locale].brand;
+---
+
+<BaseLayout locale={locale} title={chinese ? `关于${brand}（Toolstack）｜免费在线工具箱` : `About ${brand} — Free Online Toolbox | ${brand}`} description={chinese ? `了解${brand}（Toolstack）：100+ 免费在线工具，绝大多数在你的浏览器里本地完成，无需注册登录。` : `Learn about ${brand}, a free toolbox of 100+ online tools built around browser-local processing.`} pathname={`/${locale}/about`}>
+  <article class="legal-page">
+    <p class="eyebrow">{chinese ? '工具栈' : 'TOOLSTACK'}</p>
+    <h1>{chinese ? `关于${brand}` : `About ${brand}`}</h1>
+    <p>{chinese ? `${brand}（Toolstack）是一个免费在线工具箱：100+ 工具覆盖 JSON 与编码转换、文本处理、图片与 PDF、时间日期、单位与生活计算等。打开页面即可使用，无需注册或登录。` : `${brand} is a free online toolbox: 100+ tools covering JSON and encoding, text, images and PDF, dates and time, units, and everyday calculations. No account is required.`}</p>
+    <h2>{chinese ? '设计原则' : `How ${brand} is built`}</h2>
+    <ul>
+      <li>{chinese ? '优先在浏览器本地完成计算，避免将工具输入发送到服务端。' : 'Process tool input in the browser whenever possible, without sending it to a server.'}</li>
+      <li>{chinese ? '每个工具拥有独立链接，便于收藏、分享和搜索引擎收录。' : 'Give every tool a stable URL for bookmarks, sharing, and search indexing.'}</li>
+      <li>{chinese ? '保持轻量、快速和可在电脑及移动设备上使用。' : 'Keep the site fast, lightweight, and usable on desktop and mobile.'}</li>
+    </ul>
+    <h2>{chinese ? '当前范围' : 'Current scope'}</h2>
+    <p>{chinese
+      ? '绝大多数工具在浏览器本地运行，文件不会离开你的设备。唯一例外是评论区：需要用 GitHub 登录，评论保存在服务端。网站不提供云端工作区或在线代码执行服务。'
+      : 'Almost every tool runs locally in your browser and your files never leave your device. The one exception is comments: you sign in with GitHub and comments are stored on the server. Toolstack does not provide cloud workspaces or online code execution.'}</p>
+    <h2>{chinese ? '反馈与联系' : 'Feedback and contact'}</h2>
+    <p>{chinese ? '欢迎提交工具建议、问题反馈或合作咨询。' : 'Send tool requests, bug reports, or partnership enquiries to '}<a class="text-link" href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>{chinese ? '。' : '.'}</p>
+  </article>
+</BaseLayout>

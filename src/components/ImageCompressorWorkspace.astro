@@ -1,0 +1,67 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import ToolIcon from './ToolIcon.astro';
+import '../styles/image-tools.css';
+import '../styles/image-processing.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+---
+
+<section class="img-tool" data-image-compressor data-locale={locale}>
+
+  <label class="img-drop" data-drop>
+    <input type="file" accept="image/*" data-file hidden />
+    <ToolIcon name="image-down" />
+    <strong>{zh ? '点击选择，或把图片拖到这里' : 'Click to choose, or drop an image here'}</strong>
+    <span>JPG · PNG · WebP · AVIF</span>
+  </label>
+
+  <p class="img-error" data-error hidden></p>
+
+  <div class="img-split" data-result>
+    <div class="img-preview-pane">
+      <div class="img-canvas" data-preview>
+        <span class="img-placeholder"><ToolIcon name="image-down" />{zh ? '上传图片后在这里预览' : 'Your preview appears here'}</span>
+      </div>
+      <p class="img-caption" data-source-caption></p>
+    </div>
+
+    <div class="img-config">
+      <div class="ip-controls">
+        <label class="ip-control">
+          <span>{zh ? '质量' : 'Quality'} <em data-quality-value>75%</em></span>
+          <input type="range" data-quality min="10" max="100" step="5" value="75" />
+          <small class="ip-note" data-quality-note hidden></small>
+        </label>
+        <label class="ip-control">
+          <span>{zh ? '最大宽度（0 为不缩放）' : 'Max width (0 keeps the size)'}</span>
+          <input class="sp-input" type="number" data-max-width min="0" step="16" value="0" />
+        </label>
+        <label class="ip-control">
+          <span>{zh ? '输出格式' : 'Output format'}</span>
+          <select class="sp-select" data-format>
+            <option value="same">{zh ? '保持原格式' : 'Keep original'}</option>
+            <option value="image/jpeg">JPEG</option>
+            <option value="image/webp">WebP</option>
+            <option value="image/png">PNG（{zh ? '无损，质量无效' : 'lossless, ignores quality'}）</option>
+          </select>
+        </label>
+      </div>
+
+  <div class="ip-summary" data-summary>
+        <div class="ip-summary-row"><span>{zh ? '状态' : 'Status'}</span><code>{zh ? '等待上传图片' : 'Waiting for an image'}</code></div>
+      </div>
+
+      <div class="img-actions">
+        <button class="button-primary" type="button" data-download disabled>{zh ? '下载压缩结果' : 'Download result'}</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/image-compressor';
+</script>

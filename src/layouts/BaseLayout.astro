@@ -1,0 +1,79 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import type { Locale } from '../data/tools';
+import { localeSwitchPath } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  pathname: string;
+  noindex?: boolean;
+}
+
+const { locale, title, description, pathname, noindex = false } = Astro.props;
+/*
+ * 站点根地址一律取自 `Astro.site`，它在 astro.config.mjs 里由 `process.env.SITE_URL`
+ * 决定，sitemap 用的也是同一个值。
+ *
+ * 2026-10 修：这里原本读 `import.meta.env.SITE_URL`。Vite 不会把任意 process.env 变量
+ * 灌进 `import.meta.env`（只有 `.env` 文件与 PUBLIC_ 前缀的会进去），所以即使构建环境
+ * 设了 SITE_URL，`canonical` 仍然会退到 localhost —— 而 sitemap 那边读 process.env，
+ * 两处会分叉。改成从 Astro.site 取之后，全站只有一条来源。
+ */
+const origin = Astro.site?.toString() ?? 'http://localhost:4321';
+const canonical = new URL(pathname, origin).toString();
+const alternate = new URL(localeSwitchPath(pathname, locale === 'en' ? 'zh' : 'en'), origin).toString();
+const xDefault = new URL(localeSwitchPath(pathname, 'en'), origin).toString();
+// 静态站点只提供**浅色**一套观感（2026-10 改版）：没有 data-theme、没有本地存储的主题键，
+// 也就没有「首屏闪一下深色」的脚本要在 head 里同步执行。
+const htmlLang = locale === 'zh' ? 'zh-CN' : 'en';
+// Cloudflare Web Analytics. Unset by default, in which case no beacon is rendered
+// at all — see the README for the two ways to enable it.
+const analyticsToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
+// 谷歌广告：发布商 ID 只从构建环境注入，仓库里不写死。未配置时**不加载脚本、不出广告位**，
+// 于是本地开发与「还没审核通过」的阶段都不会有空白块，也不会给首屏加第三方请求。
+const adsClient = import.meta.env.PUBLIC_ADSENSE_CLIENT;
+---
+
+<!doctype html>
+<html lang={htmlLang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="robots" content={noindex ? 'noindex,follow' : 'index,follow'} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang={htmlLang} href={canonical} />
+    <link rel="alternate" hreflang={locale === 'zh' ? 'en' : 'zh-CN'} href={alternate} />
+    <link rel="alternate" hreflang="x-default" href={xDefault} />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>{title}</title>
+    {adsClient && (
+      <script
+        async
+        is:inline
+        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsClient}`}
+        crossorigin="anonymous"></script>
+    )}
+  </head>
+  <body>
+    <Header locale={locale} />
+    <main><slot /></main>
+    <Footer locale={locale} />
+    <div class="toast" role="status" aria-live="polite"></div>
+    {analyticsToken && (
+      <script
+        is:inline
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: analyticsToken })}></script>
+    )}
+  </body>
+</html>

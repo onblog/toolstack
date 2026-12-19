@@ -1,0 +1,433 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CrontabWorkspace from '../../components/CrontabWorkspace.astro';
+import TimestampWorkspace from '../../components/TimestampWorkspace.astro';
+import UnitConverterWorkspace from '../../components/UnitConverterWorkspace.astro';
+import HttpStatusWorkspace from '../../components/HttpStatusWorkspace.astro';
+import NumberBaseWorkspace from '../../components/NumberBaseWorkspace.astro';
+import ColorConverterWorkspace from '../../components/ColorConverterWorkspace.astro';
+import PercentageWorkspace from '../../components/PercentageWorkspace.astro';
+import QrGeneratorWorkspace from '../../components/QrGeneratorWorkspace.astro';
+import QrDecoderWorkspace from '../../components/QrDecoderWorkspace.astro';
+import ImageToBase64Workspace from '../../components/ImageToBase64Workspace.astro';
+import MimeTypeWorkspace from '../../components/MimeTypeWorkspace.astro';
+import AesWorkspace from '../../components/AesWorkspace.astro';
+import BcryptWorkspace from '../../components/BcryptWorkspace.astro';
+import DateDiffWorkspace from '../../components/DateDiffWorkspace.astro';
+import CharEncodingWorkspace from '../../components/CharEncodingWorkspace.astro';
+import UrlParamsWorkspace from '../../components/UrlParamsWorkspace.astro';
+import BarcodeWorkspace from '../../components/BarcodeWorkspace.astro';
+import CodeGenWorkspace from '../../components/CodeGenWorkspace.astro';
+import ImageCompressorWorkspace from '../../components/ImageCompressorWorkspace.astro';
+import ImageConverterWorkspace from '../../components/ImageConverterWorkspace.astro';
+import SvgConverterWorkspace from '../../components/SvgConverterWorkspace.astro';
+import ImageWatermarkWorkspace from '../../components/ImageWatermarkWorkspace.astro';
+import FaviconGeneratorWorkspace from '../../components/FaviconGeneratorWorkspace.astro';
+import ImageCropperWorkspace from '../../components/ImageCropperWorkspace.astro';
+import TokenCounterWorkspace from '../../components/TokenCounterWorkspace.astro';
+import AppIconWorkspace from '../../components/AppIconWorkspace.astro';
+import ImageSlicerWorkspace from '../../components/ImageSlicerWorkspace.astro';
+import ImageInspectorWorkspace from '../../components/ImageInspectorWorkspace.astro';
+import SignatureWorkspace from '../../components/SignatureWorkspace.astro';
+import IdPhotoWorkspace from '../../components/IdPhotoWorkspace.astro';
+import WatermarkRemoverWorkspace from '../../components/WatermarkRemoverWorkspace.astro';
+import UserAgentWorkspace from '../../components/UserAgentWorkspace.astro';
+import MermaidWorkspace from '../../components/MermaidWorkspace.astro';
+import AgeCalculatorWorkspace from '../../components/AgeCalculatorWorkspace.astro';
+import GitignoreWorkspace from '../../components/GitignoreWorkspace.astro';
+import PinyinWorkspace from '../../components/PinyinWorkspace.astro';
+import TextImageWorkspace from '../../components/TextImageWorkspace.astro';
+import ResumeWorkspace from '../../components/ResumeWorkspace.astro';
+import WhoisWorkspace from '../../components/WhoisWorkspace.astro';
+import MobileWorkspace from '../../components/MobileWorkspace.astro';
+import TaxCalculatorWorkspace from '../../components/TaxCalculatorWorkspace.astro';
+import LoanCalculatorWorkspace from '../../components/LoanCalculatorWorkspace.astro';
+import HolidayWorkspace from '../../components/HolidayWorkspace.astro';
+import PostcodeWorkspace from '../../components/PostcodeWorkspace.astro';
+import CoordinateWorkspace from '../../components/CoordinateWorkspace.astro';
+import GifMakerWorkspace from '../../components/GifMakerWorkspace.astro';
+import CutoutWorkspace from '../../components/CutoutWorkspace.astro';
+import PdfWorkspace from '../../components/PdfWorkspace.astro';
+import CalcWorkspace from '../../components/CalcWorkspace.astro';
+import DiffWorkspace from '../../components/DiffWorkspace.astro';
+import JsonFormatterWorkspace from '../../components/JsonFormatterWorkspace.astro';
+import Base64Workspace from '../../components/Base64Workspace.astro';
+import XmlJsonWorkspace from '../../components/XmlJsonWorkspace.astro';
+import YamlJsonWorkspace from '../../components/YamlJsonWorkspace.astro';
+import CsvJsonWorkspace from '../../components/CsvJsonWorkspace.astro';
+import TomlJsonWorkspace from '../../components/TomlJsonWorkspace.astro';
+import PropertiesYamlWorkspace from '../../components/PropertiesYamlWorkspace.astro';
+import JsonPathWorkspace from '../../components/JsonPathWorkspace.astro';
+import JsonEscapeWorkspace from '../../components/JsonEscapeWorkspace.astro';
+import JsonSchemaWorkspace from '../../components/JsonSchemaWorkspace.astro';
+import UrlParserWorkspace from '../../components/UrlParserWorkspace.astro';
+import UrlEncoderWorkspace from '../../components/UrlEncoderWorkspace.astro';
+import BasicAuthWorkspace from '../../components/BasicAuthWorkspace.astro';
+import HtmlEntitiesWorkspace from '../../components/HtmlEntitiesWorkspace.astro';
+import UnicodeWorkspace from '../../components/UnicodeWorkspace.astro';
+import BinaryTextWorkspace from '../../components/BinaryTextWorkspace.astro';
+import HexTextWorkspace from '../../components/HexTextWorkspace.astro';
+import Rot13Workspace from '../../components/Rot13Workspace.astro';
+import MorseCodeWorkspace from '../../components/MorseCodeWorkspace.astro';
+import XorCipherWorkspace from '../../components/XorCipherWorkspace.astro';
+import TextCounterWorkspace from '../../components/TextCounterWorkspace.astro';
+import CaseConverterWorkspace from '../../components/CaseConverterWorkspace.astro';
+import WordFrequencyWorkspace from '../../components/WordFrequencyWorkspace.astro';
+import TextSorterWorkspace from '../../components/TextSorterWorkspace.astro';
+import LineNumbererWorkspace from '../../components/LineNumbererWorkspace.astro';
+import TextRepeaterWorkspace from '../../components/TextRepeaterWorkspace.astro';
+import WhitespaceCleanerWorkspace from '../../components/WhitespaceCleanerWorkspace.astro';
+import MarkdownHtmlWorkspace from '../../components/MarkdownHtmlWorkspace.astro';
+import SlugGeneratorWorkspace from '../../components/SlugGeneratorWorkspace.astro';
+import NatoAlphabetWorkspace from '../../components/NatoAlphabetWorkspace.astro';
+import RandomStringWorkspace from '../../components/RandomStringWorkspace.astro';
+import EmailNormalizerWorkspace from '../../components/EmailNormalizerWorkspace.astro';
+import MarkdownTableWorkspace from '../../components/MarkdownTableWorkspace.astro';
+import RegexTesterWorkspace from '../../components/RegexTesterWorkspace.astro';
+import JwtDecoderWorkspace from '../../components/JwtDecoderWorkspace.astro';
+import UuidGeneratorWorkspace from '../../components/UuidGeneratorWorkspace.astro';
+import ChmodCalculatorWorkspace from '../../components/ChmodCalculatorWorkspace.astro';
+import EnvParserWorkspace from '../../components/EnvParserWorkspace.astro';
+import Ipv4ConverterWorkspace from '../../components/Ipv4ConverterWorkspace.astro';
+import SqlFormatterWorkspace from '../../components/SqlFormatterWorkspace.astro';
+import CodeFormatterWorkspace from '../../components/CodeFormatterWorkspace.astro';
+import IsoWeekWorkspace from '../../components/IsoWeekWorkspace.astro';
+import HmacGeneratorWorkspace from '../../components/HmacGeneratorWorkspace.astro';
+import BatchGeneratorWorkspace from '../../components/BatchGeneratorWorkspace.astro';
+import HashGeneratorWorkspace from '../../components/HashGeneratorWorkspace.astro';
+import PasswordStrengthWorkspace from '../../components/PasswordStrengthWorkspace.astro';
+import RomanNumeralWorkspace from '../../components/RomanNumeralWorkspace.astro';
+import SvgToDataUriWorkspace from '../../components/SvgToDataUriWorkspace.astro';
+import FontSqueezeWorkspace from '../../components/FontSqueezeWorkspace.astro';
+import FontConverterWorkspace from '../../components/FontConverterWorkspace.astro';
+import ToolIcon from '../../components/ToolIcon.astro';
+import CommentSection from '../../components/CommentSection.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import ToolInfo from '../../components/ToolInfo.astro';
+import { categories, getTool, tools, type Locale } from '../../data/tools';
+import { brands, copy, homePath, supportedLocales } from '../../lib/i18n';
+
+export function getStaticPaths() {
+  return supportedLocales.flatMap((locale) => tools.map((tool) => ({ params: { locale, tool: tool.slug } })));
+}
+
+const locale = Astro.params.locale as Locale;
+const tool = getTool(Astro.params.tool ?? '');
+if (!tool) return Astro.redirect(`/${locale}/`);
+const counterpart = tool.counterpart ? getTool(tool.counterpart) : undefined;
+const home = homePath(locale);
+// 「同类工具」取代了原来左侧那条常驻侧栏：分类导航不该占走 15rem 的编辑区宽度。
+const related = tools.filter((item) => item.category === tool.category && item.slug !== tool.slug).slice(0, 8);
+
+/** Tools that ship their own workspace; everything else uses the generic shell. */
+const dedicatedWorkspaces: Record<string, typeof DiffWorkspace> = {
+  crontab: CrontabWorkspace,
+  timestamp: TimestampWorkspace,
+  'http-status': HttpStatusWorkspace,
+  'number-base': NumberBaseWorkspace,
+  'color-converter': ColorConverterWorkspace,
+  'percentage-calculator': PercentageWorkspace,
+  'qr-generator': QrGeneratorWorkspace,
+  'qr-decoder': QrDecoderWorkspace,
+  'image-to-base64': ImageToBase64Workspace,
+  'mime-type': MimeTypeWorkspace,
+  'aes-encrypt': AesWorkspace,
+  bcrypt: BcryptWorkspace,
+  'date-calculator': DateDiffWorkspace,
+  'char-encoding': CharEncodingWorkspace,
+  'url-params': UrlParamsWorkspace,
+  'barcode-generator': BarcodeWorkspace,
+  'json-to-code': CodeGenWorkspace,
+  'image-cropper': ImageCropperWorkspace,
+  'token-counter': TokenCounterWorkspace,
+  'app-icon': AppIconWorkspace,
+  'image-slicer': ImageSlicerWorkspace,
+  'image-inspector': ImageInspectorWorkspace,
+  'signature': SignatureWorkspace,
+  'id-photo': IdPhotoWorkspace,
+  'watermark-remover': WatermarkRemoverWorkspace,
+  'user-agent-parser': UserAgentWorkspace,
+  'mermaid-editor': MermaidWorkspace,
+  'age-calculator': AgeCalculatorWorkspace,
+  'gitignore-generator': GitignoreWorkspace,
+  'pinyin-converter': PinyinWorkspace,
+  'image-compressor': ImageCompressorWorkspace,
+  'image-converter': ImageConverterWorkspace,
+  'svg-converter': SvgConverterWorkspace,
+  'image-watermark': ImageWatermarkWorkspace,
+  'favicon-generator': FaviconGeneratorWorkspace,
+  'text-to-image': TextImageWorkspace,
+  'markdown-resume': ResumeWorkspace,
+  'unit-converter': UnitConverterWorkspace,
+  'whois-lookup': WhoisWorkspace,
+  'mobile-lookup': MobileWorkspace,
+  'tax-calculator': TaxCalculatorWorkspace,
+  'loan-calculator': LoanCalculatorWorkspace,
+  'holiday-schedule': HolidayWorkspace,
+  'postcode-lookup': PostcodeWorkspace,
+  'coordinate-converter': CoordinateWorkspace,
+  'gif-maker': GifMakerWorkspace,
+  'cutout': CutoutWorkspace,
+  'pdf-merge': PdfWorkspace,
+  'pdf-split': PdfWorkspace,
+  'pdf-organize': PdfWorkspace,
+  'pdf-page-number': PdfWorkspace,
+  'pdf-watermark': PdfWorkspace,
+  'pdf-from-images': PdfWorkspace,
+  'pdf-to-images': PdfWorkspace,
+  'pdf-extract-text': PdfWorkspace,
+  'pdf-info': PdfWorkspace,
+  'web-calculator': CalcWorkspace,
+  'json-diff': DiffWorkspace,
+  'json-formatter': JsonFormatterWorkspace,
+  base64: Base64Workspace,
+  'xml-json': XmlJsonWorkspace,
+  'yaml-json': YamlJsonWorkspace,
+  'csv-json': CsvJsonWorkspace,
+  'toml-json': TomlJsonWorkspace,
+  'properties-yaml': PropertiesYamlWorkspace,
+  jsonpath: JsonPathWorkspace,
+  'json-escape': JsonEscapeWorkspace,
+  'json-schema-generator': JsonSchemaWorkspace,
+  'url-parser': UrlParserWorkspace,
+  'url-encoder': UrlEncoderWorkspace,
+  'basic-auth': BasicAuthWorkspace,
+  'html-entities': HtmlEntitiesWorkspace,
+  unicode: UnicodeWorkspace,
+  'binary-text': BinaryTextWorkspace,
+  'hex-text': HexTextWorkspace,
+  rot13: Rot13Workspace,
+  'morse-code': MorseCodeWorkspace,
+  'xor-cipher': XorCipherWorkspace,
+  'text-counter': TextCounterWorkspace,
+  'case-converter': CaseConverterWorkspace,
+  'word-frequency': WordFrequencyWorkspace,
+  'text-diff': DiffWorkspace,
+  'text-sorter': TextSorterWorkspace,
+  'line-numberer': LineNumbererWorkspace,
+  'text-repeater': TextRepeaterWorkspace,
+  'whitespace-cleaner': WhitespaceCleanerWorkspace,
+  'markdown-to-html': MarkdownHtmlWorkspace,
+  'slug-generator': SlugGeneratorWorkspace,
+  'nato-alphabet': NatoAlphabetWorkspace,
+  'random-string': RandomStringWorkspace,
+  'email-normalizer': EmailNormalizerWorkspace,
+  'markdown-table': MarkdownTableWorkspace,
+  'regex-tester': RegexTesterWorkspace,
+  'jwt-decoder': JwtDecoderWorkspace,
+  'uuid-generator': UuidGeneratorWorkspace,
+  'chmod-calculator': ChmodCalculatorWorkspace,
+  'env-parser': EnvParserWorkspace,
+  'ipv4-converter': Ipv4ConverterWorkspace,
+  'sql-formatter': SqlFormatterWorkspace,
+  'code-beautifier': CodeFormatterWorkspace,
+  'code-minifier': CodeFormatterWorkspace,
+  'iso-week': IsoWeekWorkspace,
+  'hmac-generator': HmacGeneratorWorkspace,
+  'ulid-generator': BatchGeneratorWorkspace,
+  'mac-address-generator': BatchGeneratorWorkspace,
+  'hash-generator': HashGeneratorWorkspace,
+  'password-strength': PasswordStrengthWorkspace,
+  'roman-numeral': RomanNumeralWorkspace,
+  'svg-to-datauri': SvgToDataUriWorkspace,
+  'font-subset': FontSqueezeWorkspace,
+  'font-converter': FontConverterWorkspace,
+};
+/*
+ * 每个工具都必须有自己的工作区组件 —— **不再有通用兜底**。
+ *
+ * 2026-10 之前这里是 `dedicatedWorkspaces[slug] ?? ToolWorkspace`：111 个工具里
+ * 有 51 个悄悄落进同一个双栏编辑器模板，JSON、哈希、UUID、MAC 全被硬套成同一个形状。
+ * 「一个模板驱动 100+ 工具页」就是这么长出来的。
+ *
+ * 现在缺一个就在这里构建失败，而不是悄悄退回模板。新增工具时忘了注册，会在
+ * `npm run build` 而不是在线上暴露。
+ */
+const Workspace = dedicatedWorkspaces[tool.slug];
+if (!Workspace) {
+  throw new Error(`工具页缺少工作区组件：${tool.slug}。请在 dedicatedWorkspaces 里注册。`);
+}
+
+const title =
+  locale === 'zh'
+    ? `${tool.title.zh}｜${brands[locale].brand}`
+    : `${tool.title.en} Online | ${brands[locale].brand}`;
+---
+
+<BaseLayout locale={locale} title={title} description={tool.description[locale]} pathname={`/${locale}/${tool.slug}`}>
+  <div class="tool-page-shell">
+    <article class="tool-page">
+      <nav class="tool-breadcrumb" aria-label={locale === 'zh' ? '面包屑导航' : 'Breadcrumb'}>
+        <a href={home}>{copy[locale].allTools}</a>
+        <span aria-hidden="true">›</span>
+        <a href={`${home}#${tool.category}`}>{categories[tool.category][locale]}</a>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page">{tool.title[locale]}</span>
+      </nav>
+      <div class="tool-page-head">
+        <div class="tool-page-intro">
+          <h1 class="tool-page-title">{tool.title[locale]}</h1>
+          <p>{tool.description[locale]}</p>
+          {/*
+            浏览量按工具的规范 slug 统计，中文页与英文页共用同一个数字。
+            初始隐藏但保留高度（data-pending），拿到接口数据后再显示，避免布局跳动。
+          */}
+          <div class="tool-page-views" data-tool-views data-slug={tool.slug} data-pending>
+            <ToolIcon name="bar-chart" />
+            <span data-tool-view-count>—</span>
+            <span>{locale === 'zh' ? '次浏览' : 'views'}</span>
+          </div>
+        </div>
+        {counterpart && <div class="tool-counterpart">
+          <span>{locale === 'zh' ? '反方向' : 'Other direction'}</span>
+          <a href={`/${locale}/${counterpart.slug}`}>
+            <ToolIcon name="arrow-right-left" />
+            {counterpart.title[locale]}
+          </a>
+        </div>}
+      </div>
+      <div class="tool-workspace-fill">
+        <Workspace locale={locale} tool={tool} />
+      </div>
+      {/* 工具在首屏、说明在下方：这一刀同时解决了「文案挡在前面」和「SEO 需要正文」。 */}
+      <div class="content-zone">
+        <AdSlot locale={locale} slot="top" />
+        <ToolInfo locale={locale} tool={tool} />
+        {related.length > 0 && (
+          <section aria-labelledby="related-title">
+            <h2 id="related-title">{locale === 'zh' ? '同类工具' : 'More in this category'}</h2>
+            <div class="related-tools">
+              {related.map((item) => (
+                <a href={`/${locale}/${item.slug}`}><ToolIcon name={item.icon} />{item.title[locale]}</a>
+              ))}
+            </div>
+          </section>
+        )}
+        <CommentSection locale={locale} toolSlug={tool.slug} toolTitle={tool.title[locale]} />
+      </div>
+    </article>
+  </div>
+
+  {/*
+   * 浏览量信标 + 展示。
+   *
+   * 静态页不进 Worker，所以计数只能由页面触发；数字也只能在浏览器里补上。
+   * 规则与猫窝博客一致：
+   *   · 同一浏览器对同一工具只 POST 一次（localStorage 记 slug → visitorId），
+   *     刷新、换语言都不会重复计数；中文页与英文页共用 slug，所以是同一个数字；
+   *   · 只有接口成功才落本地，失败下次还会重试；
+   *   · 本地开发不 POST 到线上计数（仍然 GET 显示本地数字，方便调试）；
+   *   · 隐身模式 localStorage 不可用时只读不写，避免把 UV 刷成 PV；
+   *   · `keepalive` 让请求在用户马上离开时也能发出去。失败一律静默。
+   */}
+  <script is:inline define:vars={{ toolSlug: tool.slug, toolLocale: locale }}>
+    (() => {
+      const wrapper = document.querySelector('[data-tool-views][data-slug="' + toolSlug + '"]');
+      const countEl = wrapper ? wrapper.querySelector('[data-tool-view-count]') : null;
+      if (!wrapper || !countEl) return;
+
+      const VIEWS_KEY = 'toolstack:views';
+      const VISITOR_KEY = 'toolstack:visitor';
+      const formatter = new Intl.NumberFormat(toolLocale === 'zh' ? 'zh-CN' : 'en-US');
+
+      const show = (count) => {
+        if (typeof count !== 'number' || !Number.isFinite(count)) return;
+        countEl.textContent = formatter.format(count);
+        wrapper.removeAttribute('data-pending');
+      };
+
+      const readSeen = () => {
+        try {
+          const raw = localStorage.getItem(VIEWS_KEY);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch {
+          return null;
+        }
+      };
+
+      const visitorId = () => {
+        try {
+          const existing = localStorage.getItem(VISITOR_KEY);
+          if (existing) return existing;
+        } catch {
+          return null;
+        }
+        const id = window.crypto && window.crypto.randomUUID
+          ? window.crypto.randomUUID()
+          : 'v-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+        try {
+          localStorage.setItem(VISITOR_KEY, id);
+        } catch {
+          return null;
+        }
+        return id;
+      };
+
+      const readCount = () => {
+        fetch('/api/pv?slug=' + encodeURIComponent(toolSlug), { headers: { accept: 'application/json' } })
+          .then((response) => response.json())
+          .then((payload) => {
+            if (payload && payload.ok && payload.data) show(payload.data.count);
+          })
+          .catch(() => {});
+      };
+
+      const boot = () => {
+        const seen = readSeen();
+        // 本地存储不可用：只读展示，不计数，避免把每次访问都算成一个人
+        if (!seen) {
+          readCount();
+          return;
+        }
+        // 这台浏览器已经为这个工具计过数：只取最新数字
+        if (seen[toolSlug]) {
+          readCount();
+          return;
+        }
+
+        const visitor = visitorId();
+        if (!visitor) {
+          readCount();
+          return;
+        }
+
+        // 本地开发不污染线上计数；仍然读数字，方便看展示
+        const host = location.hostname;
+        if (host === 'localhost' || host === '127.0.0.1') {
+          readCount();
+          return;
+        }
+
+        fetch('/api/pv', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ slug: toolSlug, visitorId: visitor }),
+          keepalive: true
+        })
+          .then((response) => response.json().then((payload) => ({ ok: response.ok, payload })))
+          .then(({ ok, payload }) => {
+            if (!ok || !payload || !payload.ok || !payload.data) throw new Error('pv-failed');
+            seen[toolSlug] = visitor;
+            try {
+              localStorage.setItem(VIEWS_KEY, JSON.stringify(seen));
+            } catch {
+              /* 写不进去也不影响这次展示 */
+            }
+            show(payload.data.count);
+          })
+          .catch(() => {
+            // 失败（网络 / 限流）不落本地，下次访问再试；先把当前数字显示出来
+            readCount();
+          });
+      };
+
+      // Chrome 的预渲染不是一次真实阅读：等页面真正展示再上报
+      if (document.prerendering) {
+        document.addEventListener('prerenderingchange', boot, { once: true });
+      } else {
+        boot();
+      }
+    })();
+  </script>
+</BaseLayout>

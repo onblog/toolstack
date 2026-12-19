@@ -1,0 +1,63 @@
+/* 转换类工具页（XML / YAML / CSV / TOML / Properties）。
+   五个页面共用这里的**基础件尺寸**，各自的差异由页面自己的类决定：
+   .conv-grid 横向两栏、.pj-grid 收窄宽度、.cj-grid 留出预览高度。 */
+
+.conv { display: flex; min-height: 0; flex-direction: column; gap: .55rem; }
+
+/* 横向两栏：高度跟着视口走，与 .jf-grid 同一套刻度。
+   Properties 页把上限收到 1100px —— 配置文件单行短，摊到全宽只会多出横向拖动。 */
+.conv-grid { height: clamp(20rem, calc(100dvh - 16rem), 44rem); }
+.pj-grid { width: min(1100px, 100%); height: clamp(18rem, calc(100dvh - 17rem), 34rem); }
+
+/* CSV 页多一块预览表，所以编辑器让出一点高度 */
+.cj-grid { height: clamp(16rem, calc(100dvh - 26rem), 32rem); }
+
+.conv .code-editor textarea,
+.conv .code-editor-highlight {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 方向标签是 <span>，不是 <label>：两栏的 label 语义已经在 textarea 的 aria-label 上 */
+.conv .wk-pane-label { user-select: none; }
+
+/* ---- TOML 预设 ------------------------------------------------------------ */
+.tj-presets { display: inline-flex; gap: .5rem; margin-left: auto; }
+.tj-preset { color: var(--body); }
+.tj-preset:hover { color: var(--accent); }
+
+/* ---- CSV 预览表 ----------------------------------------------------------- */
+.cj-preview { overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.cj-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  min-height: 1.95rem;
+  padding: 0 .65rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 650;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.cj-preview-count { font-variant-numeric: tabular-nums; }
+.cj-preview-body { max-height: 11rem; overflow: auto; }
+.cj-preview-body table { width: 100%; border-collapse: collapse; font: .8rem/1.5 var(--font-mono); }
+.cj-preview-body th,
+.cj-preview-body td { padding: .35rem .65rem; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.cj-preview-body th { position: sticky; top: 0; background: var(--surface-soft); color: var(--body); font-weight: 650; }
+.cj-preview-body tr:last-child td { border-bottom: 0; }
+.cj-preview-body td:last-child,
+.cj-preview-body th:last-child { border-right: 0; }
+
+@media (max-width: 860px) {
+  .conv-grid,
+  .pj-grid,
+  .cj-grid { grid-template-columns: 1fr; width: 100%; height: auto; }
+  .conv .code-editor,
+  .conv .code-editor textarea { min-height: 11rem; }
+  .tj-presets { display: none; }
+}

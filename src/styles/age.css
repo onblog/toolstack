@@ -1,0 +1,17 @@
+/* Age calculator: two date inputs, a headline, then the breakdown table. */
+
+.age-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; align-items: end; }
+.age-quick { display: flex; gap: .6rem; grid-column: 1 / -1; }
+.age-quick .text-button:disabled { color: var(--muted); cursor: not-allowed; }
+.age-quick .text-button:disabled:hover { text-decoration: none; }
+
+.age-headline { margin: 1rem 0 .2rem; min-height: 2.4rem; display: flex; align-items: baseline; flex-wrap: wrap; gap: .5rem; }
+.age-headline:empty { margin: 0; min-height: 0; }
+.age-headline strong { color: var(--accent); font: 800 1.6rem/1.2 var(--font-mono); }
+.age-headline em { color: var(--muted); font-size: .78rem; font-style: normal; }
+
+.age-note { margin: .8rem 0 0; color: var(--muted); font-size: .72rem; line-height: 1.6; }
+
+@media (max-width: 640px) {
+  .age-fields { grid-template-columns: minmax(0, 1fr); }
+}

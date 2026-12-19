@@ -1,0 +1,84 @@
+---
+/**
+ * IPv4 转换。
+ *
+ * 一条地址换出三种写法（十进制 / 十六进制 / 二进制），所以是**三张结果卡**而不是一段
+ * 文本；二进制再按 8 位一组断开，人眼才数得清。
+ */
+import type { Locale, Tool } from '../data/tools';
+import '../styles/dev-tools.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+void tool;
+
+const sample = '192.168.1.1';
+---
+
+<section class="dx ip" data-ipv4 data-locale={locale} aria-label={zh ? 'IPv4 转换' : 'IPv4 converter'}>
+  <div class="ip-top">
+    <label class="dx-label" for="ip-input">{zh ? 'IPv4 地址' : 'IPv4 address'}</label>
+    <input id="ip-input" class="ip-input" value={sample} spellcheck="false" autocomplete="off" inputmode="decimal" />
+    <span class="ip-octets" data-octets></span>
+    <p class="ip-error" data-error hidden></p>
+  </div>
+
+  <div class="ip-cards">
+    <section class="ip-card"><span class="dx-label">{zh ? '十进制' : 'Decimal'}</span><code class="ip-value" data-decimal>—</code></section>
+    <section class="ip-card"><span class="dx-label">{zh ? '十六进制' : 'Hexadecimal'}</span><code class="ip-value" data-hex>—</code></section>
+    <section class="ip-card ip-card-wide"><span class="dx-label">{zh ? '二进制（每 8 位一组）' : 'Binary (8 bits per octet)'}</span><code class="ip-value" data-binary>—</code></section>
+  </div>
+
+  <section class="ip-bits" aria-label={zh ? '按位查看' : 'Bits'}>
+    <div class="ip-bit-head">
+      <span>{zh ? '按位' : 'Bits'}</span>
+      <span class="dx-note">{zh ? '前 24 位是网络号，最后 8 位是主机号（/24 视角）' : 'First 24 bits are the network, last 8 the host (a /24 view)'}</span>
+    </div>
+    <div class="ip-bit-grid" data-bits></div>
+  </section>
+</section>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('[data-ipv4]');
+  const input = root?.querySelector('.ip-input');
+  const decimalEl = root?.querySelector('[data-decimal]');
+  const hexEl = root?.querySelector('[data-hex]');
+  const binaryEl = root?.querySelector('[data-binary]');
+  const bits = root?.querySelector('[data-bits]');
+  const octetsEl = root?.querySelector('[data-octets]');
+  const error = root?.querySelector('[data-error]');
+
+  const render = () => {
+    const raw = (input?.value ?? '').trim();
+    const parts = raw.split('.');
+    const octets = parts.map(Number);
+    const valid = parts.length === 4 && octets.every((octet) => Number.isInteger(octet) && octet >= 0 && octet <= 255);
+    if (error) {
+      error.hidden = valid;
+      error.textContent = valid ? '' : (zh ? '需要四段 0–255 的数字，例如 192.168.1.1' : 'Needs four numbers from 0 to 255, e.g. 192.168.1.1');
+    }
+    if (!valid) {
+      [decimalEl, hexEl, binaryEl].forEach((node) => { if (node) node.textContent = '—'; });
+      if (bits) bits.innerHTML = '';
+      if (octetsEl) octetsEl.textContent = '';
+      return;
+    }
+    const decimal = octets.reduce((total, octet) => total * 256 + octet, 0);
+    if (decimalEl) decimalEl.textContent = String(decimal);
+    if (hexEl) hexEl.textContent = `0x${decimal.toString(16).padStart(8, '0').toUpperCase()}`;
+    const binary = octets.map((octet) => octet.toString(2).padStart(8, '0'));
+    if (binaryEl) binaryEl.textContent = binary.join('.');
+    if (octetsEl) octetsEl.textContent = octets.join(' . ');
+    if (bits) {
+      bits.innerHTML = binary
+        .join('')
+        .split('')
+        .map((bit, index) => `<span class="ip-bit" data-on="${bit}" data-net="${index < 24 ? '1' : '0'}">${bit}</span>`)
+        .join('');
+    }
+  };
+
+  input?.addEventListener('input', render);
+  void zh;
+  render();
+</script>

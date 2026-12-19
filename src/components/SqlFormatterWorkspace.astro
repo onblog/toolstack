@@ -1,0 +1,105 @@
+---
+/**
+ * SQL 格式化。
+ *
+ * 双栏是合适的（输入 SQL、输出排好版的 SQL），差别在**统计**：状态栏给语句数与行数，
+ * 因为格式化 SQL 时人第一眼要确认的是「有没有把多条语句吃进去」。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/dev-editors.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+
+const sample = "select id, name, email from users where created_at > '2026-01-01' and active = 1 order by created_at desc limit 20;";
+---
+
+<section
+  class="conv sq wk"
+  data-tool-workspace
+  data-tool="sql-formatter"
+  data-slug="sql-formatter"
+  data-locale={locale}
+  aria-label={zh ? 'SQL 格式化' : 'SQL formatter'}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <button class="wk-btn wk-btn-active" type="button" data-action="0">{zh ? '格式化' : 'Format'}</button>
+      <span class="dx-note">{zh ? '关键字大写、按子句换行缩进' : 'Uppercases keywords and breaks by clause'}</span>
+    </div>
+    <div class="wk-actions">
+      <button class="wk-link sq-sample" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link clear-tool" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <div class="wk-grid ed-grid">
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <label class="wk-pane-label" for="sq-input">{zh ? '原始 SQL' : 'Input SQL'}</label>
+      </div>
+      <div class="code-editor">
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea id="sq-input" class="tool-input ed-input" spellcheck="false" autocomplete="off" data-sample={sample}>{sample}</textarea>
+        </div>
+      </div>
+      <div class="wk-pane-foot"><span data-stat="chars">0</span> {zh ? '字符' : 'chars'}</div>
+    </div>
+
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <label class="wk-pane-label" for="sq-output">{t.result}</label>
+        <button class="wk-link copy-output" type="button">{t.copy}</button>
+      </div>
+      <div class="code-editor">
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea id="sq-output" class="tool-output ed-input" readonly spellcheck="false" aria-label={t.result}></textarea>
+        </div>
+      </div>
+      <div class="wk-pane-foot"><span class="wk-status" data-status>{zh ? '等待格式化' : 'Waiting'}</span></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/tool-workspace';
+</script>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('.sq');
+  const input = root?.querySelector('.tool-input');
+  const output = root?.querySelector('.tool-output');
+  const status = root?.querySelector('[data-status]');
+  const chars = root?.querySelector('[data-stat="chars"]');
+
+  const refresh = () => {
+    if (chars) chars.textContent = String((input?.value ?? '').length);
+    if (!status) return;
+    const raw = (output?.value ?? '').trim();
+    if (raw === '') {
+      status.textContent = zh ? '等待格式化' : 'Waiting';
+      return;
+    }
+    const statements = raw.split(';').filter((part) => part.trim() !== '').length;
+    status.textContent = zh
+      ? `${statements} 条语句 · ${raw.split('\n').length} 行`
+      : `${statements} statement(s) · ${raw.split('\n').length} lines`;
+  };
+
+  root?.querySelectorAll('[data-action]').forEach((button) => {
+    button.addEventListener('click', () => window.setTimeout(refresh, 120));
+  });
+  root?.querySelector('.sq-sample')?.addEventListener('click', () => {
+    if (!input) return;
+    input.value = input.dataset.sample ?? '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    root?.querySelector('[data-action]')?.click();
+  });
+  root?.querySelector('.clear-tool')?.addEventListener('click', () => window.setTimeout(refresh, 40));
+  window.setTimeout(refresh, 200);
+</script>

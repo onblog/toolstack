@@ -1,0 +1,69 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import { DEFAULT_MOBILE } from '../lib/mobile';
+import '../styles/mobile.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+---
+
+<section class="mobile" data-mobile data-locale={locale}>
+
+  <form class="mobile-form" data-mobile-form novalidate>
+    <label class="sr-only" for="mobile-number">{zh ? '手机号' : 'Mobile number'}</label>
+    <input
+      id="mobile-number"
+      data-mobile-input
+      type="tel"
+      inputmode="numeric"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="13800138000"
+      value={DEFAULT_MOBILE}
+    />
+    <button class="button-primary" type="submit" data-mobile-submit>{zh ? '查询' : 'Look up'}</button>
+  </form>
+
+  <p class="mobile-error" data-mobile-error hidden></p>
+  <p class="mobile-busy" data-mobile-busy hidden>
+    <span class="mobile-spinner" aria-hidden="true"></span><span data-mobile-busy-text></span>
+  </p>
+
+  <div class="mobile-result" data-mobile-result hidden>
+    <div class="mobile-head">
+      <h2 data-mobile-number></h2>
+      <span class="mobile-carrier" data-mobile-carrier></span>
+    </div>
+
+    <dl class="mobile-facts">
+      <dt>{zh ? '运营商' : 'Carrier'}</dt>
+      <dd data-mobile-carrier-note></dd>
+      <dt>{zh ? '号段' : 'Prefix'}</dt>
+      <dd>
+        {zh ? '前 7 位' : 'first 7 digits'} <code data-mobile-prefix></code>
+      </dd>
+    </dl>
+
+    <section class="mobile-block" data-mobile-regions-wrap>
+      <h3>{zh ? '归属地' : 'Location'}</h3>
+      <ul class="mobile-regions" data-mobile-regions></ul>
+      <p class="mobile-note" data-mobile-region-note></p>
+    </section>
+
+    <div class="mobile-actions">
+      <button class="text-button" type="button" data-mobile-copy>{zh ? '复制结果' : 'Copy result'}</button>
+    </div>
+  </div>
+
+  <p class="mobile-foot">
+    {zh
+      ? '号段库为内置静态文件（约 4.4 MB，首次查询时下载、之后走浏览器缓存），手机号不会发送到任何服务器。归属地按前 7 位号段匹配，同一号段可能覆盖多个城市，因此列出的是候选范围。'
+      : 'The prefix table ships with the site (about 4.4 MB, fetched on the first lookup and cached afterwards) and the number is never sent anywhere. Matching is on the first seven digits, and one prefix can span several cities, so the list shows candidates rather than a single answer.'}
+  </p>
+</section>
+
+<script>
+  import '../scripts/mobile';
+</script>

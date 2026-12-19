@@ -1,0 +1,109 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import { DEFAULT_DPI, DPI_PRESETS, SIZE_LIMITS, backdrops, photoSpecs } from '../lib/photo-spec';
+import ToolIcon from './ToolIcon.astro';
+import '../styles/image-tools.css';
+import '../styles/image-processing.css';
+import '../styles/image-cropper.css';
+import '../styles/photo.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+const handles = ['nw', 'ne', 'se', 'sw'];
+---
+
+<section class="img-tool" data-id-photo data-locale={locale}>
+
+  <label class="img-drop" data-drop>
+    <input type="file" accept="image/*" data-file hidden />
+    <ToolIcon name="id-card" />
+    <strong>{zh ? '点击选择，或把照片拖到这里' : 'Choose a photo, or drop it here'}</strong>
+    <span>{zh ? '正面免冠、背景尽量单一，裁剪效果最好' : 'Front-facing with a plain backdrop works best'}</span>
+  </label>
+
+  <p class="img-error" data-error hidden></p>
+
+  <div class="img-split" data-result>
+    <div class="img-preview-pane">
+      <div class="img-canvas" data-placeholder>
+        <span class="img-placeholder"><ToolIcon name="id-card" />{zh ? '上传照片后在这里调整取景' : 'Your framing appears here'}</span>
+      </div>
+      <div class="crop-stage" data-stage hidden>
+        <img class="crop-source" data-source alt="" />
+        <div class="crop-box" data-box data-locked="true">
+          {handles.map((handle) => <span class="crop-handle" data-handle={handle} />)}
+        </div>
+      </div>
+      <p class="img-caption" data-caption></p>
+    </div>
+
+    <div class="img-config">
+      <div class="ip-controls">
+        <label class="ip-control">
+          <span>{zh ? '证件照规格' : 'Photo size'}</span>
+          <select class="sp-select" data-spec>
+            {photoSpecs.map((spec) => (
+              <option value={spec.id} selected={spec.id === 'one-inch'}>
+                {spec.label[locale]}{spec.use ? ` · ${spec.use[locale]}` : ''}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <div class="photo-mm" data-custom hidden>
+          <label class="ip-control">
+            <span>{zh ? '宽 (mm)' : 'Width (mm)'}</span>
+            <input class="sp-input" type="number" min="5" max="200" step="1" value="35" data-mm-width />
+          </label>
+          <label class="ip-control">
+            <span>{zh ? '高 (mm)' : 'Height (mm)'}</span>
+            <input class="sp-input" type="number" min="5" max="200" step="1" value="49" data-mm-height />
+          </label>
+        </div>
+
+        <label class="ip-control">
+          <span>{zh ? '输出分辨率' : 'Resolution'}</span>
+          <select class="sp-select" data-dpi>
+            {DPI_PRESETS.map((dpi) => <option value={dpi} selected={dpi === DEFAULT_DPI}>{dpi} DPI</option>)}
+          </select>
+        </label>
+
+        <div class="ip-control">
+          <span>{zh ? '背景颜色' : 'Backdrop'}</span>
+          <div class="photo-backdrops" role="group" aria-label={zh ? '背景颜色' : 'Backdrop'}>
+            {backdrops.map((item) => (
+              <button type="button" data-backdrop={item.id} aria-pressed={item.id === 'keep'} title={item.label[locale]}>
+                <i style={item.color ? `background:${item.color}` : 'background:transparent'} data-swatch={item.id}></i>
+                <span>{item.label[locale]}</span>
+              </button>
+            ))}
+          </div>
+          <small class="ip-note">{zh ? '从四角取样原背景色再整体替换，所以原图背景越干净效果越好。' : 'The original backdrop is sampled from the corners, so a cleaner background gives a cleaner swap.'}</small>
+        </div>
+
+        <label class="ip-control">
+          <span>{zh ? '文件大小上限' : 'File size limit'}</span>
+          <select class="sp-select" data-limit>
+            <option value="0" selected>{zh ? '不限制' : 'No limit'}</option>
+            {SIZE_LIMITS.map((kb) => <option value={kb}>{zh ? `不超过 ${kb} KB` : `Under ${kb} KB`}</option>)}
+          </select>
+        </label>
+      </div>
+
+      <div class="ip-summary" data-summary>
+        <div class="ip-summary-row"><span>{zh ? '状态' : 'Status'}</span><code>{zh ? '等待上传照片' : 'Waiting for a photo'}</code></div>
+      </div>
+
+      <div class="img-actions">
+        <button class="button-primary" type="button" data-download disabled>{zh ? '下载证件照' : 'Download photo'}</button>
+        <button class="button-secondary" type="button" data-reset disabled>{zh ? '重置取景' : 'Reset framing'}</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/id-photo';
+</script>

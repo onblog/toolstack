@@ -1,0 +1,133 @@
+---
+/**
+ * chmod 权限计算。
+ *
+ * 旧版本只能「输 755 → 看 rwxr-xr-x」，方向是单向的。实际操作里人要的是反方向：
+ * 勾上「组可写」，看看八进制是多少。所以这里做成**双向绑定的九宫格**：勾选改数字，
+ * 输数字改勾选，两边永远一致。
+ */
+import type { Locale, Tool } from '../data/tools';
+import '../styles/dev-tools.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+void tool;
+
+const groups: Array<{ key: string; label: string; zhLabel: string }> = [
+  { key: 'owner', label: 'Owner', zhLabel: '所有者' },
+  { key: 'group', label: 'Group', zhLabel: '用户组' },
+  { key: 'others', label: 'Others', zhLabel: '其他用户' }
+];
+const bits: Array<{ key: 'r' | 'w' | 'x'; label: string; zhLabel: string }> = [
+  { key: 'r', label: 'read', zhLabel: '读' },
+  { key: 'w', label: 'write', zhLabel: '写' },
+  { key: 'x', label: 'execute', zhLabel: '执行' }
+];
+---
+
+<section class="dx ch" data-chmod data-locale={locale} aria-label="chmod">
+  <div class="ch-top">
+    <label class="ch-octal">
+      <span class="dx-label">{zh ? '八进制' : 'Octal'}</span>
+      <input class="ch-octal-input" value="755" inputmode="numeric" maxlength="4" spellcheck="false" autocomplete="off" />
+    </label>
+    <div class="ch-symbolic">
+      <span class="dx-label">{zh ? '符号权限' : 'Symbolic'}</span>
+      <code class="ch-symbolic-value" data-symbolic>rwxr-xr-x</code>
+    </div>
+    <p class="ch-error" data-error hidden></p>
+  </div>
+
+  <div class="ch-matrix" role="group" aria-label={zh ? '权限矩阵' : 'Permission matrix'}>
+    {groups.map((group) => (
+      <div class="ch-row" data-group={group.key}>
+        <span class="ch-row-label">{zh ? group.zhLabel : group.label}</span>
+        {bits.map((bit) => (
+          <label class="ch-cell">
+            <input type="checkbox" data-bit={bit.key} />
+            <span class="ch-cell-box"><b>{bit.key}</b></span>
+            <span class="ch-cell-text">{zh ? bit.zhLabel : bit.label}</span>
+          </label>
+        ))}
+        <span class="ch-row-digit" data-digit>7</span>
+      </div>
+    ))}
+  </div>
+
+  <div class="ch-examples">
+    <span class="dx-label">{zh ? '常见取值' : 'Common modes'}</span>
+    <div class="ch-example-list">
+      {[['755', zh ? '目录、脚本' : 'directories, scripts'], ['644', zh ? '普通文件' : 'regular files'], ['600', zh ? '私钥、凭据' : 'private keys, credentials'], ['777', zh ? '所有用户可写（慎用）' : 'world-writable (avoid)']].map(([mode, hint]) => (
+        <button class="ch-example" type="button" data-mode={mode}><b>{mode}</b><span>{hint}</span></button>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('[data-chmod]');
+  const octal = root?.querySelector('.ch-octal-input');
+  const symbolic = root?.querySelector('[data-symbolic]');
+  const error = root?.querySelector('[data-error]');
+  const rows = Array.from(root?.querySelectorAll('.ch-row') ?? []);
+
+  const paintFromBits = () => {
+    const digits = rows.map((row) => {
+      let value = 0;
+      row.querySelectorAll('[data-bit]').forEach((box) => {
+        const bit = box.dataset.bit;
+        if (!box.checked) return;
+        value += bit === 'r' ? 4 : bit === 'w' ? 2 : 1;
+      });
+      const digit = row.querySelector('[data-digit]');
+      if (digit) digit.textContent = String(value);
+      return value;
+    });
+    const text = rows
+      .map((row) => (row.querySelector('[data-bit="r"]')?.checked ? 'r' : '-')
+        + (row.querySelector('[data-bit="w"]')?.checked ? 'w' : '-')
+        + (row.querySelector('[data-bit="x"]')?.checked ? 'x' : '-'))
+      .join('');
+    if (symbolic) symbolic.textContent = text;
+    if (octal) { octal.value = digits.join(''); error && (error.hidden = true); }
+  };
+
+  const paintFromOctal = () => {
+    const raw = (octal?.value ?? '').trim();
+    if (!/^[0-7]{3,4}$/.test(raw)) {
+      if (error) {
+        error.hidden = false;
+        error.textContent = zh ? '请输入 3 或 4 位八进制，例如 755' : 'Enter 3 or 4 octal digits, e.g. 755';
+      }
+      return;
+    }
+    if (error) error.hidden = true;
+    const digits = raw.slice(-3).split('').map(Number);
+    rows.forEach((row, index) => {
+      const value = digits[index];
+      row.querySelector('[data-bit="r"]').checked = Boolean(value & 4);
+      row.querySelector('[data-bit="w"]').checked = Boolean(value & 2);
+      row.querySelector('[data-bit="x"]').checked = Boolean(value & 1);
+      const digit = row.querySelector('[data-digit]');
+      if (digit) digit.textContent = String(value);
+    });
+    const text = rows
+      .map((row) => (row.querySelector('[data-bit="r"]')?.checked ? 'r' : '-')
+        + (row.querySelector('[data-bit="w"]')?.checked ? 'w' : '-')
+        + (row.querySelector('[data-bit="x"]')?.checked ? 'x' : '-'))
+      .join('');
+    if (symbolic) symbolic.textContent = text;
+  };
+
+  root?.querySelectorAll('[data-bit]').forEach((box) => box.addEventListener('change', paintFromBits));
+  octal?.addEventListener('input', paintFromOctal);
+  root?.querySelectorAll('[data-mode]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (!octal) return;
+      octal.value = button.dataset.mode ?? '';
+      paintFromOctal();
+    });
+  });
+  void zh;
+  paintFromOctal();
+</script>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="Toolstack 工具栈">
+  <title>Toolstack 工具栈（小尺寸简化版）</title>
+  <!--
+    16/32 帧专用：双色字标在这个像素密度下会糊成一团，
+    所以只保留白色 T 并把笔画加粗到 ≥2.5px 落点，保证标签栏里一眼可辨。
+  -->
+  <rect width="1024" height="1024" rx="224" fill="#0b7a68"/>
+  <g fill="#ffffff">
+    <rect x="162" y="298" width="700" height="175" rx="87"/>
+    <rect x="430" y="406" width="165" height="320" rx="82"/>
+  </g>
+</svg>

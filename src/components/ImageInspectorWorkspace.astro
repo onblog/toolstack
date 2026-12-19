@@ -1,0 +1,58 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import ToolIcon from './ToolIcon.astro';
+import '../styles/image-tools.css';
+import '../styles/image-processing.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+---
+
+<section class="img-tool" data-image-inspector data-locale={locale}>
+
+  <label class="img-drop" data-drop>
+    <input type="file" accept="image/*" data-file hidden />
+    <ToolIcon name="info" />
+    <strong>{zh ? '点击选择，或把图片拖到这里' : 'Click to choose, or drop an image here'}</strong>
+    <span>JPEG · PNG · WebP · GIF</span>
+  </label>
+
+  <p class="img-error" data-error hidden></p>
+
+  <div class="img-split" data-result>
+    <div class="img-preview-pane">
+      <div class="img-canvas" data-placeholder>
+        <span class="img-placeholder"><ToolIcon name="info" />{zh ? '上传图片后在这里查看预览与元数据' : 'Your preview and metadata appear here'}</span>
+      </div>
+      <img class="meta-preview" data-preview alt="" hidden />
+      <p class="img-caption" data-caption></p>
+    </div>
+
+    <div class="img-config">
+      <div class="ip-summary" data-overview>
+        <div class="ip-summary-row"><span>{zh ? '状态' : 'Status'}</span><code>{zh ? '等待上传图片' : 'Waiting for an image'}</code></div>
+      </div>
+
+      <div class="meta-generation" data-generation hidden>
+        <div class="meta-head">
+          <span>{zh ? 'AI 生成参数' : 'AI generation parameters'}</span>
+          <button class="text-button" type="button" data-copy-generation disabled>{t.copy}</button>
+        </div>
+        <textarea class="img-output-text" data-generation-text readonly spellcheck="false" aria-label={zh ? '生成参数' : 'Generation parameters'}></textarea>
+      </div>
+
+      <div class="meta-entries" data-entries></div>
+
+      <div class="meta-chunks" data-chunks hidden>
+        <div class="meta-head"><span>{zh ? '全部文本块' : 'All text chunks'}</span></div>
+        <div class="ip-summary" data-chunk-list></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/image-inspector';
+</script>

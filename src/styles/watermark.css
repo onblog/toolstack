@@ -1,0 +1,25 @@
+/* Watermark remover: brush overlay plus a before/after wipe. */
+
+.wm-split { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.wm-stage-pane { display: grid; gap: .55rem; justify-items: center; padding: .9rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+
+.wm-stage { position: relative; display: inline-block; line-height: 0; border-radius: 7px; overflow: hidden; touch-action: none; cursor: crosshair; }
+.wm-stage[hidden], .img-canvas[hidden] { display: none; }
+.wm-stage img { display: block; max-width: 100%; max-height: 56vh; }
+/* Both canvases sit exactly on top of the image. */
+.wm-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wm-stage canvas[hidden] { display: none; }
+.wm-stage canvas[data-overlay] { touch-action: none; }
+
+
+.wm-compare { display: flex; align-items: center; gap: .6rem; width: 100%; }
+.wm-compare[hidden] { display: none; }
+.wm-compare-hint { color: var(--muted); font: 700 .68rem/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+
+.wm-check { display: flex; align-items: flex-start; gap: .45rem; color: var(--muted); font-size: .74rem; line-height: 1.5; }
+.wm-check input { margin-top: .15rem; accent-color: var(--accent); }
+.wm-note { margin: 0; color: var(--muted); font-size: .72rem; line-height: 1.6; }
+
+@media (max-width: 900px) {
+  .wm-split { grid-template-columns: minmax(0, 1fr); }
+}

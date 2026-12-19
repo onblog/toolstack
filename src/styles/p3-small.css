@@ -1,0 +1,135 @@
+/* P3 里剩下的小工具（哈希 / 密码强度 / 罗马数字 / SVG Data URI）。
+   共同点：输入很短、结果要么是若干行要么是一个值，都不需要铺满视口。 */
+
+.ps { display: flex; flex-direction: column; gap: .45rem; }
+.ps-note { color: var(--muted); font-size: .76rem; }
+.ps-label {
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 650;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.ps-input {
+  width: 100%;
+  min-height: 3rem;
+  max-height: 7rem;
+  padding: .55rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: .88rem/1.6 var(--font-mono);
+  resize: vertical;
+}
+.ps-input:focus { border-color: var(--accent); outline: none; }
+.ps-engine-output { display: none; }
+
+/* ---- 哈希 ---------------------------------------------------------------- */
+.hs-rows { display: grid; gap: 1px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--line); }
+.hs-row { display: grid; grid-template-columns: 6rem minmax(0, 1fr) auto; align-items: center; gap: .6rem; padding: .5rem .7rem; background: var(--surface); }
+.hs-name { color: var(--muted); font: 650 .76rem var(--font-mono); }
+.hs-value { overflow-wrap: anywhere; color: var(--text); font: .82rem/1.5 var(--font-mono); }
+.hs-copy {
+  padding: .18rem .5rem;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface-soft);
+  color: var(--body);
+  font-size: .74rem;
+  white-space: nowrap;
+}
+.hs-copy:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---- 密码强度 ------------------------------------------------------------ */
+/* 密码框拉到 1180px 宽没有意义，也和下面的强度条对不齐 */
+.pw-field { display: flex; align-items: center; gap: .4rem; max-width: 34rem; }
+.pw-input { flex: 1 1 auto; }
+.pw-toggle { white-space: nowrap; }
+.pw-meter { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .25rem; max-width: 34rem; }
+.pw-seg { height: .5rem; border-radius: 999px; background: var(--surface-soft); }
+.pw-seg[data-on="true"] { background: var(--accent); }
+.pw-meter[data-level="1"] .pw-seg[data-on="true"] { background: var(--danger); }
+.pw-meter[data-level="2"] .pw-seg[data-on="true"] { background: color-mix(in srgb, var(--danger) 55%, #d9a441); }
+.pw-verdict { margin: 0; color: var(--body); font-size: .86rem; font-weight: 600; }
+.pw-verdict[data-score="1"], .pw-verdict[data-score="2"] { color: var(--danger); }
+.pw-verdict[data-score="5"] { color: var(--accent); }
+.pw-checks { display: grid; gap: .3rem; margin: 0; padding: 0; list-style: none; max-width: 34rem; }
+.pw-check { display: flex; align-items: center; gap: .45rem; color: var(--muted); font-size: .84rem; }
+.pw-mark {
+  display: grid;
+  width: 1.05rem;
+  height: 1.05rem;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  font-size: .7rem;
+  line-height: 1;
+}
+.pw-check[data-pass="true"] { color: var(--text); }
+.pw-check[data-pass="true"] .pw-mark { border-color: var(--accent); background: var(--accent); color: #fff; }
+.pw-check[data-pass="true"] .pw-mark::after { content: '✓'; }
+.pw-note { margin: 0; max-width: 40rem; color: var(--muted); font-size: .78rem; line-height: 1.7; }
+
+/* ---- 罗马数字 ------------------------------------------------------------ */
+/* 罗马数字最多 4 个字母或 7 位数字，给一行就够，但要限制宽度别拉满 */
+.rn-input { max-width: 24rem;
+  min-height: 2.8rem;
+  max-height: 3rem;
+  font: 650 1.05rem var(--font-mono);
+  letter-spacing: .08em;
+  resize: none;
+}
+.rn-result-wrap { position: relative; display: grid; gap: .3rem; }
+.rn-result {
+  padding: .8rem .9rem 1.9rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: 650 1.5rem/1.4 var(--font-mono);
+  letter-spacing: .06em;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.rn-result[data-empty="true"] { color: var(--muted); font-size: .95rem; font-weight: 400; letter-spacing: 0; }
+.rn-copy { position: absolute; right: .6rem; bottom: .5rem; }
+.rn-table { display: flex; flex-wrap: wrap; gap: .3rem; }
+.rn-cell {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .35rem;
+  padding: .22rem .5rem;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+}
+.rn-cell b { font: 650 .84rem var(--font-mono); }
+.rn-cell em { color: var(--muted); font: .72rem var(--font-mono); font-style: normal; }
+
+/* ---- SVG Data URI -------------------------------------------------------- */
+.conv { display: flex; min-height: 0; flex-direction: column; gap: .5rem; }
+.sv-grid { height: clamp(18rem, calc(100dvh - 16rem), 40rem); }
+.sv-input {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: .7rem;
+  border: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: .82rem/1.7 var(--font-mono);
+  resize: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: auto;
+}
+.sv-input:focus { outline: none; }
+.sv-packs { display: flex; gap: .5rem; margin-left: auto; }
+.sv-pack { white-space: nowrap; }
+
+@media (max-width: 860px) {
+  .sv-grid { grid-template-columns: 1fr; height: auto; }
+  .sv-input { min-height: 12rem; }
+  .hs-row { grid-template-columns: 4.5rem minmax(0, 1fr) auto; }
+  .ps-note { display: none; }
+}

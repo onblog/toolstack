@@ -1,0 +1,105 @@
+---
+/**
+ * 词频统计。
+ *
+ * 输出不是文本而是**排名**，所以右侧是一张带横条的榜单，而不是又一个编辑器。
+ * 引擎按「词+次数」输出，这里解析成行并画出相对长度的条，Top 100 滚动查看。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/word-frequency.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+
+const sample = 'Toolstack makes developer tools. Toolstack runs locally, and Toolstack stays local. Every tool in Toolstack runs in your browser.';
+---
+
+<section
+  class="wf wk"
+  data-tool-workspace
+  data-tool="word-frequency"
+  data-slug="word-frequency"
+  data-locale={locale}
+  aria-label={zh ? '词频统计' : 'Word frequency'}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <button class="wk-btn wk-btn-active" type="button" data-action="0">{zh ? '统计' : 'Count'}</button>
+      <span class="wf-note">{zh ? '不区分大小写，取前 100 个词' : 'Case-insensitive, top 100 words'}</span>
+    </div>
+    <div class="wk-actions">
+      <button class="wk-link wf-sample" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link clear-tool" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <div class="wf-layout">
+    <div class="wf-pane">
+      <div class="wf-pane-head">
+        <label class="wk-pane-label" for="wf-input">{zh ? '文本' : 'Text'}</label>
+      </div>
+      <textarea id="wf-input" class="tool-input wf-input" spellcheck="false" autocomplete="off" data-sample={sample}>{sample}</textarea>
+    </div>
+
+    <div class="wf-board">
+      <div class="wf-board-head">
+        <span>{zh ? '词频排行' : 'Frequency'}</span>
+        <span class="wf-totals" data-wf-totals></span>
+      </div>
+      <ol class="wf-list" data-wf-list></ol>
+    </div>
+  </div>
+  {/* 引擎的输出去处：必须在 workspace 内部，它只在自己节点里找 .tool-output */}
+  <textarea class="tool-output wf-engine-output" aria-hidden="true" tabindex="-1" hidden></textarea>
+</section>
+
+
+<script>
+  import '../scripts/tool-workspace';
+</script>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('.wf');
+  const engineOut = document.querySelector('.wf-engine-output');
+  const list = root?.querySelector('[data-wf-list]');
+  const totals = root?.querySelector('[data-wf-totals]');
+
+  const escapeHtml = (value) => String(value).replace(/[&<>'"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[c]);
+
+  const render = () => {
+    if (!list) return;
+    const lines = (engineOut?.value ?? '').split('\n');
+    const header = lines.filter((line) => /:/.test(line)).slice(0, 2);
+    if (totals) totals.textContent = header.join(' · ');
+    const rows = lines
+      .filter((line) => line.includes('\t'))
+      .map((line) => {
+        const [word, count] = line.split('\t');
+        return { word, count: Number(count) || 0 };
+      });
+    if (rows.length === 0) {
+      list.innerHTML = `<li class="wf-empty">${zh ? '统计后显示排行' : 'Run it to see the ranking'}</li>`;
+      return;
+    }
+    const top = rows[0].count || 1;
+    list.innerHTML = rows
+      .map((row, index) => `<li class="wf-item"><span class="wf-rank">${index + 1}</span><span class="wf-word">${escapeHtml(row.word)}</span><span class="wf-bar"><i style="width:${Math.max(3, (row.count / top) * 100)}%"></i></span><span class="wf-count">${row.count}</span></li>`)
+      .join('');
+  };
+
+  root?.querySelectorAll('[data-action]').forEach((button) => {
+    button.addEventListener('click', () => window.setTimeout(render, 60));
+  });
+  root?.querySelector('.wf-sample')?.addEventListener('click', () => {
+    const input = root?.querySelector('.tool-input');
+    if (!input) return;
+    input.value = input.dataset.sample ?? '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    root?.querySelector('[data-action]')?.click();
+  });
+  root?.querySelector('.clear-tool')?.addEventListener('click', () => window.setTimeout(render, 40));
+  window.setTimeout(render, 120);
+</script>

@@ -1,0 +1,108 @@
+---
+/**
+ * 空白清理。
+ *
+ * 与普通双栏页的区别：这里有「清理前 / 清理后」的量化对比 —— 状态栏直接告诉你少了
+ * 多少空白、少了多少字节。用户来这页的目的就是「变干净」，数字比描述更有说服力。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/whitespace-cleaner.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+
+const sample = '  Toolstack    keeps   useful  tools  local.  \n\n\n  Paste messy text here.   ';
+---
+
+<section
+  class="conv wc wk"
+  data-tool-workspace
+  data-tool="whitespace-cleaner"
+  data-slug="whitespace-cleaner"
+  data-locale={locale}
+  aria-label={zh ? '空白清理' : 'Whitespace cleaner'}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <label class="wk-field">{t.mode}
+        <select class="cleaner-mode" aria-label={zh ? '清理方式' : 'Clean mode'}>
+          <option value="all">{zh ? '标准清理（合并空格、删空行）' : 'Standard (collapse spaces, drop blank lines)'}</option>
+          <option value="trim">{zh ? '仅去除行首尾空格' : 'Trim line ends only'}</option>
+        </select>
+      </label>
+      <button class="wk-btn wk-btn-active" type="button" data-action="0">{zh ? '清理' : 'Clean'}</button>
+    </div>
+    <div class="wk-actions">
+      <button class="wk-link wc-sample" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link clear-tool" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <div class="wk-grid wc-grid">
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <label class="wk-pane-label" for="wc-input">{t.source}</label>
+      </div>
+      <textarea id="wc-input" class="tool-input wc-input" spellcheck="false" autocomplete="off" data-sample={sample}>{sample}</textarea>
+      <div class="wk-pane-foot"><span data-stat="in-chars">0</span> {zh ? '字符' : 'chars'}</div>
+    </div>
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <label class="wk-pane-label" for="wc-output">{t.result}</label>
+        <button class="wk-link copy-output" type="button">{t.copy}</button>
+      </div>
+      <textarea id="wc-output" class="tool-output wc-input" readonly spellcheck="false" aria-label={t.result}></textarea>
+      <div class="wk-pane-foot">
+        <span class="wk-status" data-status="idle">{zh ? '等待清理' : 'Waiting'}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/tool-workspace';
+</script>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('.wc');
+  const input = root?.querySelector('.tool-input');
+  const output = root?.querySelector('.tool-output');
+  const status = root?.querySelector('[data-status]');
+  const inChars = root?.querySelector('[data-stat="in-chars"]');
+
+  const bytes = (text) => new TextEncoder().encode(text).length;
+
+  const refresh = () => {
+    const before = input?.value ?? '';
+    const after = output?.value ?? '';
+    if (inChars) inChars.textContent = String(Array.from(before).length);
+    if (!status) return;
+    if (after === '') {
+      status.dataset.status = 'idle';
+      status.textContent = zh ? '等待清理' : 'Waiting';
+      return;
+    }
+    const savedChars = Array.from(before).length - Array.from(after).length;
+    const savedBytes = bytes(before) - bytes(after);
+    status.dataset.status = savedChars > 0 ? 'ok' : 'idle';
+    status.textContent = savedChars > 0
+      ? (zh ? `少了 ${savedChars} 个字符 · ${savedBytes} 字节` : `${savedChars} fewer characters · ${savedBytes} bytes`)
+      : (zh ? '没有可清理的空白' : 'Nothing to clean');
+  };
+
+  root?.querySelectorAll('[data-action]').forEach((button) => {
+    button.addEventListener('click', () => window.setTimeout(refresh, 60));
+  });
+  root?.querySelector('.wc-sample')?.addEventListener('click', () => {
+    if (!input) return;
+    input.value = input.dataset.sample ?? '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    root?.querySelector('[data-action]')?.click();
+  });
+  root?.querySelector('.clear-tool')?.addEventListener('click', () => window.setTimeout(refresh, 40));
+  input?.addEventListener('input', refresh);
+  window.setTimeout(refresh, 140);
+</script>

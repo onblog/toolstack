@@ -1,0 +1,83 @@
+---
+/**
+ * YAML ↔ JSON 互转。
+ *
+ * 桌面左右两栏：宽屏下两个方向都能同时看到，改一边另一边立刻可对照；
+ * 窄屏（≤860px）自动落回上下，避免两栏被压到只剩一条缝。
+ * 两个窗格各自滚动，长内容不会把整页撑高。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/converters.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+
+const jsonSample = '{"project":{"name":"Toolstack","free":true},"tools":["json","yaml"]}';
+const yamlSample = 'project:\n  name: Toolstack\n  free: true\ntools:\n  - json\n  - yaml';
+---
+
+<section
+  class="conv yj wk"
+  data-tool-workspace
+  data-tool="json-to-yaml"
+  data-slug="yaml-json"
+  data-locale={locale}
+  data-converter
+  data-names="JSON|YAML"
+  data-sample-0={jsonSample}
+  data-sample-1={yamlSample}
+  aria-label={zh ? 'YAML 与 JSON 互转' : 'YAML and JSON converter'}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <div class="wk-segment" role="group" aria-label={zh ? '转换方向' : 'Direction'}>
+        <button type="button" data-dir="0" aria-pressed="true">JSON → YAML</button>
+        <button type="button" data-dir="1" aria-pressed="false">YAML → JSON</button>
+      </div>
+      <button class="wk-btn wk-btn-active conv-run" type="button" data-action="0" data-run>{zh ? '转换' : 'Convert'}</button>
+    </div>
+    <div class="wk-actions">
+      <button class="wk-link conv-reset" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link clear-tool" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <div class="wk-grid conv-grid">
+    <div class="wk-pane yj-top">
+      <div class="wk-pane-head">
+        <span class="wk-pane-label" data-side="from">JSON</span>
+      </div>
+      <div class="code-editor">
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea id="yj-input" class="tool-input" spellcheck="false" autocapitalize="off" autocomplete="off">{jsonSample}</textarea>
+        </div>
+      </div>
+      <div class="wk-pane-foot"><span data-stat="chars">0</span> {zh ? '字符' : 'chars'}</div>
+    </div>
+
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <span class="wk-pane-label" data-side="to">YAML</span>
+        <button class="wk-link copy-output" type="button">{t.copy}</button>
+      </div>
+      <div class="code-editor">
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea id="yj-output" class="tool-output" readonly spellcheck="false" aria-label={t.result}></textarea>
+        </div>
+      </div>
+      <div class="wk-pane-foot">
+        <span class="wk-status" data-status="idle">{zh ? 'YAML 对缩进敏感，粘贴时别丢空格' : 'YAML is indentation sensitive — keep the spaces'}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/tool-workspace';
+  import '../scripts/converter';
+</script>

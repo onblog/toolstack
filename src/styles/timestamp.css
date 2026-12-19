@@ -1,0 +1,86 @@
+/* Timestamp tool workspace. Kept out of global.css so the tool can evolve alone. */
+
+.timestamp { position: relative; }
+
+/* ---- current timestamp ------------------------------------------------- */
+
+.ts-now { margin-bottom: 1rem; padding: .85rem .95rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.ts-now-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .55rem; }
+.ts-now-label { color: var(--muted); font: 700 .7rem/1.4 var(--font-mono); letter-spacing: .09em; text-transform: uppercase; }
+.ts-unit-switch { display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: 6px; background: var(--canvas); }
+.ts-unit-switch button { min-height: 1.65rem; padding: .15rem .55rem; border: 0; border-radius: 4px; background: transparent; color: var(--body); font-size: .72rem; font-weight: 650; }
+.ts-unit-switch button:hover { color: var(--accent); }
+.ts-unit-switch button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
+.ts-now-body { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
+.ts-now-value { flex: 1 1 auto; min-width: 0; color: var(--text); font: 650 clamp(1.5rem, 4vw, 2.05rem)/1.1 var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.ts-now-actions { display: flex; flex-shrink: 0; gap: .45rem; }
+.ts-icon-button { min-height: 2.1rem; padding: .3rem .6rem; gap: .35rem; font-size: .76rem; }
+.ts-icon-button .tool-icon { width: .95rem; height: .95rem; }
+.ts-toggle-icon { display: grid; place-items: center; }
+
+/* ---- conversion panels ------------------------------------------------- */
+
+.ts-panel { margin-bottom: 1rem; padding: .85rem .95rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.ts-panel > h3 { margin: 0 0 .7rem; font-size: .86rem; font-weight: 700; }
+.ts-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .55rem .7rem; margin-bottom: .7rem; }
+.ts-field { display: grid; gap: .22rem; min-width: 0; }
+.ts-field > span { color: var(--muted); font: 700 .66rem/1.4 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; }
+.ts-field-wide { flex: 1 1 13rem; }
+.ts-input, .ts-field select { min-height: 2.2rem; padding: .3rem .5rem; border: 1px solid var(--line); border-radius: 5px; background: var(--canvas); color: var(--text); font: .82rem var(--font-mono); }
+.ts-input { width: 100%; }
+.ts-field select { max-width: 15rem; }
+.ts-buttons { display: flex; gap: .45rem; margin-left: auto; }
+.ts-buttons button { min-height: 2.2rem; padding: .35rem .7rem; font-size: .78rem; }
+
+/* ---- result rows ------------------------------------------------------- */
+
+.ts-results { display: grid; gap: 1px; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: var(--line); }
+.ts-results:empty { display: none; }
+.ts-result { display: grid; grid-template-columns: minmax(7rem, auto) minmax(0, 1fr) auto; align-items: center; gap: .6rem; padding: .42rem .6rem; background: var(--surface); }
+.ts-result-label { color: var(--muted); font: .7rem var(--font-mono); }
+.ts-result-value { overflow-wrap: anywhere; color: var(--text); font: .8rem var(--font-mono); }
+.ts-result-copy { flex-shrink: 0; padding: .15rem .35rem; border: 0; border-radius: 4px; background: transparent; color: var(--accent); font-size: .7rem; font-weight: 700; }
+.ts-result-copy:hover { background: var(--surface-soft); }
+
+.ts-error { margin: .6rem 0 0; color: var(--danger); font-size: .78rem; }
+.ts-hint { margin: .45rem 0 .7rem; color: var(--muted); font-size: .74rem; }
+
+/* ---- batch ------------------------------------------------------------- */
+
+.ts-batch-field { display: block; }
+.ts-batch-input { display: block; width: 100%; min-height: 5.5rem; padding: .55rem .65rem; border: 1px solid var(--line); border-radius: 6px; background: var(--canvas); color: var(--text); font: .8rem/1.6 var(--font-mono); resize: vertical; }
+.ts-batch-summary { margin-bottom: .55rem; color: var(--muted); font-size: .75rem; }
+.ts-batch-summary:empty { display: none; }
+.ts-batch-summary[data-tone="warning"] { color: #d8a02f; }
+.ts-batch-table-wrap:not(:empty) { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
+.ts-batch-table { width: 100%; border-collapse: collapse; font-size: .78rem; }
+.ts-batch-table th, .ts-batch-table td { padding: .4rem .55rem; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.ts-batch-table tbody tr:last-child td { border-bottom: 0; }
+.ts-batch-table thead th { color: var(--muted); font: 700 .66rem/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.ts-batch-index { color: var(--muted); font: .72rem var(--font-mono); }
+.ts-batch-code { color: var(--text); font: .76rem var(--font-mono); }
+.ts-batch-muted { color: var(--muted); font-size: .74rem; }
+
+/* ---- reference notes --------------------------------------------------- */
+
+.ts-notes { max-width: 52rem; margin-top: 2.4rem; padding-top: 1.8rem; border-top: 1px solid var(--line); }
+.ts-notes h2 { margin-bottom: .6rem; font-size: 1.12rem; }
+.ts-note { margin-bottom: 1.1rem; }
+.ts-note h3 { margin-bottom: .25rem; font-size: .86rem; }
+.ts-note p, .ts-notes > p { margin: 0; color: var(--body); font-size: .84rem; line-height: 1.68; }
+.ts-snippets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin: 1rem 0 2rem; }
+.ts-snippet { margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
+.ts-snippet figcaption { padding: .38rem .6rem; border-bottom: 1px solid var(--line); color: var(--muted); font: 700 .66rem/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.ts-snippet pre { overflow-x: auto; margin: 0; padding: .55rem .6rem; }
+.ts-snippet code { color: var(--text); font: .74rem/1.6 var(--font-mono); white-space: pre; }
+
+@media (max-width: 700px) {
+  .ts-now-body { flex-direction: column; align-items: stretch; }
+  .ts-now-actions { width: 100%; }
+  .ts-now-actions button { flex: 1 1 auto; justify-content: center; }
+  .ts-buttons { margin-left: 0; width: 100%; }
+  .ts-buttons button { flex: 1 1 auto; }
+  .ts-result { grid-template-columns: minmax(0, 1fr) auto; row-gap: .1rem; }
+  .ts-result-label { grid-column: 1 / -1; }
+  .ts-snippets { grid-template-columns: minmax(0, 1fr); }
+}

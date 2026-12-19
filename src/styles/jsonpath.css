@@ -1,0 +1,50 @@
+/* JSONPath 页：查询栏独立成行并放大，下面两栏退居其次。 */
+
+.jp { display: flex; min-height: 0; flex-direction: column; gap: .5rem; }
+
+.jp-query { display: flex; align-items: center; gap: .5rem; }
+.jp-query-label {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 650;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+/* 查询是这一页的主角，所以给它比常规输入框更大的高度与等宽字体 */
+.jp-query-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 2.6rem;
+  padding: 0 .75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: .95rem/1 var(--font-mono);
+}
+.jp-query-input:focus { border-color: var(--accent); }
+
+.jp-presets { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.jp-presets-label { color: var(--muted); font-size: .72rem; font-weight: 650; letter-spacing: .05em; text-transform: uppercase; }
+.jp-preset {
+  padding: .22rem .5rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--body);
+  font: .74rem var(--font-mono);
+}
+.jp-preset:hover { border-color: var(--accent); color: var(--accent); }
+.jp-hint { margin-left: auto; color: var(--muted); font-size: .72rem; }
+
+.jp-grid { height: clamp(18rem, calc(100dvh - 18rem), 42rem); }
+
+@media (max-width: 860px) {
+  .jp-query { flex-wrap: wrap; }
+  .jp-query-input { flex-basis: 100%; order: 3; }
+  .jp-hint { display: none; }
+  .jp-grid { grid-template-columns: 1fr; height: auto; }
+  .jp .code-editor,
+  .jp .code-editor textarea { min-height: 12rem; }
+}

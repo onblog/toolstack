@@ -1,0 +1,15 @@
+/* JSON Schema 生成器：双栏 + 文件下载。高度与 JSON 格式化页同一套刻度。 */
+
+.js { display: flex; min-height: 0; flex-direction: column; gap: .55rem; }
+.js-note { color: var(--muted); font-size: .76rem; }
+.js-grid { height: clamp(20rem, calc(100dvh - 14.5rem), 46rem); }
+.js .code-editor textarea,
+.js .code-editor-highlight { white-space: pre; overflow-wrap: normal; }
+
+@media (max-width: 860px) {
+  .js-grid { grid-template-columns: 1fr; height: auto; }
+  .js .code-editor,
+  .js .code-editor textarea { min-height: 13rem; }
+  .js .code-editor textarea,
+  .js .code-editor-highlight { white-space: pre-wrap; overflow-wrap: anywhere; }
+}

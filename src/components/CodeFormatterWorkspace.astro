@@ -1,0 +1,144 @@
+---
+/**
+ * 代码美化 / 压缩。
+ *
+ * 两页共用一套双栏骨架（输入源码 → 输出源码），区别在语言选择与统计口径：
+ *   美化：5 种语言，状态栏给行数
+ *   压缩：2 种语言，状态栏给**体积减少百分比** —— 那是用户压缩代码的唯一目的
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/dev-editors.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+
+// 两页共用这个组件，差异全部由 slug 决定；不另开一份几乎相同的文件。
+const isMinifier = tool.slug === 'code-minifier';
+const heading = isMinifier
+  ? { input: zh ? '原始代码' : 'Input code', output: zh ? '压缩结果' : 'Minified', run: zh ? '压缩' : 'Minify' }
+  : { input: zh ? '原始代码' : 'Input code', output: zh ? '格式化结果' : 'Formatted', run: zh ? '美化' : 'Format' };
+
+const samples: Record<string, string> = {
+  'code-beautifier': 'const tools=["JSON","Base64"];tools.forEach((tool)=>{if(tool){console.log(tool)}});',
+  'code-minifier': 'function formatTool(name) {\n  // 去掉注释与空白\n  return `Toolstack: ${name}`;\n}\n'
+};
+const sample = samples[tool.slug] ?? '';
+---
+
+<section
+  class="conv ed wk"
+  data-tool-workspace
+  data-tool={tool.slug}
+  data-slug={tool.slug}
+  data-locale={locale}
+  aria-label={tool.title[locale]}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <label class="wk-field">{zh ? '代码类型' : 'Code type'}
+        <select class="code-type" aria-label={zh ? '代码类型' : 'Code type'}>
+          {!isMinifier && <>
+            <option value="babel">JavaScript</option>
+            <option value="css">CSS</option>
+            <option value="html">HTML</option>
+            <option value="json">JSON</option>
+            <option value="markdown">Markdown</option>
+          </>}
+          {isMinifier && <>
+            <option value="javascript">JavaScript</option>
+            <option value="css">CSS</option>
+          </>}
+        </select>
+      </label>
+      <button class="wk-btn wk-btn-active" type="button" data-action="0">{heading.run}</button>
+    </div>
+    <div class="wk-actions">
+      <button class="wk-link ed-sample" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link clear-tool" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <div class="wk-grid ed-grid">
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <span class="wk-pane-label">{heading.input}</span>
+      </div>
+      <div class="code-editor has-gutter">
+        <div class="code-editor-gutter" aria-hidden="true"></div>
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea class="tool-input ed-input" spellcheck="false" autocomplete="off" data-sample={sample}>{sample}</textarea>
+        </div>
+      </div>
+      <div class="wk-pane-foot"><span data-stat="bytes">0</span> {zh ? '字节' : 'bytes'}</div>
+    </div>
+
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <span class="wk-pane-label">{heading.output}</span>
+        <button class="wk-link copy-output" type="button">{t.copy}</button>
+      </div>
+      <div class="code-editor has-gutter">
+        <div class="code-editor-gutter" aria-hidden="true"></div>
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea class="tool-output ed-input" readonly spellcheck="false" aria-label={heading.output}></textarea>
+        </div>
+      </div>
+      <div class="wk-pane-foot"><span class="wk-status" data-status>{zh ? '等待处理' : 'Waiting'}</span></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/tool-workspace';
+</script>
+
+<script define:vars={{ zh, isMinifier }}>
+  const root = document.querySelector('.ed');
+  const input = root?.querySelector('.tool-input');
+  const output = root?.querySelector('.tool-output');
+  const status = root?.querySelector('[data-status]');
+  const bytes = root?.querySelector('[data-stat="bytes"]');
+  const length = (text) => new TextEncoder().encode(text).length;
+
+  const refresh = () => {
+    const before = length(input?.value ?? '');
+    if (bytes) bytes.textContent = String(before);
+    if (!status) return;
+    const raw = output?.value ?? '';
+    if (raw.trim() === '') {
+      status.textContent = zh ? '等待处理' : 'Waiting';
+      return;
+    }
+    const after = length(raw);
+    if (isMinifier && before > 0 && after < before) {
+      const saved = Math.round(((before - after) / before) * 100);
+      status.textContent = zh ? `减少 ${saved}% · ${before} → ${after} 字节` : `${saved}% smaller · ${before} → ${after} bytes`;
+    } else {
+      status.textContent = zh ? `${raw.split('\n').length} 行 · ${after} 字节` : `${raw.split('\n').length} lines · ${after} bytes`;
+    }
+  };
+
+  root?.querySelectorAll('[data-action]').forEach((button) => {
+    button.addEventListener('click', () => window.setTimeout(refresh, 260));
+  });
+  // 换语言后立刻按新解析器重跑一次，省掉一次点击
+  root?.querySelectorAll('.code-type').forEach((select) => {
+    select.addEventListener('change', () => {
+      root?.querySelector('[data-action]')?.click();
+      window.setTimeout(refresh, 420);
+    });
+  });
+  root?.querySelector('.ed-sample')?.addEventListener('click', () => {
+    if (!input) return;
+    input.value = input.dataset.sample ?? '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    root?.querySelector('[data-action]')?.click();
+  });
+  root?.querySelector('.clear-tool')?.addEventListener('click', () => window.setTimeout(refresh, 40));
+  window.setTimeout(refresh, 260);
+</script>

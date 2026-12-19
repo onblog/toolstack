@@ -1,0 +1,49 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/special-tools.css';
+import '../styles/age.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+---
+
+<section class="sp" data-age-calculator data-locale={locale}>
+  <div class="sp-panel">
+    <div class="age-fields">
+      <label class="sp-field">
+        <span>{zh ? '出生日期' : 'Date of birth'}</span>
+        <input class="sp-input" type="date" data-birth value="1990-05-20" />
+      </label>
+      <label class="sp-field">
+        <span>{zh ? '计算到' : 'Calculate as of'}</span>
+        <input class="sp-input" type="date" data-reference />
+      </label>
+      <div class="age-quick">
+        <button type="button" class="text-button" data-today>{zh ? '设为今天' : 'Set to today'}</button>
+        <button type="button" class="text-button" data-copy disabled>{zh ? '复制结果' : 'Copy result'}</button>
+      </div>
+    </div>
+
+    <div class="age-headline" data-headline></div>
+
+    <div class="ce-table-wrap" data-table hidden>
+      <table class="ce-table">
+        <thead>
+          <tr>
+            <th scope="col">{zh ? '项目' : 'Measure'}</th>
+            <th scope="col">{zh ? '值' : 'Value'}</th>
+          </tr>
+        </thead>
+        <tbody data-details></tbody>
+      </table>
+    </div>
+
+    <p class="age-note" data-notes></p>
+  </div>
+</section>
+
+<script>
+  import '../scripts/age';
+</script>

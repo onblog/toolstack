@@ -1,0 +1,72 @@
+/* 文本统计：左边输入，右边一面统计墙。整页高度由视口决定。 */
+
+.tc { display: flex; min-height: 0; flex-direction: column; }
+.tc-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21rem;
+  gap: 1px;
+  height: clamp(20rem, calc(100dvh - 13.5rem), 44rem);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--line);
+}
+
+.tc-pane { display: flex; min-width: 0; min-height: 0; flex-direction: column; background: var(--surface); }
+.tc-pane-head {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.05rem;
+  padding: 0 .65rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-soft);
+}
+.tc-pane-head .wk-link:first-of-type { margin-left: auto; }
+.tc-input {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  padding: .7rem;
+  border: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: .86rem/1.8 var(--font-mono);
+  resize: none;
+}
+.tc-input:focus { outline: none; }
+
+.tc-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  /* 四行等分整列高度，统计墙才填满右栏，而不是缩在顶部留一块白 */
+  grid-auto-rows: 1fr;
+  min-height: 0;
+  overflow: auto;
+  /* 空白区域留白而不是露出容器的分割线底色 —— 否则 8 个格子下面会是一整块灰绿 */
+  background: var(--surface);
+}
+.tc-stat {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: .2rem;
+  padding: .75rem .7rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.tc-stat:nth-child(odd) { border-right: 1px solid var(--line); }
+.tc-stat b {
+  color: var(--text);
+  font: 650 1.35rem/1.2 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.02em;
+}
+.tc-stat span { color: var(--muted); font-size: .72rem; line-height: 1.35; }
+
+@media (max-width: 900px) {
+  .tc-layout { grid-template-columns: 1fr; height: auto; }
+  .tc-input { min-height: 12rem; }
+  .tc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

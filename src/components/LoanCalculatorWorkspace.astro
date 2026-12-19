@@ -1,0 +1,96 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import { defaultLoan, termPresets } from '../lib/loan';
+import '../styles/loan.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+
+const termLabel = (months: number) => `${months} ${zh ? '期' : 'months'} · ${months / 12} ${zh ? '年' : 'yr'}`;
+---
+
+<section class="loan" data-loan data-locale={locale}>
+
+  <div class="loan-grid">
+    <label class="loan-field">
+      <span>{zh ? '贷款金额（元）' : 'Loan amount'}</span>
+      <input type="number" data-loan-principal min="0" step="10000" value={defaultLoan.principal} />
+    </label>
+    <label class="loan-field">
+      <span>{zh ? '年利率（%）' : 'Annual rate (%)'}</span>
+      <input type="number" data-loan-rate min="0" step="0.01" value={defaultLoan.annualRate} />
+    </label>
+    <label class="loan-field">
+      <span>{zh ? '贷款期限' : 'Term'}</span>
+      <select data-loan-term>
+        {termPresets.map((months) => (
+          <option value={months} selected={months === defaultLoan.months}>{termLabel(months)}</option>
+        ))}
+      </select>
+    </label>
+    <div class="loan-field">
+      <span>{zh ? '还款方式' : 'Repayment'}</span>
+      <div class="loan-seg" data-loan-method>
+        <button type="button" data-value="equal-instalment" class="is-active">
+          {zh ? '等额本息' : 'Equal instalment'}
+        </button>
+        <button type="button" data-value="equal-principal">{zh ? '等额本金' : 'Equal principal'}</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="loan-summary">
+    <div class="loan-stat">
+      <span data-loan-payment-label>{zh ? '每月月供' : 'Monthly payment'}</span>
+      <strong data-loan-payment>—</strong>
+    </div>
+    <div class="loan-stat">
+      <span>{zh ? '总利息' : 'Total interest'}</span>
+      <strong data-loan-interest>—</strong>
+    </div>
+    <div class="loan-stat">
+      <span>{zh ? '还款总额' : 'Total repayment'}</span>
+      <strong data-loan-total>—</strong>
+    </div>
+    <div class="loan-stat">
+      <span>{zh ? '利息 / 本金' : 'Interest ÷ principal'}</span>
+      <strong data-loan-ratio>—</strong>
+    </div>
+  </div>
+
+  <section class="loan-block">
+    <h2>{zh ? '两种还款方式对比' : 'Method comparison'}</h2>
+    <div class="loan-compare" data-loan-compare></div>
+    <p class="loan-note" data-loan-compare-note></p>
+  </section>
+
+  <section class="loan-block">
+    <h2>{zh ? '按年还款明细' : 'Yearly schedule'}</h2>
+    <div class="loan-table-wrap">
+      <table class="loan-table">
+        <thead>
+          <tr>
+            <th>{zh ? '年份' : 'Year'}</th>
+            <th>{zh ? '年还款额' : 'Paid this year'}</th>
+            <th>{zh ? '其中本金' : 'Principal'}</th>
+            <th>{zh ? '其中利息' : 'Interest'}</th>
+            <th>{zh ? '年末剩余本金' : 'Balance'}</th>
+          </tr>
+        </thead>
+        <tbody data-loan-rows></tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="loan-note loan-disclaimer">
+    {zh
+      ? '等额本息每月还款额固定，前期利息占比高；等额本金每月本金固定、月供逐月递减，总利息更少但前期压力更大。结果按元计算，银行通常在「分」上舍入并把尾差放在最后一期，因此逐月明细可能有几分钱出入。'
+      : 'Equal instalment keeps the payment flat with more interest up front; equal principal repays a fixed amount of principal each month, so payments decline and total interest is lower. Figures are computed in yuan; banks round to the cent and absorb the remainder in the final period, so per-period detail can differ by a few cents.'}
+  </p>
+</section>
+
+<script>
+  import '../scripts/loan';
+</script>

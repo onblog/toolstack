@@ -1,0 +1,35 @@
+/* Controls and result summary for the canvas-based image tools. */
+
+.ip-controls { display: grid; gap: .7rem; }
+.ip-control { display: grid; gap: .3rem; }
+.ip-control > span { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; color: var(--muted); font: 700 .68rem/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.ip-control > span em { color: var(--accent); font-style: normal; letter-spacing: 0; text-transform: none; }
+.ip-control input[type="range"] { width: 100%; accent-color: var(--accent); }
+/* A lossless target format ignores the quality slider, so it is disabled rather
+   than left draggable with no visible effect. */
+.ip-control input[type="range"]:disabled { opacity: .4; cursor: not-allowed; }
+.ip-note { color: var(--muted); font-size: .7rem; line-height: 1.5; }
+
+.ip-summary { display: grid; gap: 1px; margin-top: .8rem; overflow: hidden; border: 1px solid var(--line); border-radius: 7px; background: var(--line); }
+.ip-summary:empty { display: none; }
+.ip-summary-row { display: grid; grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr); gap: .6rem; padding: .42rem .65rem; background: var(--surface); }
+.ip-summary-row > span { color: var(--muted); font-size: .76rem; }
+.ip-summary-row > code { color: var(--text); font: .78rem var(--font-mono); overflow-wrap: anywhere; }
+.ip-summary-row[data-tone="good"] > code { color: var(--accent); }
+.ip-summary-row[data-tone="warn"] > code { color: var(--danger); }
+
+.ip-sizes { display: grid; grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); gap: .5rem; margin-top: .8rem; }
+.ip-size { display: grid; gap: .3rem; justify-items: center; padding: .5rem; border: 1px solid var(--line); border-radius: 6px; background: var(--canvas); }
+.ip-size img { max-width: 100%; height: auto; image-rendering: pixelated; }
+.ip-size span { color: var(--muted); font: .68rem var(--font-mono); }
+.ip-size button { padding: .15rem .4rem; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: var(--accent); font-size: .68rem; font-weight: 700; }
+.ip-size button:hover { border-color: var(--accent); }
+.ip-size[data-placeholder] { border-style: dashed; }
+
+.app-icon-group { margin-top: .9rem; }
+.app-icon-group h2 { margin: 0 0 .4rem; color: var(--muted); font: 700 .68rem/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.app-icon-note { margin: .6rem 0 0; color: var(--muted); font-size: .72rem; line-height: 1.6; }
+.app-icon-snippet-head { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; margin-bottom: .3rem; color: var(--muted); font: 700 .68rem/1.4 var(--font-mono); letter-spacing: .06em; }
+
+.ip-snippet { position: relative; margin-top: .8rem; }
+.ip-snippet pre { overflow-x: auto; margin: 0; padding: .7rem .8rem; border: 1px solid var(--line); border-radius: 7px; background: var(--canvas); color: var(--text); font: .76rem/1.6 var(--font-mono); }

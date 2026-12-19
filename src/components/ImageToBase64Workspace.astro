@@ -1,0 +1,47 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import ToolIcon from './ToolIcon.astro';
+import '../styles/image-tools.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+---
+
+<section class="img-tool" data-image-base64 data-locale={locale}>
+
+  <label class="img-drop" data-drop>
+    <input type="file" accept="image/*" data-file hidden />
+    <ToolIcon name="image" />
+    <strong>{zh ? '点击选择，或把图片拖到这里' : 'Click to choose, or drop an image here'}</strong>
+    <span>PNG · JPG · WebP · GIF · SVG</span>
+  </label>
+
+  <p class="img-error" data-error hidden></p>
+
+  <div class="img-split" data-result>
+    <div class="img-preview-pane">
+      <div class="img-canvas is-checkerboard" data-preview>
+        <span class="img-placeholder"><ToolIcon name="image" />{zh ? '图片预览会显示在这里' : 'Your image preview appears here'}</span>
+      </div>
+      <p class="img-caption" data-caption></p>
+    </div>
+    <div class="img-output">
+      <div class="img-output-head">
+        <span>{zh ? 'Base64 输出' : 'Base64 output'}</span>
+        <div class="img-toggle" role="group" aria-label={zh ? '输出格式' : 'Output format'}>
+          <button type="button" data-mode="datauri" aria-pressed="true">Data URI</button>
+          <button type="button" data-mode="plain" aria-pressed="false">{zh ? '纯 Base64' : 'Raw Base64'}</button>
+        </div>
+        <button class="text-button" type="button" data-copy>{t.copy}</button>
+      </div>
+      <textarea class="img-output-text" data-output readonly spellcheck="false" aria-label={zh ? 'Base64 输出' : 'Base64 output'} placeholder={zh ? 'Base64 结果会显示在这里' : 'The Base64 result appears here'}></textarea>
+      <p class="img-meta" data-meta></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/image-to-base64';
+</script>

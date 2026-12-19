@@ -1,0 +1,54 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import ToolIcon from './ToolIcon.astro';
+import '../styles/image-tools.css';
+import '../styles/image-processing.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+
+// Kept in sync with SIZES in src/scripts/favicon-generator.ts so the placeholder
+// grid has the same shape as the generated result.
+const sizes = [16, 32, 48, 64, 128, 180, 192, 512];
+---
+
+<section class="img-tool" data-favicon data-locale={locale}>
+
+  <label class="img-drop" data-drop>
+    <input type="file" accept="image/*" data-file hidden />
+    <ToolIcon name="star" />
+    <strong>{zh ? '点击选择图片，或拖到这里' : 'Choose an image, or drop it here'}</strong>
+    <span>{zh ? '建议使用正方形图片，会自动居中裁切' : 'Square images work best; other ratios are centre-cropped'}</span>
+  </label>
+
+  <p class="img-error" data-error hidden></p>
+
+  <div data-result>
+    <div class="ip-sizes" data-sizes>
+      {sizes.map((size) => (
+        <div class="ip-size" data-placeholder>
+          <span>{size}×{size}</span>
+          <span>{zh ? '待生成' : 'pending'}</span>
+        </div>
+      ))}
+    </div>
+
+    <div class="img-actions">
+      <button class="button-primary" type="button" data-download-ico disabled>{zh ? '下载 favicon.ico' : 'Download favicon.ico'}</button>
+      <button class="button-secondary" type="button" data-download-all disabled>{zh ? '逐个下载 PNG' : 'Download PNG set'}</button>
+    </div>
+
+    <div class="ip-snippet">
+      <pre data-snippet>{zh ? '上传图片后会生成 HTML 引用代码' : 'The HTML snippet appears after you upload an image'}</pre>
+      <div class="img-actions">
+        <button class="text-button" type="button" data-copy-snippet disabled>{t.copy}</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/favicon-generator';
+</script>

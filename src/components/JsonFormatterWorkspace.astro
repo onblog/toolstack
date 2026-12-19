@@ -1,0 +1,158 @@
+---
+/**
+ * JSON 格式化 / 压缩 / 校验 —— 全站流量最大的页面，所以它是第一张「逐页设计」的样板。
+ *
+ * 与旧通用壳的区别（这不是换皮，是布局换了）：
+ *   · 编辑器**吃满视口高度**（旧壳固定 16rem，长 JSON 要一直滚）；
+ *   · 两栏带行号，输入与结果逐行对齐，错误行在行号上标红；
+ *   · 操作按钮在编辑器正上方一条工具条里，不再挤到页面最底部；
+ *   · 底部状态栏常显「行 / 字符 / 是否合法」，不用点「校验」才知道。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/json-formatter.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+
+const sample = '{"project":"Toolstack","tools":["JSON","Base64"],"active":true,"limits":{"daily":20,"tokens":5000}}';
+---
+
+<section
+  class="jf wk"
+  data-tool-workspace
+  data-tool="json-formatter"
+  data-slug="json-formatter"
+  data-locale={locale}
+  aria-label={zh ? 'JSON 格式化工具' : 'JSON formatter'}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <button class="wk-btn wk-btn-active" type="button" data-action="0">{zh ? '格式化' : 'Format'}</button>
+      <button class="wk-btn" type="button" data-action="1">{zh ? '压缩' : 'Minify'}</button>
+      <button class="wk-btn" type="button" data-action="2">{zh ? '校验' : 'Validate'}</button>
+      <span class="wk-divider" aria-hidden="true"></span>
+      <label class="wk-field">{zh ? '缩进' : 'Indent'}
+        <select class="json-indent" aria-label={zh ? '缩进宽度' : 'Indent width'}>
+          <option value="2">2 {zh ? '空格' : 'spaces'}</option>
+          <option value="4">4 {zh ? '空格' : 'spaces'}</option>
+          <option value="tab">Tab</option>
+        </select>
+      </label>
+    </div>
+    <div class="wk-actions">
+      <button class="wk-link jf-sample" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link clear-tool" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <div class="wk-grid jf-grid">
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <label class="wk-pane-label" for="jf-input">{t.source}</label>
+        <span class="editor-language" data-editor-language="input" hidden></span>
+      </div>
+      <div class="code-editor has-gutter">
+        <div class="code-editor-gutter" aria-hidden="true"></div>
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea id="jf-input" class="tool-input" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" data-sample={sample}>{sample}</textarea>
+        </div>
+      </div>
+      <div class="wk-pane-foot">
+        <span data-stat="input-lines">1</span> {zh ? '行' : 'lines'}
+        <span class="wk-dot" aria-hidden="true">·</span>
+        <span data-stat="input-chars">0</span> {zh ? '字符' : 'chars'}
+      </div>
+    </div>
+
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <label class="wk-pane-label" for="jf-output">{t.result}</label>
+        <span class="editor-language" data-editor-language="output" hidden></span>
+        <button class="wk-link copy-output" type="button">{t.copy}</button>
+      </div>
+      <div class="code-editor has-gutter">
+        <div class="code-editor-gutter" aria-hidden="true"></div>
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea id="jf-output" class="tool-output" readonly spellcheck="false" wrap="off" aria-label={t.result}></textarea>
+        </div>
+      </div>
+      <div class="wk-pane-foot">
+        <span class="wk-status" data-status="idle">{zh ? '等待输入' : 'Waiting for input'}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/tool-workspace';
+</script>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('.jf');
+  const input = root?.querySelector('#jf-input');
+  const output = root?.querySelector('#jf-output');
+  const status = root?.querySelector('[data-status]');
+  const lines = (text) => (text ? text.split('\n').length : 1);
+  const stats = {
+    lines: root?.querySelector('[data-stat="input-lines"]'),
+    chars: root?.querySelector('[data-stat="input-chars"]')
+  };
+
+  const setStatus = (state, message) => {
+    if (!status) return;
+    status.dataset.status = state;
+    status.textContent = message;
+  };
+
+  const refresh = () => {
+    const value = input?.value ?? '';
+    if (stats.lines) stats.lines.textContent = String(lines(value));
+    if (stats.chars) stats.chars.textContent = String(value.length);
+    if (!value.trim()) return setStatus('idle', zh ? '等待输入' : 'Waiting for input');
+    try {
+      JSON.parse(value);
+      setStatus('ok', zh ? 'JSON 格式正确' : 'Valid JSON');
+    } catch (error) {
+      const message = String(error?.message ?? '');
+      const line = /position (\d+)/.exec(message);
+      const at = line ? value.slice(0, Number(line[1])).split('\n').length : 0;
+      setStatus('error', at ? (zh ? `第 ${at} 行附近有语法错误` : `Syntax error near line ${at}`) : (zh ? 'JSON 有语法错误' : 'Invalid JSON'));
+    }
+  };
+
+  root?.querySelector('.jf-sample')?.addEventListener('click', () => {
+    if (!input) return;
+    input.value = input.dataset.sample ?? '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    refresh();
+    setStatus('idle', zh ? '已载入示例，点格式化' : 'Sample loaded — press Format');
+  });
+
+  input?.addEventListener('input', refresh);
+  input?.addEventListener('focus', refresh);
+  // 引擎的「清空」直接写 textarea.value，不会派发 input 事件，所以状态栏要自己补一拍。
+  root?.querySelector('.clear-tool')?.addEventListener('click', () => {
+    window.setTimeout(refresh, 20);
+  });
+  // 结果是在按钮回调里异步写入的，没有事件可听；点击后延迟一拍再读。
+  root?.querySelectorAll('[data-action]').forEach((button) => {
+    button.addEventListener('click', () => {
+      window.setTimeout(() => {
+        const value = input?.value ?? '';
+        if (!value.trim()) return;
+        try {
+          JSON.parse(value);
+          setStatus('ok', zh ? `已生成结果 · ${lines(output?.value ?? '')} 行` : `Done · ${lines(output?.value ?? '')} lines`);
+        } catch {
+          setStatus('error', zh ? 'JSON 有语法错误' : 'Invalid JSON');
+        }
+      }, 30);
+    });
+  });
+  refresh();
+</script>

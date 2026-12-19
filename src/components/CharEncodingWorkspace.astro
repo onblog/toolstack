@@ -1,0 +1,48 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/special-tools.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+---
+
+<section class="sp" data-char-encoding data-locale={locale}>
+  <div class="sp-panel">
+    <div class="sp-fields">
+      <label class="sp-field is-wide">
+        <span>{zh ? '字符或文本' : 'Characters'}</span>
+        <input class="sp-input" data-input type="text" value="好" autocomplete="off" spellcheck="false" />
+      </label>
+    </div>
+
+    <div class="ce-summary" data-summary></div>
+
+    <div class="ce-table-wrap">
+      <table class="ce-table">
+        <thead>
+          <tr>
+            <th scope="col">{zh ? '字符' : 'Char'}</th>
+            <th scope="col">{zh ? 'Unicode 码点' : 'Code point'}</th>
+            <th scope="col">{zh ? '十进制' : 'Decimal'}</th>
+            <th scope="col">UTF-8</th>
+            <th scope="col">UTF-16</th>
+            <th scope="col">{zh ? 'HTML 实体' : 'HTML entity'}</th>
+            <th scope="col">{zh ? 'URL 编码' : 'URL encoding'}</th>
+          </tr>
+        </thead>
+        <tbody data-rows></tbody>
+      </table>
+    </div>
+
+    <div class="sp-actions">
+      <button class="button-secondary" type="button" data-copy-tsv>{zh ? '复制整张表（TSV）' : 'Copy table as TSV'}</button>
+      <span class="sp-hint">{zh ? 'TSV 可直接粘进 Excel 或表格软件。' : 'TSV pastes straight into a spreadsheet.'}</span>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/char-encoding';
+</script>

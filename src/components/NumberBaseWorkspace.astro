@@ -1,0 +1,58 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import { baseDefinitions, binaryWidths } from '../lib/number-base';
+import '../styles/number-base.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+---
+
+<section class="nb" data-number-base data-locale={locale}>
+
+  <div class="nb-panel">
+    <div class="nb-head">
+      <p class="nb-hint">{zh ? '输入任意一个进制，其他进制会立即换算。' : 'Type into any base and the others update instantly.'}</p>
+      <span class="nb-magnitude" data-nb-magnitude></span>
+      <button class="text-button nb-clear" type="button" data-nb-clear>{zh ? '全部清零' : 'Clear all'}</button>
+    </div>
+
+    <div class="nb-grid" data-nb-grid>
+      {baseDefinitions.map((base) => (
+        <div class="nb-row" data-radix={base.radix}>
+          <label class="nb-label" for={`nb-${base.radix}`}>
+            <span class="nb-name">{base.name[locale]}</span>
+            <code class="nb-radix">{base.radix}</code>
+          </label>
+          <input
+            class="nb-input"
+            id={`nb-${base.radix}`}
+            data-base={base.radix}
+            type="text"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+          <span class="nb-note">{base.note[locale]}</span>
+        </div>
+      ))}
+    </div>
+
+    <div class="nb-binary">
+      <label class="nb-width">
+        <span>{zh ? '二进制补零至' : 'Pad binary to'}</span>
+        <select data-nb-width>
+          {binaryWidths.map((width) => (
+            <option value={width}>{width === 0 ? (zh ? '不补零' : 'No padding') : `${width} ${zh ? '位' : 'bits'}`}</option>
+          ))}
+        </select>
+      </label>
+      <output class="nb-padded" data-nb-padded></output>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/number-base';
+</script>

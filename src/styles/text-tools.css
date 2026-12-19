@@ -1,0 +1,61 @@
+/* 文本工具（排序 / 行号 / 重复）：共用一套双栏与矮框尺寸。 */
+
+.conv { display: flex; min-height: 0; flex-direction: column; gap: .5rem; }
+.tt-note { color: var(--muted); font-size: .76rem; }
+.tt-label {
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 650;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+/* 双栏（排序 / 行号） */
+.ts-grid { height: clamp(19rem, calc(100dvh - 14.5rem), 44rem); }
+.ts-input {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: .7rem;
+  border: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: .86rem/1.8 var(--font-mono);
+  resize: none;
+}
+.ts-input:focus { outline: none; }
+.ts-check { cursor: pointer; }
+
+/* 矮框（重复）：桌面左右两栏，窄屏上下；输入与输出各 6 行左右 */
+.tr-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .8rem; align-items: start; }
+.tr-pane { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
+.tr-input {
+  min-height: 6.5rem;
+  max-height: 11rem;
+  padding: .6rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: .86rem/1.75 var(--font-mono);
+  resize: vertical;
+}
+.tr-input:focus { border-color: var(--accent); outline: none; }
+.tr-output-wrap { position: relative; }
+.tr-output { padding-right: 4.5rem; }
+.tr-copy {
+  position: absolute;
+  top: .45rem;
+  right: .5rem;
+  padding: .15rem .45rem;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface-soft);
+}
+.tr-state { margin: 0; color: var(--muted); font-size: .76rem; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 860px) {
+  .ts-grid { grid-template-columns: 1fr; height: auto; }
+  .ts-input { min-height: 12rem; }
+  .tr-grid { grid-template-columns: 1fr; }
+  .tt-note { display: none; }
+}

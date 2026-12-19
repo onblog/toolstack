@@ -1,0 +1,108 @@
+/* Chinese mobile number attribution workspace. */
+
+.mobile { display: grid; gap: .9rem; }
+
+.mobile-form { display: flex; flex-wrap: wrap; gap: .5rem; }
+.mobile-form input {
+  flex: 1 1 16rem;
+  min-width: 0;
+  padding: .5rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font: .95rem/1.4 var(--font-mono);
+  letter-spacing: .04em;
+}
+.mobile-form input:focus-visible { border-color: var(--accent); }
+
+.mobile-error {
+  margin: 0;
+  padding: .5rem .65rem;
+  border-left: 3px solid var(--danger);
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--body);
+  font-size: .74rem;
+  line-height: 1.5;
+}
+
+.mobile-busy { display: flex; align-items: center; gap: .45rem; margin: 0; color: var(--muted); font-size: .76rem; }
+.mobile-spinner {
+  width: .78rem;
+  height: .78rem;
+  border: 2px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: mobile-spin .8s linear infinite;
+}
+@keyframes mobile-spin { to { transform: rotate(360deg); } }
+
+.mobile-result { display: grid; gap: .9rem; }
+
+.mobile-head { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.mobile-head h2 { margin: 0; font: 700 1.15rem/1.3 var(--font-mono); letter-spacing: .06em; }
+
+/* Carrier colours follow the operators' own branding, with the MVNOs kept on a
+   neutral tone so they are not mistaken for a base carrier. */
+.mobile-carrier {
+  padding: .2rem .6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--text);
+  font: 700 .72rem/1.5 var(--font-mono);
+}
+.mobile-carrier[data-carrier="移动"] { border-color: #1a9ce0; background: color-mix(in srgb, #1a9ce0 16%, transparent); color: #4fc3f7; }
+.mobile-carrier[data-carrier="联通"] { border-color: #e2464f; background: color-mix(in srgb, #e2464f 16%, transparent); color: #ff8a90; }
+.mobile-carrier[data-carrier="电信"] { border-color: #12a5a0; background: color-mix(in srgb, #12a5a0 16%, transparent); color: #4dd0c8; }
+.mobile-carrier[data-carrier="电信虚拟运营商"],
+.mobile-carrier[data-carrier="联通虚拟运营商"],
+.mobile-carrier[data-carrier="移动虚拟运营商"] { border-color: var(--line-strong); background: var(--surface-soft); color: var(--body); }
+.mobile-carrier[data-carrier="异常"] { border-color: #e0a020; background: color-mix(in srgb, #e0a020 16%, transparent); color: #e0a020; }
+
+.mobile-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .4rem 1rem;
+  margin: 0;
+  padding: .85rem .95rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.mobile-facts dt { color: var(--muted); font: 700 .66rem/1.6 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; }
+.mobile-facts dd { margin: 0; color: var(--text); font-size: .82rem; }
+.mobile-facts code { padding: .1rem .35rem; border-radius: 4px; background: var(--surface-soft); color: var(--accent); font: .8rem/1.4 var(--font-mono); }
+
+.mobile-block { display: grid; gap: .45rem; }
+.mobile-block h3 {
+  margin: 0;
+  color: var(--muted);
+  font: 700 .68rem/1.4 var(--font-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.mobile-regions { display: grid; gap: .3rem; margin: 0; padding: 0; list-style: none; }
+.mobile-regions li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .2rem .7rem;
+  padding: .5rem .65rem;
+  border: 1px solid var(--line);
+  border-left: 3px solid color-mix(in srgb, var(--accent) 60%, var(--line));
+  border-radius: 6px;
+  background: var(--surface);
+}
+.mobile-regions strong { color: var(--text); font-size: .85rem; }
+.mobile-regions span { color: var(--muted); font: .74rem/1.4 var(--font-mono); }
+
+.mobile-note { margin: 0; color: var(--muted); font-size: .72rem; line-height: 1.55; }
+.mobile-actions { display: flex; justify-content: flex-end; }
+.mobile-foot { margin: 0; color: var(--muted); font-size: .72rem; line-height: 1.6; }
+
+@media (max-width: 640px) {
+  .mobile-facts { grid-template-columns: minmax(0, 1fr); gap: .1rem; }
+  .mobile-facts dd { margin-bottom: .5rem; }
+}

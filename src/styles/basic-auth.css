@@ -1,0 +1,55 @@
+/* Basic Auth：两字段表单 + 一行结果 + 一句警告。 */
+
+.ba { display: flex; flex-direction: column; gap: .9rem; max-width: 46rem; }
+
+.ba-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .6rem; }
+.ba-field { display: flex; flex-direction: column; gap: .3rem; color: var(--muted); font-size: .76rem; }
+.ba-input {
+  height: 2.4rem;
+  padding: 0 .65rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: .88rem/1 var(--font-mono);
+}
+.ba-input:focus { border-color: var(--accent); }
+.ba-password { position: relative; display: flex; align-items: center; gap: .35rem; }
+.ba-password .ba-input { flex: 1 1 auto; }
+
+.ba-result { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.ba-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .5rem .7rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 650;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.ba-header {
+  display: block;
+  padding: .85rem .7rem;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font: .86rem/1.6 var(--font-mono);
+  white-space: pre-wrap;
+}
+.ba-header:empty::before { content: '—'; color: var(--muted); }
+.ba-state { margin: 0; padding: 0 .7rem .6rem; color: var(--muted); font-size: .76rem; }
+
+.ba-warn {
+  margin: 0;
+  padding: .65rem .8rem;
+  border-left: 3px solid var(--danger);
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--danger) 7%, var(--surface));
+  color: var(--body);
+  font-size: .82rem;
+  line-height: 1.65;
+}

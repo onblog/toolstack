@@ -1,0 +1,638 @@
+/*
+ * 后台管理页（/admin）的样式。
+ *
+ * 这一页**刻意不套 BaseLayout**：它没有站点导航、页脚、评论区与统计脚本，也不需要
+ * 双语与 hreflang。理由不只是“省事” —— 后台是内部工具，与站点解耦之后，站点改版
+ * （导航、页脚、评论组件）不可能改坏它，反过来它也不会影响站点的首屏体积。
+ *
+ * 令牌全部来自 global.css（--canvas / --surface / --text / --line / --accent …），
+ * 所以深浅两套主题自动跟随，这里不写任何字面色值（头像色相与状态色除外）。
+ *
+ * 排版与间距按 DESIGN.md：
+ * - 间距只用 4/8/12/16/24/32/48/64；
+ * - 圆角只有两档 —— 控件 6px、面板 10px（胶囊只留给“状态/标签”这类轻量元素，
+ *   页签与按钮都不用胶囊：满屏胶囊是 DESIGN.md 明确不鼓励的）；
+ * - 区块标题统一读法：标题 → 12px → 1px hairline → 16px → 内容；
+ * - 动作按钮必须有可见边框（--line-strong，对比度 ≥3:1），危险动作只在 hover/focus 变红。
+ *
+ * ⚠️ 2026-10-10 重做布局的原因（用户反馈「登录框不居中、登录后整体很偏」）：
+ * 旧版把 `.adm-login` 的 max-width 写死但没有 auto 外边距，于是那块 24rem 的卡片贴在
+ * 1180px 容器的**左边缘**（1920 宽视口下卡片中心 x≈574，而视口中心是 960 —— 偏了 382px）；
+ * 登录后的内容又全部堆在顶部，下面留出 600px 空场。现在：登录态整屏居中，控制台态
+ * 用固定栏宽 + 区块切分 + 列表面板，空场由面板本身承担。
+ */
+
+/* -------------------------------------------------------------------------- */
+/* 框架                                                                        */
+/* -------------------------------------------------------------------------- */
+
+.adm {
+  width: min(1080px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 24px 0 64px;
+}
+
+/*
+ * 登录态：`auto 1fr` 两行（顶栏 + 剩余空间），卡片在第二行里两个方向都居中。
+ * 不用 `place-items: center` 打在整页上 —— 那样会把顶栏一起居中，品牌标识就飘到中间了。
+ */
+.adm[data-view="login"] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100dvh;
+  padding-bottom: 24px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 顶栏                                                                        */
+/* -------------------------------------------------------------------------- */
+
+.adm-top {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--canvas) 88%, transparent);
+  backdrop-filter: blur(14px);
+}
+
+/* 登录态不需要吸顶（页面本来就不滚动），静态排布即可 */
+.adm[data-view="login"] .adm-top {
+  position: static;
+}
+
+.adm-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: -.03em;
+}
+
+/*
+ * 后台的品牌标记：绿底 + 白色内联图标。
+ *
+ * 这里**必须显式写 background 与 color** —— 之前只给了 `color: var(--accent)` 和边框，
+ * 背景却继承自全局 `.brand-mark`（也是 accent），于是图标与背景同色，整个标记变成
+ * 一个看不见内容的绿色方块（截图里那个空块就是这么来的）。
+ */
+.adm-brand .brand-mark {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+}
+
+.adm-brand .brand-mark svg {
+  display: block;
+}
+
+.adm-brand small {
+  color: var(--muted);
+  font: 600 11px/1 var(--font-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.adm-top-state {
+  margin: 0 0 0 auto;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.adm-top-state[data-state="in"] { color: var(--accent); }
+
+/* -------------------------------------------------------------------------- */
+/* 区块（标题 → 12px → hairline → 16px → 内容）                                */
+/* -------------------------------------------------------------------------- */
+
+.adm-section {
+  margin-top: 32px;
+}
+
+.adm-h2 {
+  margin: 0 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 登录                                                                        */
+/* -------------------------------------------------------------------------- */
+
+.adm-login {
+  display: grid;
+  width: min(24rem, 100%);
+  align-self: center;
+  justify-self: center;
+  /* 视觉上略高于几何中心更像“居中”，但幅度要小 —— 大了反而像没对齐 */
+  margin-bottom: 6vh;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.adm-login h1 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  letter-spacing: -.02em;
+}
+
+/* 只给“说明文字”这一类排版，不要去匹配 `.adm-login > p` —— 那会把下面的
+   `.adm-note`（错误提示）一起卷进来，覆盖掉它自己的边距与错误色。 */
+.adm-login-hint {
+  margin: 0 0 24px;
+  color: var(--body);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 控件                                                                        */
+/* -------------------------------------------------------------------------- */
+
+.adm-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font: 700 11px/1 var(--font-mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.adm-input {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--canvas);
+  color: var(--text);
+  font-size: 14px;
+}
+
+.adm-input::placeholder { color: var(--muted); }
+
+.adm-field { margin-bottom: 16px; }
+
+.adm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+  /* 下载按钮是 <a>，与 <button> 共用这套外观时必须去掉浏览器默认下划线 */
+  text-decoration: none;
+}
+
+.adm-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.adm-btn:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+  opacity: .7;
+}
+
+.adm-btn--primary {
+  min-height: 40px;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 14px;
+}
+
+.adm-btn--primary:hover:not(:disabled) {
+  border-color: var(--accent-deep);
+  background: var(--accent-deep);
+  color: var(--accent-ink);
+}
+
+/* 危险动作平时不红，只在悬停/聚焦时变红 —— 避免整页到处是红色告警 */
+.adm-btn--danger:hover:not(:disabled),
+.adm-btn--danger:focus-visible {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.adm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.adm-note {
+  margin: 16px 0 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  background: var(--canvas);
+  color: var(--body);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.adm-note[data-tone="error"] { border-left-color: var(--danger); color: var(--danger); }
+.adm-note[data-tone="warn"] { border-left-color: #d9a441; }
+
+/*
+ * 提示框后面紧跟的块必须自己带间距。
+ *
+ * `.adm-note` 只有上边距（它是「上文之后的补充说明」），本身没有下边距 ——
+ * 于是「提示框 → 按钮组 / 表单 / 面板」这种组合会直接贴在一起（实测把按钮行顶到
+ * 提示框的下边框上）。这里用相邻兄弟选择器统一补 16px，而不是给 note 加下边距：
+ * 后者会让每个区块末尾多出一段空白。
+ */
+.adm-note + .adm-actions,
+.adm-note + .adm-cred-form,
+.adm-note + .adm-filters,
+.adm-note + .adm-panel,
+.adm-note + .adm-stats,
+.adm-note + .adm-list,
+.adm-note + form { margin-top: 16px; }
+
+/* 辅助说明：不抢焦点的一行小字（与 .adm-note 的告警框区分开） */
+.adm-hint {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+/* 登录按钮独占一行：表单里唯一的动作，宽度撑满更好点 */
+.adm-login .adm-btn--primary { width: 100%; }
+
+/* -------------------------------------------------------------------------- */
+/* 概览                                                                        */
+/* -------------------------------------------------------------------------- */
+
+.adm-stats {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  margin: 0;
+}
+
+.adm-stat {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.adm-stat dt {
+  color: var(--muted);
+  font: 700 11px/1 var(--font-mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.adm-stat dd {
+  margin: 8px 0 0;
+  color: var(--text);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -.03em;
+  line-height: 1.1;
+}
+
+.adm-stat small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.adm-stat[data-tone="alert"] dd { color: #d9a441; }
+
+/* -------------------------------------------------------------------------- */
+/* 队列：页签与过滤                                                            */
+/* -------------------------------------------------------------------------- */
+
+.adm-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.adm-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--body);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.adm-tab:hover { border-color: var(--accent); color: var(--accent); }
+
+.adm-tab[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--text);
+}
+
+.adm-tab span {
+  color: var(--muted);
+  font: 600 12px/1 var(--font-mono);
+}
+
+.adm-tab[aria-pressed="true"] span { color: var(--accent); }
+
+.adm-filters {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+  align-items: end;
+  margin-top: 16px;
+}
+
+.adm-filters .adm-field { margin-bottom: 0; }
+
+.adm-filters .adm-btn { min-height: 40px; }
+
+/* -------------------------------------------------------------------------- */
+/* 队列：列表面板                                                              */
+/* -------------------------------------------------------------------------- */
+
+.adm-panel {
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+/*
+ * 列表工具条：左边是“共 N 条”，右边是翻页 —— 比各自单独一行紧凑得多。
+ * 刻意**不设 min-height**：没有条数、也没有翻页时（例如待审核为空）这一行应该塌成
+ * 面板顶部的一点内边距，而不是留一条 48px 的空带。
+ */
+.adm-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--canvas);
+}
+
+.adm-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.adm-pager {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.adm-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm-item {
+  padding: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.adm-item:last-child { border-bottom: 0; }
+
+.adm-item:hover { background: var(--surface-soft); }
+
+.adm-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.adm-item-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.adm-item-body {
+  margin: 0;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.adm-quote {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--line-strong);
+  border-radius: 0 6px 6px 0;
+  background: var(--canvas);
+  color: var(--body);
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.adm-audit {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font: 12px/1.7 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.adm-hits { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 4px; }
+
+.adm-hit {
+  padding: 1px 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  color: var(--body);
+  font: 11px/1.6 var(--font-mono);
+}
+
+/* 状态是“轻量标签”，允许胶囊；其余控件一律 6px 方角 */
+.adm-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--body);
+  font: 700 11px/1.6 var(--font-mono);
+}
+
+.adm-badge[data-status="pending"] { border-color: #d9a441; color: #d9a441; }
+.adm-badge[data-status="approved"] { border-color: var(--accent); color: var(--accent); }
+.adm-badge[data-status="rejected"] { border-color: var(--danger); color: var(--danger); }
+.adm-badge[data-status="deleted"] { color: var(--muted); }
+
+.adm-item-actions { margin-top: 12px; }
+
+.adm-empty {
+  margin: 0;
+  padding: 32px 16px;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* 列表为空时占位块自带虚线边框；有内容时它整体隐藏，边框不会留下一条空线 */
+.adm-empty:not([hidden]) {
+  margin: 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 窄屏                                                                        */
+/* -------------------------------------------------------------------------- */
+
+@media (max-width: 880px) {
+  .adm-filters { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .adm-filters .adm-field:first-child { grid-column: 1 / -1; }
+}
+
+@media (max-width: 640px) {
+  .adm { width: calc(100% - 1.5rem); padding-top: 16px; }
+  .adm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .adm-stat { padding: 12px; }
+  .adm-stat dd { font-size: 20px; }
+  .adm-filters { grid-template-columns: minmax(0, 1fr); }
+  .adm-filters .adm-btn { width: 100%; }
+  .adm-panel-head { padding: 8px 12px; }
+  .adm-item { padding: 12px; }
+  .adm-item-body { font-size: 14px; }
+  .adm-pager { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm * { transition: none !important; }
+}
+
+/* ---- 账号与口令 ------------------------------------------------------------
+   后台挂回主站 /admin 之后多了这块：账号口令存在 D1 里，页面上自己改。
+   表单沿用 .adm-field / .adm-input，这里只补布局与提示语气。 */
+.adm-cred-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .8rem; align-items: end; max-width: 60rem; }
+.adm-cred-form .adm-field { margin: 0; }
+.adm-cred-form .adm-btn { justify-self: start; }
+.adm-note[data-tone="error"] { color: var(--danger); }
+.adm-note[data-tone="warn"] { color: #a8661a; }
+
+/* ---- 设置弹窗 --------------------------------------------------------------
+   敏感词与账号口令从主页面常驻区块收进了弹窗：入口是「设置」里的两个按钮。
+   用原生 <dialog>（showModal）—— 模态语义、焦点陷阱、Esc 关闭都是浏览器自带的，
+   不用自己再实现一遍；这里只做外观与窄屏适配。 */
+.adm-dialog {
+  width: min(36rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-lift);
+}
+
+.adm-dialog::backdrop {
+  background: color-mix(in srgb, var(--text) 42%, transparent);
+}
+
+.adm-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.adm-dialog-title {
+  margin: 0;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+
+.adm-dialog-close {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.adm-dialog-close:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.adm-dialog-body {
+  max-height: calc(100dvh - 8rem);
+  overflow: auto;
+  padding: 16px 20px 20px;
+}
+
+/* 弹窗正文的第一行不该再吃一遍 .adm-note 的上边距 */
+.adm-dialog-body > :first-child { margin-top: 0; }
+
+@media (max-width: 640px) {
+  .adm-dialog-head { padding: 12px 16px; }
+  .adm-dialog-body { padding: 12px 16px 16px; }
+}

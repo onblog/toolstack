@@ -1,0 +1,25 @@
+---
+/**
+ * 品牌标记：2×2 网格（「工具集合」的语义，也贴近原先的 ▤ 表格符号）。
+ *
+ * 刻意用**内联 SVG** 而不是字符：中文字体里 ▤（U+25A4）在部分系统上缺字形或渲染成
+ * 豆腐块，而品牌标记必须是「任何设备上都一样」的东西。颜色走 `currentColor`，
+ * 由外层 `.brand-mark` / `.adm-brand .brand-mark` 决定（绿底白线）。
+ */
+const { size = 15 } = Astro.props as { size?: number };
+---
+
+<svg
+  class="brand-mark-svg"
+  width={size}
+  height={size}
+  viewBox="0 0 14 14"
+  fill="none"
+  aria-hidden="true"
+  focusable="false"
+>
+  <rect x="1.2" y="1.2" width="4.6" height="4.6" rx="1.1" stroke="currentColor" stroke-width="1.4" />
+  <rect x="8.2" y="1.2" width="4.6" height="4.6" rx="1.1" stroke="currentColor" stroke-width="1.4" />
+  <rect x="1.2" y="8.2" width="4.6" height="4.6" rx="1.1" stroke="currentColor" stroke-width="1.4" />
+  <rect x="8.2" y="8.2" width="4.6" height="4.6" rx="1.1" stroke="currentColor" stroke-width="1.4" />
+</svg>

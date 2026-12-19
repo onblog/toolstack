@@ -1,0 +1,67 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/special-tools.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+
+const formats = [
+  { id: 'CODE128', label: 'CODE128', hint: zh ? '任意 ASCII 字符' : 'any ASCII text' },
+  { id: 'CODE39', label: 'CODE39', hint: zh ? '大写字母与数字' : 'uppercase and digits' },
+  { id: 'EAN13', label: 'EAN-13', hint: zh ? '12 或 13 位数字' : '12 or 13 digits' },
+  { id: 'EAN8', label: 'EAN-8', hint: zh ? '7 或 8 位数字' : '7 or 8 digits' },
+  { id: 'UPC', label: 'UPC-A', hint: zh ? '11 或 12 位数字' : '11 or 12 digits' },
+  { id: 'ITF14', label: 'ITF-14', hint: zh ? '13 或 14 位数字' : '13 or 14 digits' }
+];
+---
+
+<section class="sp" data-barcode data-locale={locale}>
+  <div class="sp-panel">
+    <div class="sp-fields">
+      <label class="sp-field">
+        <span>{zh ? '条码内容' : 'Barcode value'}</span>
+        <input class="sp-input" data-value type="text" spellcheck="false" value="CODE-TK-2026" autocomplete="off" />
+      </label>
+      <label class="sp-field">
+        <span>{zh ? '格式' : 'Format'}</span>
+        <select class="sp-select" data-format>
+          {formats.map((format) => <option value={format.id}>{format.label} · {format.hint}</option>)}
+        </select>
+      </label>
+      <label class="sp-field">
+        <span>{zh ? '条宽' : 'Bar width'}</span>
+        <select class="sp-select" data-width>
+          <option value="1">1 px</option>
+          <option value="2" selected>2 px</option>
+          <option value="3">3 px</option>
+        </select>
+      </label>
+      <label class="sp-field">
+        <span>{zh ? '高度' : 'Height'}</span>
+        <select class="sp-select" data-height>
+          <option value="60">60 px</option>
+          <option value="90" selected>90 px</option>
+          <option value="140">140 px</option>
+        </select>
+      </label>
+      <label class="sp-field">
+        <span>{zh ? '显示文字' : 'Show text'}</span>
+        <select class="sp-select" data-text>
+          <option value="1" selected>{zh ? '显示' : 'Yes'}</option>
+          <option value="0">{zh ? '不显示' : 'No'}</option>
+        </select>
+      </label>
+    </div>
+    <div class="sp-actions">
+      <button class="button-primary" type="button" data-generate>{zh ? '生成条码' : 'Generate'}</button>
+      <button class="button-secondary" type="button" data-download disabled>{zh ? '下载 SVG' : 'Download SVG'}</button>
+    </div>
+    <div class="sp-preview" data-preview></div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/barcode';
+</script>

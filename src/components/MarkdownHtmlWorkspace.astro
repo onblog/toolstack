@@ -1,0 +1,137 @@
+---
+/**
+ * Markdown 转 HTML。
+ *
+ * 别处都是「输入 → 输出」两栏，这页多一块**渲染预览**：看 HTML 源码判断不出标题层级
+ * 和表格对不对。所以右栏上下分成「HTML 源码」与「预览」两半，预览放在 sandbox 的
+ * iframe 里 —— 用户粘进来的 Markdown 可能带脚本，不能让它在站点同源上下文里执行。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/markdown-html.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+
+const sample = `# Toolstack
+
+**Free** developer tools that run in your browser.
+
+- JSON formatting and conversion
+- Encoding and text utilities
+- Image and PDF tools
+
+[Visit the site](https://example.com) · \`local-first\``;
+---
+
+<section
+  class="conv md wk"
+  data-tool-workspace
+  data-tool="markdown-to-html"
+  data-slug="markdown-to-html"
+  data-locale={locale}
+  aria-label={zh ? 'Markdown 转 HTML' : 'Markdown to HTML'}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <button class="wk-btn wk-btn-active" type="button" data-action="0">{zh ? '转换' : 'Convert'}</button>
+      <span class="md-note">{zh ? '预览在 sandbox 里渲染，不会执行脚本' : 'Preview renders sandboxed; no scripts run'}</span>
+    </div>
+    <div class="wk-actions">
+      <button class="wk-link md-sample" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link clear-tool" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <div class="md-grid">
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <label class="wk-pane-label" for="md-input">Markdown</label>
+      </div>
+      <textarea id="md-input" class="tool-input md-input" spellcheck="false" autocomplete="off" data-sample={sample}>{sample}</textarea>
+      <div class="wk-pane-foot"><span data-stat="chars">0</span> {zh ? '字符' : 'chars'}</div>
+    </div>
+
+    <div class="md-right">
+      <div class="wk-pane md-html">
+        <div class="wk-pane-head">
+          <label class="wk-pane-label" for="md-output">HTML</label>
+          <button class="wk-link copy-output" type="button">{t.copy}</button>
+        </div>
+        <textarea id="md-output" class="tool-output md-input" readonly spellcheck="false" aria-label="HTML"></textarea>
+      </div>
+
+      <div class="md-preview">
+        <div class="md-preview-head">
+          <span>{zh ? '预览' : 'Preview'}</span>
+          <span class="md-status" data-status>{zh ? '等待转换' : 'Waiting'}</span>
+        </div>
+        <iframe class="md-frame" data-preview title={zh ? '渲染预览' : 'Rendered preview'} sandbox="" referrerpolicy="no-referrer"></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/tool-workspace';
+</script>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('.md');
+  const input = root?.querySelector('.tool-input');
+  const output = root?.querySelector('.tool-output');
+  const frame = root?.querySelector('[data-preview]');
+  const status = root?.querySelector('[data-status]');
+  const chars = root?.querySelector('[data-stat="chars"]');
+
+  /* 预览页自带一套最小样式：iframe 是独立文档，拿不到站点的 CSS 变量。 */
+  const shell = (body) => `<!doctype html><html lang="${zh ? 'zh-CN' : 'en'}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { margin: 0; padding: 16px; color: #16202a; background: #fff;
+         font: 15px/1.75 ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  h1, h2, h3 { line-height: 1.25; margin: 1.2em 0 .5em; letter-spacing: -.01em; }
+  h1 { font-size: 1.55em; } h2 { font-size: 1.25em; } h3 { font-size: 1.1em; }
+  p, ul, ol, blockquote, pre, table { margin: 0 0 .9em; }
+  a { color: #0b7a68; }
+  code { padding: .1em .35em; border-radius: 4px; background: #f0f3f2; font: .88em ui-monospace, Menlo, monospace; }
+  pre { padding: .7em .8em; overflow: auto; border-radius: 8px; background: #f0f3f2; }
+  pre code { padding: 0; background: transparent; }
+  blockquote { margin-left: 0; padding-left: .9em; border-left: 3px solid #e2e7e5; color: #46525a; }
+  table { border-collapse: collapse; width: 100%; font-size: .94em; }
+  th, td { padding: .35em .6em; border: 1px solid #e2e7e5; text-align: left; }
+  img { max-width: 100%; height: auto; }
+</style></head><body>${body}</body></html>`;
+
+  const render = () => {
+    const html = output?.value ?? '';
+    if (chars) chars.textContent = String(Array.from(input?.value ?? '').length);
+    if (frame) frame.srcdoc = shell(html === '' ? `<p style="color:#6d7a80">${zh ? '转换后显示预览' : 'Preview appears after converting'}</p>` : html);
+    if (status) {
+      status.textContent = html === ''
+        ? (zh ? '等待转换' : 'Waiting')
+        : (zh ? `${html.length} 字节 HTML` : `${html.length} bytes of HTML`);
+    }
+  };
+
+  let timer = 0;
+  const schedule = () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(render, 120);
+  };
+
+  root?.querySelectorAll('[data-action]').forEach((button) => {
+    button.addEventListener('click', () => window.setTimeout(render, 60));
+  });
+  root?.querySelector('.md-sample')?.addEventListener('click', () => {
+    if (!input) return;
+    input.value = input.dataset.sample ?? '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    root?.querySelector('[data-action]')?.click();
+  });
+  root?.querySelector('.clear-tool')?.addEventListener('click', schedule);
+  input?.addEventListener('input', schedule);
+  window.setTimeout(render, 140);
+</script>

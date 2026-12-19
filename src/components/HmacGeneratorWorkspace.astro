@@ -1,0 +1,103 @@
+---
+/**
+ * HMAC-SHA256 签名。
+ *
+ * 引擎要求「第一行密钥、其余是消息」，但把密钥和消息塞进同一个框里是界面事故隐患
+ * （多一个换行就错位）。所以拆成两个可见字段，JS 现场合成引擎要的那一段。
+ * 输出是十六进制签名，一次一个，所以给大号等宽结果 + 分段显示。
+ */
+import type { Locale, Tool } from '../data/tools';
+import '../styles/dev-editors.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+void tool;
+
+const secret = 'my-secret';
+const message = 'Toolstack';
+---
+
+<section
+  class="dx hm wk"
+  data-tool-workspace
+  data-tool="hmac-generator"
+  data-slug="hmac-generator"
+  data-locale={locale}
+  aria-label={zh ? 'HMAC 签名' : 'HMAC signature'}
+>
+  <div class="hm-fields">
+    <label class="hm-message hm-secret">
+      <span class="dx-label">{zh ? '密钥' : 'Secret'}</span>
+      <input class="hm-secret-input" type="text" value={secret} autocomplete="off" spellcheck="false" />
+    </label>
+    <label class="hm-message">
+      <span class="dx-label">{zh ? '消息' : 'Message'}</span>
+      <textarea class="hm-message-input" rows="2" spellcheck="false" data-message={message}>{message}</textarea>
+    </label>
+    <button class="wk-btn wk-btn-active" type="button" data-action="0" data-run>{zh ? '生成签名' : 'Sign'}</button>
+  </div>
+
+  <div class="hm-result">
+    <div class="hm-result-head">
+      <span>HMAC-SHA256</span>
+      <button class="wk-link copy-output" type="button">{zh ? '复制' : 'Copy'}</button>
+    </div>
+    <code class="hm-signature" data-signature></code>
+    <p class="hm-state" data-status>{zh ? '等待生成' : 'Waiting'}</p>
+  </div>
+
+  {/* 引擎的输入/输出去处：都必须在 workspace 内部（引擎只在自己节点里找） */}
+  <textarea class="tool-input hm-engine-input" aria-hidden="true" tabindex="-1" hidden></textarea>
+  <textarea class="tool-output hm-engine-output" aria-hidden="true" tabindex="-1" hidden></textarea>
+
+  <p class="hm-note">{zh
+    ? '签名在浏览器里用 WebCrypto 算，密钥不会离开这台设备。同一密钥与消息永远得到同一个签名。'
+    : 'Signed in the browser with WebCrypto; the secret never leaves this device. The same secret and message always produce the same signature.'}</p>
+</section>
+
+<script>
+  import '../scripts/tool-workspace';
+</script>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('.hm');
+  const secret = root?.querySelector('.hm-secret-input');
+  const message = root?.querySelector('.hm-message-input');
+  const engineInput = root?.querySelector('.tool-input');
+  const engineOut = root?.querySelector('.hm-engine-output');
+  const signature = root?.querySelector('[data-signature]');
+  const status = root?.querySelector('[data-status]');
+
+  // 引擎读的是 workspace 里的 .tool-input，这里现场合成「密钥\n消息」
+  const compose = () => {
+    if (!engineInput) return;
+    engineInput.value = `${secret?.value ?? ''}\n${message?.value ?? ''}`;
+    engineInput.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+
+  const render = () => {
+    const value = (engineOut?.value ?? '').trim();
+    const failed = value === '' || value.startsWith(zh ? '无法处理输入' : 'Could not process input');
+    if (signature) {
+      signature.textContent = failed ? '—' : value.replace(/(.{8})(?=.)/g, '$1 ');
+      signature.dataset.tone = failed ? 'error' : 'ok';
+    }
+    if (status) status.textContent = failed
+      ? (zh ? '需要密钥与消息' : 'Needs a secret and a message')
+      : (zh ? `${value.length / 2} 字节摘要 · 64 个十六进制字符` : `${value.length / 2}-byte digest · 64 hex characters`);
+  };
+
+  [secret, message].forEach((field) => field?.addEventListener('input', compose));
+  root?.querySelectorAll('[data-run]').forEach((button) => {
+    button.addEventListener('click', () => {
+      compose();
+      window.setTimeout(render, 80);
+    });
+  });
+  // 首屏直接算一次：这页没有「先点一下」的理由
+  compose();
+  window.setTimeout(() => {
+    root?.querySelector('[data-run]')?.click();
+    window.setTimeout(render, 120);
+  }, 60);
+</script>

@@ -1,0 +1,18 @@
+/* Base64 页 —— 与 JSON 页共用 .wk-* 基础件，这里只写差异：
+   两个窗格等高、输出折行（Base64 是一整条长串）、工具条左侧多一个分段开关。 */
+
+.b64-grid { height: clamp(18rem, calc(100dvh - 15.5rem), 42rem); }
+.b64-hint { color: var(--muted); font-size: .78rem; }
+
+/* 输出折行：Base64 没有空格，不折行就得横向拖。输入同样折行，避免只有一半能看。 */
+.b64 .code-editor textarea,
+.b64 .code-editor-highlight {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 860px) {
+  .b64-grid { grid-template-columns: 1fr; height: auto; }
+  .b64 .code-editor,
+  .b64 .code-editor textarea { min-height: 12rem; }
+}

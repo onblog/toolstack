@@ -1,0 +1,102 @@
+---
+/**
+ * NATO 字母表（电话拼读）。
+ *
+ * 引擎吐出来是一整串「Alpha Bravo Charlie」，念的时候没法一眼对上原字母。这里改成
+ * **逐字卡片流**：每个字符一张卡，上面原字符、下面拼读词，顺序天然对齐。
+ * 词表本身仍然来自引擎输出，页面侧不复制一份 26 词表。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/text-forms.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+
+const sample = 'Toolstack 2026';
+---
+
+<section
+  class="sf na wk"
+  data-tool-workspace
+  data-tool="nato-alphabet"
+  data-slug="nato-alphabet"
+  data-locale={locale}
+  aria-label={zh ? 'NATO 字母表' : 'NATO alphabet'}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <button class="wk-btn wk-btn-active" type="button" data-action="0">{zh ? '转换' : 'Convert'}</button>
+      <span class="sf-note">{zh ? '字母按 NATO 拼读，数字按英文读法' : 'Letters use the NATO words; digits use English reading'}</span>
+    </div>
+    <div class="wk-actions">
+      <button class="wk-link sf-sample" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link clear-tool" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <label class="sf-label" for="na-input">{zh ? '要拼读的内容' : 'Text to spell out'}</label>
+  <textarea id="na-input" class="tool-input sf-input" rows="1" spellcheck="false" autocomplete="off" data-sample={sample}>{sample}</textarea>
+
+  <div class="na-board">
+    <div class="na-board-head">
+      <span>{zh ? '逐字拼读' : 'Spelled out'}</span>
+      <button class="wk-link na-copy" type="button">{zh ? '复制整串' : 'Copy all'}</button>
+    </div>
+    <div class="na-chips" data-chips></div>
+  </div>
+
+  <textarea class="tool-output sf-engine-output" aria-hidden="true" tabindex="-1" hidden></textarea>
+</section>
+
+<script>
+  import '../scripts/tool-workspace';
+</script>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('.na');
+  const engineOut = root?.querySelector('.sf-engine-output');
+  const chips = root?.querySelector('[data-chips]');
+  const input = root?.querySelector('.tool-input');
+
+  const escapeHtml = (value) => String(value).replace(/[&<>'"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[c]);
+
+  const render = () => {
+    if (!chips) return;
+    const raw = (engineOut?.value ?? '').trim();
+    // 引擎对每个非空白字符输出一个词，所以按空白切分后与字符一一对应。
+    const tokens = raw === '' ? [] : raw.split(/\s+/).filter(Boolean);
+    const characters = Array.from(input?.value ?? '').filter((character) => !/\s/.test(character));
+    if (tokens.length === 0) {
+      chips.innerHTML = `<p class="sf-empty">${zh ? '转换后逐字显示拼读' : 'Each character appears after converting'}</p>`;
+      return;
+    }
+    let index = 0;
+    chips.innerHTML = characters
+      .map((character) => {
+        const word = tokens[index] ?? character;
+        index += 1;
+        return `<span class="na-chip"><b>${escapeHtml(character)}</b><em>${escapeHtml(word)}</em></span>`;
+      })
+      .join('');
+  };
+
+  root?.querySelectorAll('[data-action]').forEach((button) => {
+    button.addEventListener('click', () => window.setTimeout(render, 60));
+  });
+  root?.querySelector('.sf-sample')?.addEventListener('click', () => {
+    if (!input) return;
+    input.value = input.dataset.sample ?? '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    root?.querySelector('[data-action]')?.click();
+  });
+  root?.querySelector('.na-copy')?.addEventListener('click', () => {
+    const text = engineOut?.value ?? '';
+    if (!text.trim()) return;
+    void navigator.clipboard.writeText(text.trim());
+  });
+  root?.querySelector('.clear-tool')?.addEventListener('click', () => window.setTimeout(render, 40));
+  window.setTimeout(render, 140);
+</script>

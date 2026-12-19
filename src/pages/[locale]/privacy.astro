@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import type { Locale } from '../../data/tools';
+import { brands, supportedLocales } from '../../lib/i18n';
+import { site } from '../../data/site';
+
+export function getStaticPaths() { return supportedLocales.map((locale) => ({ params: { locale } })); }
+const locale = Astro.params.locale as Locale;
+const chinese = locale === 'zh';
+const brand = brands[locale].brand;
+---
+
+<BaseLayout locale={locale} title={chinese ? `隐私政策｜${brand}` : `Privacy Policy | ${brand}`} description={chinese ? `了解${brand}如何在浏览器本地处理工具输入，以及使用哪些本地存储数据。` : `Learn how ${brand} processes tool input in the browser and uses local storage.`} pathname={`/${locale}/privacy`}>
+  <article class="legal-page">
+    <p class="eyebrow">{chinese ? '工具栈' : 'TOOLSTACK'}</p>
+    <h1>{chinese ? '隐私政策' : 'Privacy Policy'}</h1>
+    <p>{chinese ? '最后更新：2026 年 9 月 28 日。' : 'Last updated: September 28, 2026.'}</p>
+    <h2>{chinese ? '工具输入' : 'Tool input'}</h2>
+    <p>{chinese ? `当前工具在您的浏览器中执行。${brand}不会将您输入到工具中的文本、代码、JSON、令牌或其他内容作为工具请求上传、保存或出售。` : `Current tools execute in your browser. ${brand} does not upload, store, or sell the text, code, JSON, tokens, or other content you enter into a tool.`}</p>
+    <h2>{chinese ? '本地存储' : 'Local storage'}</h2>
+    <p>{chinese ? '浏览器 localStorage 会保存您选择的主题，以及各工具最近输入的草稿。这些数据保留在当前浏览器中；您可以在浏览器设置中随时清除。' : 'Browser localStorage remembers your theme choice and recent drafts for each tool. This data stays in the current browser and can be cleared in browser settings at any time.'}</p>
+    <h2>{chinese ? '访问数据与托管' : 'Hosting and visit data'}</h2>
+    <p>{chinese ? `${brand}使用 Cloudflare 提供静态网站托管与网络安全服务。访问请求会经过 Cloudflare 的网络；其可能依据自身隐私政策处理为提供服务和防护所必需的技术数据，例如 IP 地址和请求元数据。` : `${brand} uses Cloudflare for static hosting and network security. Requests pass through Cloudflare, which may process technical data needed to provide and protect the service, such as IP addresses and request metadata, under its own privacy policy.`}</p>
+    <p>{chinese ? '本网站代码不设置广告或分析 Cookie。' : 'The site code does not set advertising or analytics cookies.'}</p>
+    <h2>{chinese ? '电子邮件沟通' : 'Email communication'}</h2>
+    <p>{chinese ? '如果您通过电子邮件联系我们，邮件内容与您的邮箱地址会用于回复您的请求。' : 'If you contact us by email, your email address and message are used to respond to your request.'}</p>
+    <h2>{chinese ? '隐私相关问题' : 'Privacy questions'}</h2>
+    <p>{chinese ? '如有隐私问题，请联系 ' : 'For privacy questions, contact '}<a class="text-link" href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.</p>
+  </article>
+</BaseLayout>

@@ -1,0 +1,93 @@
+---
+/**
+ * 摩尔斯电码。
+ *
+ * 引擎自动判断方向（输入全是 . - / 就是解码），所以这页连方向开关都不需要，
+ * 只有一个「转换」。下面是完整的电码表 —— 这页最常见的用法是对着表把呼号敲出来。
+ * 桌面左右两栏（原文 / 电码），窄屏自动落回上下。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/encoding-tools.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+
+const sample = 'Toolstack 2026';
+const table: Record<string, string> = {
+  A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---',
+  K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-',
+  U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..',
+  '0': '-----', '1': '.----', '2': '..---', '3': '...--', '4': '....-',
+  '5': '.....', '6': '-....', '7': '--...', '8': '---..', '9': '----.'
+};
+const entries = Object.entries(table);
+---
+
+<section
+  class="conv mc wk"
+  data-tool-workspace
+  data-tool="morse-code"
+  data-slug="morse-code"
+  data-locale={locale}
+  data-converter
+  data-names="文本|摩尔斯电码"
+  data-sample-0={sample}
+  data-sample-1={sample}
+  aria-label={zh ? '摩尔斯电码转换' : 'Morse code converter'}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <button class="wk-btn wk-btn-active" type="button" data-action="0" data-run>{zh ? '转换' : 'Convert'}</button>
+      <span class="et-note">{zh ? '自动识别方向：只有 . - / 时按解码处理' : 'Direction is detected: dots and dashes decode'}</span>
+    </div>
+    <div class="wk-actions">
+      <button class="wk-link conv-reset" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link clear-tool" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <div class="wk-grid et-grid">
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <span class="wk-pane-label" data-side="from">{zh ? '文本' : 'Text'}</span>
+      </div>
+      <div class="code-editor">
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea id="mc-input" class="tool-input" spellcheck="false" autocapitalize="off" autocomplete="off">{sample}</textarea>
+        </div>
+      </div>
+      <div class="wk-pane-foot"><span data-stat="chars">0</span> {zh ? '字符' : 'chars'}</div>
+    </div>
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <span class="wk-pane-label" data-side="to">{zh ? '摩尔斯电码' : 'Morse'}</span>
+        <button class="wk-link copy-output" type="button">{t.copy}</button>
+      </div>
+      <div class="code-editor">
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea id="mc-output" class="tool-output" readonly spellcheck="false" aria-label={t.result}></textarea>
+        </div>
+      </div>
+      <div class="wk-pane-foot"><span class="wk-status" data-status="idle">{zh ? '空格用 / 分隔' : 'Words are separated by /'}</span></div>
+    </div>
+  </div>
+
+  <section class="et-table-wrap" aria-labelledby="mc-table-title">
+    <h2 id="mc-table-title">{zh ? '电码表' : 'Code table'}</h2>
+    <div class="mc-table">
+      {entries.map(([character, code]) => (
+        <span class="mc-cell"><b>{character}</b><code>{code}</code></span>
+      ))}
+    </div>
+  </section>
+</section>
+
+<script>
+  import '../scripts/tool-workspace';
+  import '../scripts/converter';
+</script>

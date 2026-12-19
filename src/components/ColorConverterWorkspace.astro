@@ -1,0 +1,72 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import { contrastGroups, describeColor, parseColor, toHex } from '../lib/color';
+import '../styles/color.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+
+const initial = '#16b887';
+const initialRgba = parseColor(initial)!;
+// Rendered on the server so the page is complete before any script runs; the
+// client only rewrites the text content of these rows.
+const groups = [...describeColor(initialRgba), ...contrastGroups(initialRgba, locale)];
+const swatch = toHex(initialRgba);
+---
+
+<section class="color" data-color data-locale={locale}>
+
+  <div class="color-panel">
+    <div class="color-inputs">
+      <label class="color-field">
+        <span>{zh ? '颜色值' : 'Colour value'}</span>
+        <input
+          class="color-input"
+          type="text"
+          data-color-input
+          value={initial}
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="#16b887 / rgb(22, 184, 135) / hsl(168, 74%, 40%) / teal"
+        />
+      </label>
+      <label class="color-picker-field">
+        <span class="sr-only">{zh ? '选择颜色' : 'Pick a colour'}</span>
+        <input class="color-picker" type="color" data-color-picker value={swatch} />
+      </label>
+      <div class="color-preview" data-color-preview style={`background: ${swatch}`}>
+        <span class="color-preview-text" data-color-preview-text>{zh ? '示例文字' : 'Sample text'}</span>
+      </div>
+    </div>
+    <p class="color-error" data-color-error hidden></p>
+    <p class="color-hint">
+      {zh
+        ? '支持 #16b887、16b887、#f00、#ff000080、rgb(22, 184, 135)、hsl(168, 74%, 40%) 以及 teal 这类颜色名。'
+        : 'Accepts #16b887, 16b887, #f00, #ff000080, rgb(22, 184, 135), hsl(168, 74%, 40%) and names such as teal.'}
+    </p>
+  </div>
+
+  <div class="color-results" data-color-results>
+    {groups.map((group) => (
+      <section class="color-group" data-group={group.key}>
+        <h3>{group.title[locale]}</h3>
+        <ul class="color-rows">
+          {group.rows.map((row, index) => (
+            <li class="color-row">
+              <span class="color-label">{row.label[locale]}</span>
+              <code class="color-value" data-value={`${group.key}.${index}`}>{row.value}</code>
+              <button class="color-copy" type="button" data-copy={`${group.key}.${index}`}>{t.copy}</button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</section>
+
+<script>
+  import '../scripts/color';
+</script>

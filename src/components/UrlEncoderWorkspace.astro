@@ -1,0 +1,127 @@
+---
+/**
+ * URL 编码 / 解码。
+ *
+ * 形状跟 Base64 一样（左右两栏、全高），因为输入形态一样：都可能是整段长文本。
+ * 差别在结果侧的提示 —— URL 编码有两套语义（`encodeURIComponent` 与 `encodeURI`），
+ * 这里给的是前者，所以要讲清楚「`/` `?` `&` 也会被编码」。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/url-encoder.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+
+const sample = 'https://example.com/zh/json-formatter?format=pretty text&x=1';
+---
+
+<section
+  class="ue wk"
+  data-tool-workspace
+  data-tool="url-encoder"
+  data-slug="url-encoder"
+  data-locale={locale}
+  aria-label={zh ? 'URL 编码解码' : 'URL encoder and decoder'}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <div class="wk-segment" role="group" aria-label={zh ? '转换方向' : 'Direction'}>
+        <button type="button" data-action="0" aria-pressed="true">{zh ? '编码' : 'Encode'}</button>
+        <button type="button" data-action="1" aria-pressed="false">{zh ? '解码' : 'Decode'}</button>
+      </div>
+      <button class="wk-btn wk-btn-active ue-run" type="button" data-action="0" data-run hidden aria-hidden="true" tabindex="-1"></button>
+      <span class="ue-note">{zh ? '等价于 encodeURIComponent' : 'Same as encodeURIComponent'}</span>
+    </div>
+    <div class="wk-actions">
+      <button class="wk-link conv-reset" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link clear-tool" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <div class="wk-grid ue-grid">
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <label class="wk-pane-label" for="ue-input">{t.source}</label>
+      </div>
+      <div class="code-editor">
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea id="ue-input" class="tool-input" spellcheck="false" autocapitalize="off" autocomplete="off" data-sample={sample}>{sample}</textarea>
+        </div>
+      </div>
+      <div class="wk-pane-foot"><span data-stat="chars">0</span> {zh ? '字符' : 'chars'}</div>
+    </div>
+
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <label class="wk-pane-label" for="ue-output">{t.result}</label>
+        <button class="wk-link copy-output" type="button">{t.copy}</button>
+      </div>
+      <div class="code-editor">
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea id="ue-output" class="tool-output" readonly spellcheck="false" aria-label={t.result}></textarea>
+        </div>
+      </div>
+      <div class="wk-pane-foot">
+        <span class="wk-status" data-status="idle">{zh ? '点方向按钮执行' : 'Pick a direction'}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/tool-workspace';
+</script>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('.ue');
+  const input = root?.querySelector('.tool-input');
+  const output = root?.querySelector('.tool-output');
+  const status = root?.querySelector('[data-status]');
+  const chars = root?.querySelector('[data-stat="chars"]');
+  const dirs = Array.from(root?.querySelectorAll('.wk-segment [data-action]') ?? []);
+  const runBtn = root?.querySelector('[data-run]');
+  let direction = 0;
+
+  const refresh = () => {
+    if (chars) chars.textContent = String((input?.value ?? '').length);
+    if (!status) return;
+    const raw = (output?.value ?? '').trim();
+    const failed = raw === '' || raw.startsWith(zh ? '无法处理输入' : 'Could not process input');
+    status.dataset.status = failed ? 'error' : 'ok';
+    status.textContent = failed
+      ? (zh ? '无法转换，请检查输入' : 'Could not convert — check the input')
+      : (zh ? `${raw.length} 个字符` : `${raw.length} characters`);
+  };
+
+  dirs.forEach((button, index) => {
+    button.addEventListener('click', () => {
+      direction = index;
+      dirs.forEach((other, position) => other.setAttribute('aria-pressed', String(position === index)));
+      if (runBtn) runBtn.dataset.action = String(index);
+      runBtn?.click();
+      window.setTimeout(refresh, 40);
+    });
+  });
+
+  root?.querySelector('.conv-reset')?.addEventListener('click', () => {
+    if (!input) return;
+    input.value = input.dataset.sample ?? '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    runBtn?.click();
+    window.setTimeout(refresh, 40);
+  });
+  root?.querySelector('.clear-tool')?.addEventListener('click', () => {
+    window.setTimeout(() => {
+      if (status) { status.dataset.status = 'idle'; status.textContent = zh ? '点方向按钮执行' : 'Pick a direction'; }
+      if (chars) chars.textContent = '0';
+    }, 20);
+  });
+  input?.addEventListener('input', refresh);
+  void direction;
+  window.setTimeout(refresh, 200);
+</script>

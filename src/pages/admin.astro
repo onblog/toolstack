@@ -1,0 +1,199 @@
+---
+/**
+ * 后台管理页（后台子域上的 `/admin`，2026-10-12 起）。
+ *
+ * 形态：**单页静态 + 前端 fetch**。
+ * - 这个页面是纯静态资产，打开后台本身只消耗一次 Worker 请求（`/admin*` 在
+ *   `run_worker_first` 里，由 Worker 把这张页面取出来返回）；它发出的 `/api/admin/*` 另算。
+ * - 不套 `BaseLayout`：后台不需要站点导航、页脚、评论区、hreflang 与统计脚本。
+ *   解耦之后，站点改版不会改坏后台，后台也不会把体积带进站点首屏。
+ * - 中文单语：使用者只有管理员一个人，双语只是让文案翻倍、没人受益。
+ *
+ * 路径：本页挂在主站的 `/admin`（`/admin*` 在 `run_worker_first` 里，由 Worker 返回这张静态单页，
+ * 并顺手清掉历史遗留 cookie）；`/admin/<任意>` 都回同一张页面 —— 它只有一个视图，没有客户端路由。
+ * 2026-10-24 起后台不再单独分域。页面里的跨站链接用相对路径即可（与站点同 host）。
+ *
+ * 索引策略：`noindex,nofollow` + robots.txt 禁止抓取 + 从 sitemap 排除（三处都要，
+ * 见 astro.config.mjs 的 filter）。页面里**没有任何数据**，所以即使被收录也只是
+ * 一个空壳；但让搜索结果显示“后台管理”对谁都没好处。
+ *
+ * 布局：`data-view` 是这一页唯一的形态开关（由 `scripts/admin.ts` 维护），
+ * 样式按它切换 —— `login` 时整屏居中那张卡片，`console` 时是固定栏宽的区块流。
+ */
+import BrandMark from '../components/BrandMark.astro';
+import '../styles/global.css';
+import '../styles/admin.css';
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>后台管理 · 工具栈</title>
+  </head>
+  <body>
+    <div class="adm" data-admin data-view="login">
+      <header class="adm-top">
+        <!-- 后台挂在主站 `/admin`，回到站点用相对路径即可（不再是跨 host 链接） -->
+        <a class="adm-brand" href="/">
+          <span class="brand-mark" aria-hidden="true"><BrandMark /></span>
+          <span>工具栈</span>
+          <small>admin</small>
+        </a>
+        <p class="adm-top-state" data-admin-state>正在检查登录状态…</p>
+        <button class="adm-btn" type="button" data-admin-logout hidden>退出登录</button>
+      </header>
+
+      <!-- 登录。未登录时由脚本显示；口令只进 wrangler secret，页面不留任何默认值 -->
+      <section class="adm-login" data-admin-login hidden>
+        <h1>登录后台</h1>
+        <p class="adm-login-hint">输入管理员用户名与口令。连续 5 次失败会锁定该 IP 15 分钟。首次使用可用初始账号 <code>admin</code> / <code>admin</code>，登录后请立即在「账号与口令」里修改。</p>
+        <form data-admin-form>
+          <div class="adm-field">
+            <label class="adm-label" for="adm-user">用户名</label>
+            <input
+              class="adm-input"
+              id="adm-user"
+              name="username"
+              autocomplete="username"
+              autocapitalize="off"
+              spellcheck="false"
+              required
+            />
+          </div>
+          <div class="adm-field">
+            <label class="adm-label" for="adm-pass">口令</label>
+            <input class="adm-input" id="adm-pass" name="password" type="password" autocomplete="current-password" required />
+          </div>
+          <button class="adm-btn adm-btn--primary" type="submit" data-admin-submit>登录</button>
+        </form>
+        <p class="adm-note" data-admin-note hidden></p>
+      </section>
+
+      <!-- 控制台 -->
+      <section data-admin-console hidden>
+        <section class="adm-section">
+          <h2 class="adm-h2">概览</h2>
+          <dl class="adm-stats" data-admin-stats></dl>
+        </section>
+
+        <section class="adm-section">
+          <h2 class="adm-h2">评论管理</h2>
+          <p class="adm-hint">评论发表后立即公开。这里是全站评论的检索与删除入口 —— 删除会连同整楼回复一起物理删除。</p>
+
+          <form class="adm-filters" data-admin-filters>
+            <div class="adm-field">
+              <label class="adm-label" for="adm-tool">页面（工具 slug）</label>
+              <input
+                class="adm-input"
+                id="adm-tool"
+                name="tool"
+                placeholder="留空＝全部页面"
+                autocapitalize="off"
+                spellcheck="false"
+              />
+            </div>
+            <div class="adm-field">
+              <label class="adm-label" for="adm-q">内容关键词</label>
+              <input class="adm-input" id="adm-q" name="q" placeholder="留空＝不按内容过滤" />
+            </div>
+            <button class="adm-btn" type="submit">查询</button>
+            <button class="adm-btn" type="button" data-admin-reset>重置</button>
+          </form>
+
+          <!-- 列表整体是一块面板：条数/翻页在表头，正文在下面，空状态也是面板内的一行 -->
+          <div class="adm-panel">
+            <div class="adm-panel-head">
+              <p class="adm-status" data-admin-status role="status" aria-live="polite"></p>
+              <nav class="adm-pager" data-admin-pager hidden>
+                <button class="adm-btn" type="button" data-admin-prev>上一页</button>
+                <span data-admin-pageinfo></span>
+                <button class="adm-btn" type="button" data-admin-next>下一页</button>
+              </nav>
+            </div>
+            <ul class="adm-list" data-admin-list></ul>
+            <!-- 空状态占位：始终在 DOM 里，由脚本决定显隐 -->
+            <p class="adm-empty" data-admin-empty hidden>这个筛选条件下没有评论。</p>
+          </div>
+        </section>
+
+        <section class="adm-section">
+          <h2 class="adm-h2">设置</h2>
+          <div class="adm-actions">
+            <button class="adm-btn" type="button" data-admin-open="sensitive">评论敏感词</button>
+            <button class="adm-btn" type="button" data-admin-open="credentials">账号与口令</button>
+          </div>
+          <p class="adm-hint">敏感词表与管理员口令在弹窗里修改。</p>
+        </section>
+      </section>
+
+      <!-- 设置弹窗：原生 <dialog>（showModal）自带模态语义、焦点陷阱与 Esc 关闭。 -->
+      <dialog class="adm-dialog" data-admin-dialog="sensitive" aria-labelledby="adm-dialog-sensitive-title">
+        <div class="adm-dialog-head">
+          <h2 class="adm-dialog-title" id="adm-dialog-sensitive-title">评论敏感词</h2>
+          <button class="adm-dialog-close" type="button" data-admin-dialog-close aria-label="关闭">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+        <div class="adm-dialog-body">
+          <p class="adm-note" data-sensitive-summary>正在读取词表…</p>
+          <div class="adm-actions">
+            <input type="file" accept=".txt,text/plain" data-sensitive-file hidden />
+            <button class="adm-btn adm-btn--primary" type="button" data-sensitive-upload>上传词表</button>
+            <a class="adm-btn" href="/api/admin/sensitive-words/export" download="sensitive-words.txt">下载词表</a>
+            <button class="adm-btn adm-btn--danger" type="button" data-sensitive-clear>清空词表</button>
+          </div>
+          <p class="adm-hint">
+            上传即整份覆盖，空文件等于停用；命中任意一类即拒绝评论（不入库、不占每日额度）。要改词表就下载、改完再上传 —— 后台不展示内容。
+          </p>
+          <p class="adm-note" data-sensitive-note hidden></p>
+        </div>
+      </dialog>
+
+      <dialog class="adm-dialog" data-admin-dialog="credentials" aria-labelledby="adm-dialog-credentials-title">
+        <div class="adm-dialog-head">
+          <h2 class="adm-dialog-title" id="adm-dialog-credentials-title">账号与口令</h2>
+          <button class="adm-dialog-close" type="button" data-admin-dialog-close aria-label="关闭">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+        <div class="adm-dialog-body">
+          <p class="adm-note" data-admin-cred-state>正在读取当前账号…</p>
+          <form class="adm-cred-form" data-admin-cred-form>
+            <div class="adm-field">
+              <label class="adm-label" for="adm-cred-user">新用户名（留空＝不改）</label>
+              <input class="adm-input" id="adm-cred-user" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="3–32 位字母、数字、点、下划线或连字符" />
+            </div>
+            <div class="adm-field">
+              <label class="adm-label" for="adm-cred-pass">新口令（留空＝不改，至少 8 位）</label>
+              <input class="adm-input" id="adm-cred-pass" name="newPassword" type="password" autocomplete="new-password" />
+            </div>
+            <div class="adm-field">
+              <label class="adm-label" for="adm-cred-pass2">确认新口令</label>
+              <input class="adm-input" id="adm-cred-pass2" name="confirmPassword" type="password" autocomplete="new-password" />
+            </div>
+            <div class="adm-field">
+              <label class="adm-label" for="adm-cred-current">当前口令（必填）</label>
+              <input class="adm-input" id="adm-cred-current" name="currentPassword" type="password" autocomplete="current-password" required />
+            </div>
+            <button class="adm-btn adm-btn--primary" type="submit" data-admin-cred-submit>保存</button>
+          </form>
+          <p class="adm-note" data-admin-cred-note hidden></p>
+        </div>
+      </dialog>
+    </div>
+
+    <script>
+      import '../scripts/admin';
+    </script>
+  </body>
+</html>

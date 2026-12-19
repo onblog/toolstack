@@ -1,0 +1,91 @@
+/* 编码家族这一批（HTML 实体 / Unicode / 二进制 / 十六进制 / ROT13 / 摩尔斯 / XOR）。
+   布局差异在区块内，所以共用一份样式，页面用前缀类区分。 */
+
+.conv { display: flex; min-height: 0; flex-direction: column; gap: .55rem; }
+.et-note { color: var(--muted); font-size: .76rem; }
+
+/* 双栏（HTML 实体 / Unicode / 十六进制 / 二进制 / 摩尔斯）：与 JSON 家族同一套视口刻度 */
+.et-grid { height: clamp(17rem, calc(100dvh - 16rem), 40rem); }
+
+/* 两个矮框并排（ROT13 / XOR）：短文本，不需要吃满视口 */
+.et-short { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); height: clamp(11rem, 26vh, 16rem); }
+
+.conv .code-editor textarea,
+.conv .code-editor-highlight { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ---- 对照表 --------------------------------------------------------------- */
+.et-table-wrap { margin-top: .5rem; }
+.et-table-wrap h2 { margin-bottom: .5rem; font-size: .95rem; }
+.et-table { width: 100%; max-width: 40rem; border-collapse: collapse; font-size: .82rem; }
+.et-table th,
+.et-table td { padding: .32rem .6rem; border-bottom: 1px solid var(--line); text-align: left; }
+.et-table th { color: var(--muted); font-size: .72rem; font-weight: 650; letter-spacing: .05em; text-transform: uppercase; }
+.et-table code { padding: .08em .35em; border-radius: 4px; background: var(--surface-soft); font: .84em var(--font-mono); }
+.et-table td:last-child { color: var(--body); }
+
+/* ---- Unicode 码点条 ------------------------------------------------------- */
+.uc-codepoints {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem .6rem;
+  padding: .5rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.uc-codepoints-label { color: var(--muted); font-size: .72rem; font-weight: 650; letter-spacing: .05em; text-transform: uppercase; }
+.uc-codepoints-list { display: flex; flex-wrap: wrap; gap: .35rem; }
+.uc-cp { display: inline-flex; align-items: baseline; gap: .3rem; padding: .15rem .4rem; border: 1px solid var(--line); border-radius: 5px; background: var(--surface-soft); }
+.uc-cp b { font-size: .86rem; font-weight: 600; }
+.uc-cp code { color: var(--muted); font: .72rem var(--font-mono); }
+.uc-cp-empty { color: var(--muted); font-size: .8rem; }
+
+/* ---- ROT13 对应表 --------------------------------------------------------- */
+.r13-map { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; color: var(--muted); font: .82rem var(--font-mono); letter-spacing: .08em; }
+.r13-map-arrow { color: var(--accent); font-size: .76rem; letter-spacing: 0; }
+
+/* ---- 摩尔斯电码表 --------------------------------------------------------- */
+.mc-table { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: .3rem; max-width: 46rem; }
+.mc-cell { display: flex; align-items: center; justify-content: space-between; gap: .4rem; padding: .22rem .45rem; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); }
+.mc-cell b { font-size: .82rem; font-weight: 650; }
+.mc-cell code { color: var(--muted); font: .78rem var(--font-mono); letter-spacing: .06em; }
+
+/* ---- XOR ------------------------------------------------------------------ */
+.xc-key {
+  width: 10rem;
+  min-height: 2.1rem;
+  padding: 0 .5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font: .84rem var(--font-mono);
+}
+.xc-key:focus { border-color: var(--accent); }
+.xc-engine-input { display: none; }
+.xc-warn {
+  margin: 0;
+  padding: .6rem .8rem;
+  border-left: 3px solid var(--danger);
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--danger) 7%, var(--surface));
+  color: var(--body);
+  font-size: .82rem;
+  line-height: 1.65;
+}
+
+@media (max-width: 860px) {
+  .et-grid,
+  .et-short { grid-template-columns: 1fr; grid-template-rows: auto auto; height: auto; }
+  .conv .code-editor,
+  .conv .code-editor textarea { min-height: 11rem; }
+  .et-note { display: none; }
+}
+
+/* Unicode 页多一条码点栏，编辑器让出一点高度，好让码点在首屏可见 */
+.uc .et-grid { height: clamp(14rem, calc(100dvh - 20.5rem), 32rem); }
+
+/* 点划与二进制全是短横线和 0/1，常规正文字号读起来很吃力，输出侧放大一点 */
+.mc .tool-output { font-size: 1rem; letter-spacing: .1em; line-height: 1.9; }
+.bt .tool-output { font-size: .92rem; letter-spacing: .05em; }

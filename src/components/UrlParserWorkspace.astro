@@ -1,0 +1,107 @@
+---
+/**
+ * URL 解析器。
+ *
+ * 这页不出文本，出**结构**：一条 URL 拆成协议 / 主机 / 端口 / 路径 / 查询参数 / 锚点，
+ * 查询参数再展开成键值表。所以它没有左右两栏编辑器，只有一行输入 + 一组结果块。
+ * 完全在前端解析（`new URL`），不经过通用引擎。
+ */
+import type { Locale, Tool } from '../data/tools';
+import '../styles/url-parser.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+void tool;
+
+const sample = 'https://example.com/zh/json-formatter?format=pretty&theme=light#examples';
+---
+
+<section class="up" data-url-parser data-locale={locale} aria-label={zh ? 'URL 解析器' : 'URL parser'}>
+  <div class="up-input-row">
+    <label class="up-label" for="up-input">{zh ? '网址' : 'URL'}</label>
+    <input id="up-input" class="up-input" type="url" value={sample} spellcheck="false" autocomplete="off" placeholder="https://example.com/path?key=value#hash" />
+    <button class="wk-btn" type="button" data-up-copy-json>{zh ? '复制 JSON' : 'Copy JSON'}</button>
+  </div>
+  <p class="up-error" data-up-error hidden></p>
+
+  <div class="up-grid" data-up-result>
+    <section class="up-card">
+      <h2>{zh ? '基本部分' : 'Parts'}</h2>
+      <dl class="up-list" data-up-parts></dl>
+    </section>
+    <section class="up-card">
+      <h2>{zh ? '查询参数' : 'Query parameters'}</h2>
+      <div class="up-params" data-up-params></div>
+    </section>
+  </div>
+</section>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('[data-url-parser]');
+  const input = root?.querySelector('.up-input');
+  const error = root?.querySelector('[data-up-error]');
+  const parts = root?.querySelector('[data-up-parts]');
+  const params = root?.querySelector('[data-up-params]');
+  const result = root?.querySelector('[data-up-result]');
+
+  const escapeHtml = (value) => String(value).replace(/[&<>'"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[c]);
+  const blank = (value) => (value === '' || value === null || value === undefined ? (zh ? '（空）' : '(empty)') : value);
+
+  const labels = zh
+    ? [['protocol', '协议'], ['host', '主机'], ['port', '端口'], ['pathname', '路径'], ['search', '查询串'], ['hash', '锚点']]
+    : [['protocol', 'Protocol'], ['host', 'Host'], ['port', 'Port'], ['pathname', 'Path'], ['search', 'Query string'], ['hash', 'Fragment']];
+
+  const render = () => {
+    if (!input || !parts || !params || !result) return;
+    const raw = input.value.trim();
+    let url = null;
+    try {
+      url = new URL(raw);
+    } catch {
+      url = null;
+    }
+    if (!url) {
+      if (error) {
+        error.hidden = !raw;
+        error.textContent = raw ? (zh ? '这不是一个完整合法的 URL（需要带协议，例如 https://）' : 'Not a valid absolute URL — include the scheme, e.g. https://') : '';
+      }
+      result.dataset.state = 'empty';
+      parts.innerHTML = '';
+      params.innerHTML = '';
+      return;
+    }
+    if (error) error.hidden = true;
+    result.dataset.state = 'ready';
+    parts.innerHTML = labels
+      .map(([key, label]) => `<div><dt>${label}</dt><dd>${escapeHtml(blank(url[key]))}</dd></div>`)
+      .join('');
+    const entries = Array.from(url.searchParams.entries());
+    params.innerHTML = entries.length
+      ? `<table><tbody>${entries.map(([key, value]) => `<tr><th>${escapeHtml(key)}</th><td>${escapeHtml(blank(value))}</td></tr>`).join('')}</tbody></table>`
+      : `<p class="up-empty">${zh ? '没有查询参数' : 'No query parameters'}</p>`;
+  };
+
+  const copyJson = () => {
+    if (!input) return;
+    try {
+      const url = new URL(input.value.trim());
+      const payload = {
+        protocol: url.protocol,
+        host: url.host,
+        hostname: url.hostname,
+        port: url.port,
+        pathname: url.pathname,
+        search: url.search,
+        hash: url.hash,
+        queryParameters: Object.fromEntries(url.searchParams)
+      };
+      void navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
+    } catch {
+      /* 非法 URL 时复制按钮静默失败，错误提示已经在页面上 */
+    }
+  };
+
+  input?.addEventListener('input', render);
+  root?.querySelector('[data-up-copy-json]')?.addEventListener('click', copyJson);
+  render();
+</script>

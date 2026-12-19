@@ -1,0 +1,81 @@
+---
+/**
+ * 文本 ↔ 十六进制。
+ *
+ * 左右两栏：宽屏下原文与十六进制同时可见，左右对照比上下更省一次滚动；
+ * 窄屏（≤860px）自动落回上下。页面里两个方向是两个独立引擎。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/encoding-tools.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+
+const textSample = 'Toolstack';
+const hexSample = '54 6f 6f 6c 73 74 61 63 6b';
+---
+
+<section
+  class="conv hx wk"
+  data-tool-workspace
+  data-tool="text-to-hex"
+  data-slug="hex-text"
+  data-locale={locale}
+  data-converter
+  data-tabbed="1"
+  data-names="文本|十六进制"
+  data-sample-0={textSample}
+  data-sample-1={hexSample}
+  aria-label={zh ? '文本与十六进制互转' : 'Text and hex converter'}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <div class="wk-segment" role="group" aria-label={zh ? '转换方向' : 'Direction'}>
+        <button class="tool-tab" type="button" data-tab-id="text-to-hex" data-tab-engine="text-to-hex" data-tab-action="0" data-tab-default={textSample} aria-selected="true">{zh ? '文本转十六进制' : 'Text → Hex'}</button>
+        <button class="tool-tab" type="button" data-tab-id="hex-to-text" data-tab-engine="hex-to-text" data-tab-action="0" data-tab-default={hexSample} aria-selected="false">{zh ? '十六进制转文本' : 'Hex → Text'}</button>
+      </div>
+      <button class="wk-link conv-reconvert" type="button">{zh ? '重新转换' : 'Convert again'}</button>
+      <button class="wk-btn" type="button" data-action="0" data-run data-reconvert hidden aria-hidden="true" tabindex="-1"></button>
+    </div>
+    <div class="wk-actions">
+      <button class="wk-link conv-reset" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link clear-tool" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <div class="wk-grid et-grid">
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <span class="wk-pane-label" data-side="from">{zh ? '文本' : 'Text'}</span>
+      </div>
+      <div class="code-editor">
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea id="hx-input" class="tool-input" spellcheck="false" autocapitalize="off" autocomplete="off">{textSample}</textarea>
+        </div>
+      </div>
+      <div class="wk-pane-foot"><span data-stat="chars">0</span> {zh ? '字符' : 'chars'}</div>
+    </div>
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <span class="wk-pane-label" data-side="to">{zh ? '十六进制' : 'Hex'}</span>
+        <button class="wk-link copy-output" type="button">{t.copy}</button>
+      </div>
+      <div class="code-editor">
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea id="hx-output" class="tool-output" readonly spellcheck="false" aria-label={t.result}></textarea>
+        </div>
+      </div>
+      <div class="wk-pane-foot"><span class="wk-status" data-status="idle">{zh ? '每字节两位，空格分隔' : 'Two digits per byte, space separated'}</span></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/tool-workspace';
+  import '../scripts/converter';
+</script>

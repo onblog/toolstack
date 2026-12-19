@@ -1,0 +1,114 @@
+/* JSON 对比 / 文本对比 —— 两个输入框，行内染色。
+   对齐参数集中在这里：textarea 与染色层必须共用同一套字号、行高、内边距，
+   差一个像素就会一行一行地错开。 */
+
+.df {
+  /* 三处必须一致：行高、内边距、行号栏宽度 */
+  --df-line: 22px;
+  --df-pad-y: 10px;
+  --df-gutter: 3.1rem;
+  --df-font: 13px/22px var(--font-mono);
+
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: .5rem;
+}
+
+.df-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.df-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.df-chip {
+  padding: .12rem .45rem;
+  border-radius: 5px;
+  font: 650 .74rem var(--font-mono);
+}
+.df-chip[data-tone="removed"] { background: var(--diff-removed-bg); color: var(--diff-removed-ink); }
+.df-chip[data-tone="added"] { background: var(--diff-added-bg); color: var(--diff-added-ink); }
+.df-stat { margin-left: .3rem; color: var(--muted); font: .76rem var(--font-mono); font-variant-numeric: tabular-nums; }
+.df-actions { display: flex; gap: .5rem; }
+
+.df-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1px;
+  height: clamp(20rem, calc(100dvh - 14.5rem), 46rem);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--line);
+}
+
+.df-pane { display: flex; min-width: 0; min-height: 0; flex-direction: column; background: var(--surface); }
+.df-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  min-height: 2.05rem;
+  padding: 0 .7rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 650;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.df-badge {
+  padding: .05rem .4rem;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+  font-size: .68rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.df-body { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+
+/* 染色层：垫在 textarea 底下，只有背景色，没有文字 */
+.df-tints { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.df-tints-inner { padding: var(--df-pad-y) 0; will-change: transform; }
+.df-row {
+  display: grid;
+  grid-template-columns: var(--df-gutter) minmax(0, 1fr);
+  height: var(--df-line);
+  font: var(--df-font);
+}
+.df-num {
+  padding-right: .55rem;
+  color: var(--muted);
+  font: var(--df-font);
+  text-align: right;
+  user-select: none;
+  opacity: .65;
+}
+.df-row[data-tone="removed"] { background: var(--diff-removed-bg); }
+.df-row[data-tone="removed"] .df-num { color: var(--diff-removed-ink); opacity: 1; }
+.df-row[data-tone="added"] { background: var(--diff-added-bg); }
+.df-row[data-tone="added"] .df-num { color: var(--diff-added-ink); opacity: 1; }
+.df-row[data-tone="blank"] { background: color-mix(in srgb, var(--muted) 8%, transparent); }
+
+/* 真正可编辑的那一层：背景透明，文字照常可见 */
+.df-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: var(--df-pad-y) .8rem var(--df-pad-y) calc(var(--df-gutter) + .8rem);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: var(--df-font);
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+  resize: none;
+}
+.df-input:focus { outline: none; }
+
+@media (max-width: 900px) {
+  .df { --df-font: 12px/20px var(--font-mono); --df-line: 20px; --df-gutter: 2.4rem; }
+  .df-grid { grid-template-columns: 1fr; height: auto; }
+  .df-body { min-height: 15rem; }
+}

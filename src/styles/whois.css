@@ -1,0 +1,149 @@
+/* WHOIS / RDAP workspace. */
+
+.whois { display: grid; gap: .9rem; }
+
+/* This tool is the one exception to "runs locally", so the notice is styled as
+   a standing note rather than a transient hint. */
+.whois-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: .45rem;
+  padding: .55rem .7rem;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  color: var(--body);
+  font-size: .74rem;
+  line-height: 1.55;
+}
+
+.whois-form { display: flex; flex-wrap: wrap; gap: .5rem; }
+.whois-form input {
+  flex: 1 1 18rem;
+  min-width: 0;
+  padding: .5rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font: .86rem/1.4 var(--font-mono);
+}
+.whois-form input:focus-visible { border-color: var(--accent); }
+
+.whois-error {
+  margin: 0;
+  padding: .5rem .65rem;
+  border-left: 3px solid var(--danger);
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--body);
+  font-size: .74rem;
+  line-height: 1.5;
+}
+
+.whois-busy { display: flex; align-items: center; gap: .45rem; margin: 0; color: var(--muted); font-size: .76rem; }
+.whois-spinner {
+  width: .78rem;
+  height: .78rem;
+  border: 2px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: whois-spin .8s linear infinite;
+}
+@keyframes whois-spin { to { transform: rotate(360deg); } }
+
+.whois-result { display: grid; gap: 1rem; }
+
+.whois-head { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.whois-head h2 { margin: 0; font-size: 1.15rem; overflow-wrap: anywhere; }
+.whois-badge { padding: .18rem .55rem; border-radius: 999px; font: 700 .68rem/1.4 var(--font-mono); }
+.whois-badge[data-tone="ok"] { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
+.whois-badge[data-tone="warn"] { background: color-mix(in srgb, #e0a020 22%, transparent); color: #e0a020; }
+.whois-sub { margin: 0; color: var(--muted); font-size: .76rem; }
+
+.whois-dates,
+.whois-entities {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .4rem 1rem;
+  margin: 0;
+  padding: .85rem .95rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.whois-dates dt,
+.whois-entities dt {
+  color: var(--muted);
+  font: 700 .66rem/1.6 var(--font-mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.whois-dates dd,
+.whois-entities dd { margin: 0; color: var(--text); font-size: .8rem; overflow-wrap: anywhere; }
+.whois-dates dd[data-tone="ok"] { color: var(--accent); }
+.whois-dates dd[data-tone="warn"] { color: #e0a020; }
+.whois-dates dd[data-tone="bad"] { color: var(--danger); }
+
+.whois-block { display: grid; gap: .45rem; }
+.whois-block h3 {
+  margin: 0;
+  color: var(--muted);
+  font: 700 .68rem/1.4 var(--font-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.whois-list,
+.whois-status { display: grid; gap: .3rem; margin: 0; padding: 0; list-style: none; }
+.whois-list li {
+  padding: .4rem .6rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: .78rem/1.4 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+/* Each status row pairs the raw EPP code with a plain-language reading, and the
+   left border colour carries whether it is routine or worth noticing. */
+.whois-status li {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  gap: .3rem .7rem;
+  align-items: baseline;
+  padding: .45rem .6rem;
+  border: 1px solid var(--line);
+  border-left-width: 3px;
+  border-radius: 6px;
+  background: var(--surface);
+}
+.whois-status li code { color: var(--text); font: .74rem/1.4 var(--font-mono); overflow-wrap: anywhere; }
+.whois-status li span { color: var(--body); font-size: .76rem; }
+.whois-status li[data-tone="ok"] { border-left-color: var(--accent); }
+.whois-status li[data-tone="info"] { border-left-color: var(--line-strong); }
+.whois-status li[data-tone="warn"] { border-left-color: #e0a020; }
+
+.whois-raw { padding-top: .85rem; border-top: 1px solid var(--line); }
+.whois-raw summary { color: var(--body); font-size: .78rem; font-weight: 650; cursor: pointer; }
+.whois-raw summary:hover { color: var(--accent); }
+.whois-raw pre {
+  max-height: 24rem;
+  margin: .6rem 0;
+  padding: .8rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--body);
+  font: .72rem/1.55 var(--font-mono);
+}
+
+@media (max-width: 640px) {
+  .whois-dates,
+  .whois-entities { grid-template-columns: minmax(0, 1fr); gap: .1rem; }
+  .whois-dates dd,
+  .whois-entities dd { margin-bottom: .5rem; }
+  .whois-status li { grid-template-columns: minmax(0, 1fr); }
+}

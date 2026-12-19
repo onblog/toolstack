@@ -1,0 +1,66 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import { DEFAULT_TEMPLATE, mermaidTemplates } from '../lib/mermaid-templates';
+import '../styles/special-tools.css';
+import '../styles/mermaid.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+const initial = mermaidTemplates.find((template) => template.id === DEFAULT_TEMPLATE) ?? mermaidTemplates[0];
+---
+
+<section class="mm" data-mermaid data-locale={locale}>
+
+  <div class="mm-bar">
+    <div class="mm-templates" role="group" aria-label={zh ? '图表类型' : 'Diagram type'}>
+      {mermaidTemplates.map((template) => (
+        <button
+          type="button"
+          class="mm-template"
+          data-template={template.id}
+          data-code={template.code}
+          data-syntax={template.syntax}
+          aria-pressed={template.id === DEFAULT_TEMPLATE}
+        >{template.label[locale]}</button>
+      ))}
+    </div>
+    <div class="mm-actions">
+      <button class="button-secondary" type="button" data-export-svg disabled>{zh ? '下载 SVG' : 'Download SVG'}</button>
+      <button class="button-secondary" type="button" data-export-png disabled>{zh ? '下载 PNG' : 'Download PNG'}</button>
+      <button class="button-secondary" type="button" data-copy-code>{zh ? '复制代码' : 'Copy code'}</button>
+    </div>
+  </div>
+
+  <div class="mm-split">
+    <div class="mm-pane">
+      <div class="mm-pane-head">
+        <span>{zh ? 'Mermaid 代码' : 'Mermaid source'}</span>
+        <em data-syntax>{initial.syntax}</em>
+      </div>
+      <textarea class="mm-input" data-input spellcheck="false" autocapitalize="off" autocorrect="off">{initial.code}</textarea>
+    </div>
+    <div class="mm-pane">
+      <div class="mm-pane-head">
+        <span>{zh ? '实时预览' : 'Live preview'}</span>
+        <em data-status></em>
+      </div>
+      <div class="mm-preview" data-preview>
+        <p class="mm-note">{zh ? '渲染引擎约 1 MB，首次预览时才下载。' : 'The render engine is about 1 MB and only downloads on first preview.'}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="mm-error" data-error hidden></div>
+
+  <p class="sp-hint">
+    {zh
+      ? '支持流程图、序列图、类图、状态图、ER 图、甘特图、饼图、用户旅程、Git 图与思维导图。语法出错时下方会给出提示行号。'
+      : 'Supports flowcharts, sequence, class, state, ER, Gantt, pie, journey, git and mind maps. Syntax errors are reported with a line number below.'}
+  </p>
+</section>
+
+<script>
+  import '../scripts/mermaid';
+</script>

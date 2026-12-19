@@ -1,0 +1,132 @@
+---
+/**
+ * JSON 字符串转义 / 还原。
+ *
+ * 这页刻意**不铺满视口**：它处理的是短字符串（一行、一个字段），给两个 8rem 的大框
+ * 只会让人盯着空白。桌面左右两栏、窄屏上下；省下来的空间给一张「常见转义对照表」——
+ * 用户打开这页十有八九是为了确认 `\u0000` 该写成什么。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/json-escape.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+
+const sample = `He said "hello"\nand left a tab\there`;
+const table: Array<[string, string, string]> = [
+  ['"', '\\"', zh ? '双引号' : 'Double quote'],
+  ['\\', '\\\\', zh ? '反斜杠' : 'Backslash'],
+  ['\n', '\\n', zh ? '换行' : 'Newline'],
+  ['\r', '\\r', zh ? '回车' : 'Carriage return'],
+  ['\t', '\\t', zh ? '制表符' : 'Tab'],
+  ['\b', '\\b', zh ? '退格' : 'Backspace'],
+  ['\f', '\\f', zh ? '换页' : 'Form feed']
+];
+---
+
+<section
+  class="je wk"
+  data-tool-workspace
+  data-tool="json-escape"
+  data-slug="json-escape"
+  data-locale={locale}
+  aria-label={zh ? 'JSON 字符串转义与还原' : 'JSON string escape and unescape'}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <div class="wk-segment" role="group" aria-label={zh ? '转换方向' : 'Direction'}>
+        <button type="button" data-action="0" aria-pressed="true">{zh ? '转义' : 'Escape'}</button>
+        <button type="button" data-action="1" aria-pressed="false">{zh ? '还原' : 'Unescape'}</button>
+      </div>
+      <span class="je-note">{zh ? '结果可直接粘进 JSON 字符串' : 'Paste the result straight into a JSON string'}</span>
+    </div>
+    <div class="wk-actions">
+      <button class="wk-link je-sample" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link clear-tool" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <div class="je-grid">
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <label class="wk-pane-label" for="je-input">{t.source}</label>
+      </div>
+      <div class="code-editor">
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea id="je-input" class="tool-input" spellcheck="false" autocapitalize="off" autocomplete="off" data-sample={sample}>{sample}</textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <label class="wk-pane-label" for="je-output">{t.result}</label>
+        <button class="wk-link copy-output" type="button">{t.copy}</button>
+      </div>
+      <div class="code-editor">
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea id="je-output" class="tool-output" readonly spellcheck="false" aria-label={t.result}></textarea>
+        </div>
+      </div>
+      <div class="wk-pane-foot"><span class="wk-status" data-status="idle">{zh ? '点上方按钮执行' : 'Pick a direction above'}</span></div>
+    </div>
+  </div>
+
+  <section class="je-table-wrap" aria-labelledby="je-table-title">
+    <h2 id="je-table-title">{zh ? '常见转义对照' : 'Common escape sequences'}</h2>
+    <table class="je-table">
+      <thead><tr><th>{zh ? '原字符' : 'Character'}</th><th>{zh ? '转义写法' : 'Escaped'}</th><th>{zh ? '含义' : 'Meaning'}</th></tr></thead>
+      <tbody>
+        {table.map(([raw, escaped, meaning]) => (
+          <tr><td><code>{{ '\n': 'NL', '\r': 'CR', '\t': 'TAB', '\b': 'BS', '\f': 'FF' }[raw] ?? raw}</code></td><td><code>{escaped}</code></td><td>{meaning}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+</section>
+
+<script>
+  import '../scripts/tool-workspace';
+</script>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('.je');
+  const input = root?.querySelector('.tool-input');
+  const output = root?.querySelector('.tool-output');
+  const status = root?.querySelector('[data-status]');
+  const buttons = Array.from(root?.querySelectorAll('[data-action]') ?? []);
+
+  const refresh = () => {
+    if (!status) return;
+    const raw = (output?.value ?? '').trim();
+    const failed = raw === '' || raw.startsWith(zh ? '无法处理输入' : 'Could not process input');
+    status.dataset.status = failed ? 'error' : 'ok';
+    status.textContent = failed
+      ? (zh ? '无法转换，请检查输入' : 'Could not convert — check the input')
+      : (zh ? `${raw.length} 个字符` : `${raw.length} characters`);
+  };
+
+  buttons.forEach((button, index) => {
+    button.addEventListener('click', () => {
+      buttons.forEach((other, position) => other.setAttribute('aria-pressed', String(position === index)));
+      window.setTimeout(refresh, 40);
+    });
+  });
+  root?.querySelector('.je-sample')?.addEventListener('click', () => {
+    if (!input) return;
+    input.value = input.dataset.sample ?? '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    buttons[0]?.click();
+  });
+  root?.querySelector('.clear-tool')?.addEventListener('click', () => {
+    window.setTimeout(() => {
+      if (status) { status.dataset.status = 'idle'; status.textContent = zh ? '点上方按钮执行' : 'Pick a direction above'; }
+    }, 20);
+  });
+  window.setTimeout(refresh, 150);
+</script>

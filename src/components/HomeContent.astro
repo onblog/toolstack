@@ -1,0 +1,176 @@
+---
+import { tools, type Locale } from '../data/tools';
+import { categoryEntries, toolsInCategory } from '../lib/tool-order';
+import { copy, homePath } from '../lib/i18n';
+import ToolCard from './ToolCard.astro';
+import ToolIcon from './ToolIcon.astro';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+const home = homePath(locale);
+/*
+ * 常用工具是人工排的，不是按分类取前 N 个：这一排要覆盖「大多数人进来想干的事」，
+ * 所以 JSON 格式化、Base64、时间戳、二维码、图片压缩、URL 编码各占一格。slug 必须
+ * 真实存在（`getTool` 缺失时这里会直接报错，不会静默少一格）。
+ */
+const popularSlugs = [
+  'json-formatter',
+  'json-diff',
+  'base64',
+  'url-encoder',
+  'timestamp',
+  'qr-generator',
+  'image-compressor',
+  'pinyin-converter'
+];
+const popular = popularSlugs.map((slug) => {
+  const tool = tools.find((entry) => entry.slug === slug);
+  if (!tool) throw new Error(`home: unknown popular tool "${slug}"`);
+  return tool;
+});
+const categories = categoryEntries();
+// 首页搜索用整张表做数据源，内联进 HTML 只保留渲染所需的最小字段。
+const searchIndex = tools.map((tool) => ({
+  s: tool.slug,
+  t: tool.title[locale],
+  d: tool.description[locale],
+  k: tool.keywords.join(' ')
+}));
+---
+
+<section class="home-hero">
+  <h1>{zh ? <>你的<em>在线工具箱</em>，打开就能用</> : <>The <em>toolbox</em> that just opens and works</>}</h1>
+  <p class="hero-lead">{t.homeLead}</p>
+  <div class="home-search">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="9" r="6" /><path d="m13.5 13.5 3.5 3.5" stroke-linecap="round" /></svg>
+    <label class="sr-only" for="home-search-input">{t.search}</label>
+    <input id="home-search-input" type="search" placeholder={zh ? `搜索 ${tools.length} 个工具，例如：JSON、Base64、时间戳` : `Search ${tools.length} tools — JSON, Base64, timestamp…`} autocomplete="off" />
+    <div class="home-search-results" id="home-search-results" hidden></div>
+  </div>
+  <p class="home-hero-meta">
+    <strong>{tools.length} {zh ? '个工具' : 'tools'}</strong>
+    <span>{categories.length} {zh ? '个分类' : 'categories'}</span>
+    <span>{zh ? '无需注册登录' : 'No sign-up'}</span>
+    <span>{zh ? '输入不上传服务器' : 'Nothing uploaded'}</span>
+  </p>
+</section>
+
+<section class="home-section" aria-labelledby="popular-title">
+  <div class="section-heading">
+    <h2 id="popular-title">{t.popular}<span class="pv-note" data-pv-note hidden> · {t.byViews}</span></h2>
+    <a class="text-link" href="#all-tools">{t.allTools} →</a>
+  </div>
+  {/*
+   * 初始内容仍是人工挑的 8 个（保证还没有计数时首页不空）。页面加载后再用真实
+   * 访问量重排：这一排换成全站 Top 8，下面每个分类内部也按访问量排。
+   */}
+  <div class="tool-grid" data-popular>
+    {popular.map((tool) => <ToolCard tool={tool} locale={locale} heading="h3" />)}
+  </div>
+</section>
+
+<section class="home-section tool-directory" id="all-tools" aria-labelledby="all-tools-title">
+  <div class="section-heading">
+    <h2 id="all-tools-title">{t.allToolsTitle}</h2>
+  </div>
+  {categories.map(([category, label]) => (
+    <section class="tool-category" id={category} data-category={category} aria-labelledby={`${category}-title`}>
+      <h3 id={`${category}-title`}>{label[locale]}</h3>
+      <div class="tool-grid">
+        {toolsInCategory(category).map((tool) => <ToolCard tool={tool} locale={locale} />)}
+      </div>
+    </section>
+  ))}
+</section>
+
+
+<script>
+  /*
+   * 首页按访问量排序。
+   *
+   * 数据来自 `/api/pv`（Worker 读 D1 的 `toolstack_pv`）。拿不到就什么也不动 —— 首页必须能在
+   * 接口挂掉或还没有计数时正常使用，不能因为统计把内容搞没。
+   */
+  (async () => {
+    type Counts = Record<string, number>;
+    let counts: Counts = {};
+    try {
+      const response = await fetch('/api/pv', { headers: { accept: 'application/json' } });
+      const payload = await response.json();
+      if (payload?.ok && payload.data) counts = payload.data as Counts;
+    } catch {
+      return;
+    }
+    if (!Object.values(counts).some((value) => value > 0)) return;
+
+    const countOf = (node: Element): number => counts[(node as HTMLElement).dataset.slug ?? ''] ?? 0;
+    // 稳定排序：同分保持原有顺序，于是「0 次访问」的新站看起来和人工排的一模一样
+    const sortGrid = (grid: Element | null) => {
+      if (!grid) return;
+      const items = Array.from(grid.children).map((node, index) => ({ node, index }));
+      items.sort((left, right) => countOf(right.node) - countOf(left.node) || left.index - right.index);
+      items.forEach((item) => grid.appendChild(item.node));
+    };
+
+    // 先把所有分类里的卡片存成索引，再从里面克隆出「全站 Top 8」
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('.tool-card[data-slug]'));
+    const bySlug = new Map(cards.map((card) => [card.dataset.slug ?? '', card]));
+
+    const popular = document.querySelector('[data-popular]');
+    if (popular) {
+      const curated = Array.from(popular.children) as HTMLElement[];
+      const ranked = Object.entries(counts)
+        .filter(([, value]) => value > 0)
+        .sort((left, right) => right[1] - left[1])
+        .map(([slug]) => slug);
+      // 优先克隆「这一排自己的」卡片：它们的标题是 h3，与收录区的 h4 不同
+      const curatedBySlug = new Map(curated.map((card) => [card.dataset.slug ?? '', card]));
+      const picks: HTMLElement[] = [];
+      for (const slug of ranked) {
+        const source = curatedBySlug.get(slug) ?? bySlug.get(slug);
+        if (!source) continue;
+        picks.push(source.cloneNode(true) as HTMLElement);
+        if (picks.length === 8) break;
+      }
+      // 不足 8 个就用人工挑选的那几个补齐，保持版面整齐
+      for (const card of curated) {
+        if (picks.length >= 8) break;
+        const slug = card.dataset.slug ?? '';
+        if (picks.some((pick) => pick.dataset.slug === slug)) continue;
+        picks.push(card.cloneNode(true) as HTMLElement);
+      }
+      if (picks.length > 0) popular.replaceChildren(...picks);
+    }
+
+    document.querySelectorAll('.tool-category .tool-grid').forEach((grid) => sortGrid(grid));
+    document.querySelector<HTMLElement>('[data-pv-note]')?.removeAttribute('hidden');
+  })();
+</script>
+
+<script define:vars={{ searchIndex, locale, home }}>
+  const input = document.querySelector('#home-search-input');
+  const box = document.querySelector('#home-search-results');
+  const escapeHtml = (value) => value.replace(/[&<>'"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[c]);
+  const render = () => {
+    const term = (input?.value ?? '').trim().toLowerCase();
+    if (!box) return;
+    if (!term) { box.hidden = true; box.innerHTML = ''; return; }
+    const hits = searchIndex
+      .filter((item) => `${item.t} ${item.d} ${item.k}`.toLowerCase().includes(term))
+      .slice(0, 8);
+    box.innerHTML = hits.length
+      ? hits.map((item) => `<a href="/${locale}/${item.s}"><strong>${escapeHtml(item.t)}</strong><small>${escapeHtml(item.d)}</small></a>`).join('')
+      : `<a class="empty">${locale === 'zh' ? '没有匹配的工具' : 'No matching tools'}</a>`;
+    box.hidden = false;
+  };
+  input?.addEventListener('input', render);
+  input?.addEventListener('focus', render);
+  document.addEventListener('click', (event) => { if (!event.target.closest('.home-search')) { if (box) box.hidden = true; } });
+  input?.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter') return;
+    const first = box?.querySelector('a[href]');
+    if (first) window.location.href = first.getAttribute('href');
+  });
+  void home;
+</script>

@@ -1,0 +1,330 @@
+import {
+  A4,
+  DEFAULT_RESUME_CONFIG,
+  DEFAULT_RESUME_FONT_ID,
+  STANDALONE_HTML_MIME,
+  buildStandaloneHtml,
+  escapeHtml,
+  DEFAULT_TITLE_COLOR_ID,
+  RESUME_FONT_SIZE_MAX,
+  RESUME_FONT_SIZE_MIN,
+  SAMPLE_RESUME,
+  clamp,
+  findResumeFont,
+  findResumeTheme,
+  findTitleColor,
+  fontSizes,
+  lineHeights,
+  normalizeResumeConfig,
+  paragraphSpacings,
+  buildPhotoMarkup,
+  clampPhotoSize,
+  photoFrameStyle,
+  photoPresets,
+  resumeFileName,
+  resumeFontGroups,
+  resumeFonts,
+  resumeName,
+  resumeThemes,
+  resumeVariables,
+  snapTo,
+  stampFor,
+  titleColors,
+  trimName
+} from '../src/lib/resume.ts';
+
+/**
+ * Guards the resume builder's pure layer.
+ *
+ * The canvas-free parts worth asserting are the config normalisation (a
+ * `<select>` hands back strings, and every value has to land on an allowed
+ * step), the CSS variable mapping shared by preview and print, and the name
+ * extraction that decides the exported PDF's file name.
+ */
+
+let failures = 0;
+const check = (label: string, actual: unknown, expected: unknown) => {
+  const a = JSON.stringify(actual);
+  const e = JSON.stringify(expected);
+  if (a === e) console.log(`  ok   ${label}`);
+  else {
+    failures += 1;
+    console.log(`  FAIL ${label}\n       expected ${e}\n       actual   ${a}`);
+  }
+};
+
+const section = (title: string) => console.log(`\n${title}`);
+
+section('clamp and snap');
+check('string coerces', clamp('20', 10, 30), 20);
+check('above max', clamp(99, 10, 30), 30);
+check('below min', clamp(-1, 10, 30), 10);
+check('NaN falls back to min', clamp(Number.NaN, 10, 30), 10);
+check('snap to an exact step', snapTo(1.7, lineHeights, 1.5), 1.7);
+check('snap from a string', snapTo('1.3', lineHeights, 1.5), 1.3);
+// 1.55 is equidistant from 1.5 and 1.6; the first hit wins.
+check('tie keeps the lower step', snapTo(1.55, lineHeights, 1.5), 1.5);
+check('snap rounds up near the top', snapTo(1.99, lineHeights, 1.5), 2);
+check('snap on a spacing scale', snapTo(0.3, paragraphSpacings, 0.5), 0.25);
+check('snap falls back on junk', snapTo('abc', lineHeights, 1.5), 1.5);
+
+section('name extraction');
+check('heading wins', resumeName('## 张三 (San Zhang)\n\n**联系方式**：138'), '张三');
+check('h1 also works', resumeName('# 李四\n\n正文'), '李四');
+check('bold run is the fallback', resumeName('**王五** | 13800000000'), '王五');
+check('bracketed romanisation is dropped', resumeName('## 张三 (San Zhang)'), '张三');
+check('markdown link keeps its text', resumeName('## [张三](https://example.com)'), '张三');
+check('emphasis is stripped', resumeName('## **张三**'), '张三');
+check('no name in plain text', resumeName('这是一段没有标题的文字\n第二行'), '');
+check('empty input', resumeName(''), '');
+check('long heading is cut to 20 chars', resumeName('## 一二三四五六七八九十一二三四五六七八九十一二'), '一二三四五六七八九十一二三四五六七八九十');
+check('trimName removes path separators', trimName('张三/李四'), '张三李四');
+check('trimName collapses spaces', trimName('张  三'), '张 三');
+
+section('file naming');
+check('stamp pads to two digits', stampFor(new Date(2026, 1, 13)), '2026-02-13');
+check('stamp separator is optional', stampFor(new Date(2026, 1, 13), ''), '20260213');
+check('name plus date', resumeFileName('## 张三 (San Zhang)', new Date(2026, 1, 13)), '简历_张三_2026-02-13');
+check('date only when unnamed', resumeFileName('没有标题', new Date(2026, 1, 13)), '简历_2026-02-13');
+check('single digit month is padded', resumeFileName('', new Date(2026, 8, 5)), '简历_2026-09-05');
+
+section('config normalisation');
+check('defaults', normalizeResumeConfig({}), DEFAULT_RESUME_CONFIG);
+check('font size clamped up', normalizeResumeConfig({ globalFontSize: 99 }).globalFontSize, RESUME_FONT_SIZE_MAX);
+check('font size clamped down', normalizeResumeConfig({ globalFontSize: 1 }).globalFontSize, RESUME_FONT_SIZE_MIN);
+check('font size rounded', normalizeResumeConfig({ globalFontSize: 14.6 }).globalFontSize, 15);
+check('unknown font falls back', normalizeResumeConfig({ fontId: 'nope' }).fontId, DEFAULT_RESUME_FONT_ID);
+check('unknown theme falls back', normalizeResumeConfig({ themeId: 'nope' }).themeId, 'default');
+check('unknown colour falls back', normalizeResumeConfig({ titleColorId: 'nope' }).titleColorId, DEFAULT_TITLE_COLOR_ID);
+check('line height snaps onto the scale', normalizeResumeConfig({ lineHeight: '1.9' }).lineHeight, 1.9);
+check('spacing snaps onto the scale', normalizeResumeConfig({ paragraphSpacing: '0.75' }).paragraphSpacing, 0.75);
+
+section('css variables');
+const vars = resumeVariables(DEFAULT_RESUME_CONFIG);
+check('font size', vars['--rs-font-size'], '14px');
+check('h1 size', vars['--rs-h1-size'], '24px');
+check('h2 size', vars['--rs-h2-size'], '22px');
+check('h3 size', vars['--rs-h3-size'], '20px');
+check('line height', vars['--rs-line-height'], '1.5');
+check('paragraph spacing', vars['--rs-paragraph'], '0.5em');
+check('title colour', vars['--rs-title-color'], '#2c3e50');
+check('rule colour follows the ink colour by default', vars['--rs-line-color'], '#2c3e50');
+check('font family comes from the font entry', vars['--rs-font-family'], findResumeFont('system').stack);
+const blueVars = resumeVariables({ ...DEFAULT_RESUME_CONFIG, titleColorId: 'blue', paragraphSpacing: 1.25 });
+check('blue heading', blueVars['--rs-title-color'], '#2980b9');
+check('blue rule', blueVars['--rs-line-color'], '#3498db');
+check('wider paragraph spacing', blueVars['--rs-paragraph'], '1.25em');
+check('every variable is a non-empty string', Object.values(vars).every((value) => typeof value === 'string' && value !== ''), true);
+
+section('catalogue');
+check('font ids are unique', new Set(resumeFonts.map((font) => font.id)).size, resumeFonts.length);
+check('theme ids are unique', new Set(resumeThemes.map((theme) => theme.id)).size, resumeThemes.length);
+check('colour ids are unique', new Set(titleColors.map((color) => color.id)).size, titleColors.length);
+check('six typography themes', resumeThemes.length, 6);
+check('six heading colours', titleColors.length, 6);
+check('webfont count', resumeFonts.filter((font) => font.kind === 'webfont').length, 5);
+check('system font count', resumeFonts.filter((font) => font.kind === 'system').length, 7);
+check('unknown font id falls back', findResumeFont('missing').id, DEFAULT_RESUME_FONT_ID);
+check('unknown theme id falls back', findResumeTheme('missing').id, 'default');
+check('unknown colour id falls back', findTitleColor('missing').id, DEFAULT_TITLE_COLOR_ID);
+check('font sizes are 10 through 30', [fontSizes[0], fontSizes[fontSizes.length - 1], fontSizes.length], [10, 30, 21]);
+check('line height scale', [lineHeights[0], lineHeights[lineHeights.length - 1], lineHeights.length], [1, 2, 11]);
+check('spacing scale', [paragraphSpacings[0], paragraphSpacings[paragraphSpacings.length - 1], paragraphSpacings.length], [0, 2, 9]);
+
+section('font sourcing');
+// The original project shipped 23 MB of commercial woff2 files; nothing here
+// may reference a bundled font binary.
+check(
+  'webfonts all come from jsDelivr',
+  resumeFonts
+    .filter((font) => font.kind === 'webfont')
+    .every(
+      (font) =>
+        font.stylesheets?.every((href) => href.startsWith('https://cdn.jsdelivr.net/npm/')) === true &&
+        font.family !== undefined &&
+        font.license !== undefined
+    ),
+  true
+);
+// A prefix check is not enough: an earlier version built
+// `@fontsource/lxgw-wenkai-webfont@1.7.0/...`, which matched the prefix, 404'd,
+// and left the family unregistered while every assertion still passed.
+check('the noto stylesheets point at their @fontsource scope', findResumeFont('source-han-sans').stylesheets, [
+  'https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.3.0/400.css',
+  'https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.3.0/700.css'
+]);
+check('the serif stylesheets point at their @fontsource scope', findResumeFont('source-han-serif').stylesheets, [
+  'https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5.3.0/400.css',
+  'https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5.3.0/700.css'
+]);
+check('the kai stylesheets point at its own package, not a @fontsource scope', findResumeFont('lxgw-wenkai').stylesheets, [
+  'https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css',
+  'https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-bold.css'
+]);
+// The 中文网字计划 packages hide ~90 woff2 slices behind one `result.css`, so the
+// `400.css` / `700.css` shape below cannot be assumed — but the exact path must
+// still be pinned, because a wrong folder name 404s and silently falls back.
+check('the neo-zhisong stylesheet points at its chunked package', findResumeFont('lxgw-neo-zhisong').stylesheets, [
+  'https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgw-neo-zhi-song@2.0.0/dist/LXGWNeoZhiSong/result.css'
+]);
+check('the zhuque fangsong stylesheet points at its chunked package', findResumeFont('zhuque-fangsong').stylesheets, [
+  'https://cdn.jsdelivr.net/npm/@chinese-fonts/zqfs@3.0.0/dist/ZhuqueFangsong-Regular/result.css'
+]);
+check('the neo-zhisong family matches what its CSS declares', findResumeFont('lxgw-neo-zhisong').family, 'LXGW Neo ZhiSong');
+check(
+  'the zhuque family matches what its CSS declares, parentheses included',
+  findResumeFont('zhuque-fangsong').family,
+  'Zhuque Fangsong (technical preview)'
+);
+check('the neo-zhisong stack starts with that family', findResumeFont('lxgw-neo-zhisong').stack.startsWith('"LXGW Neo ZhiSong"'), true);
+check(
+  'the zhuque stack starts with that family, quoted',
+  findResumeFont('zhuque-fangsong').stack.startsWith('"Zhuque Fangsong (technical preview)"'),
+  true
+);
+check('a font that ships without a bold face still declares one stylesheet', findResumeFont('zhuque-fangsong').stylesheets?.length, 1);
+check('the IPA-derived font records the IPA licence', findResumeFont('lxgw-neo-zhisong').license, 'IPA Font License 1.0');
+check(
+  'every webfont either has per-weight stylesheets or one chunked stylesheet',
+  resumeFonts
+    .filter((font) => font.kind === 'webfont')
+    .every((font) => {
+      const hrefs = font.stylesheets ?? [];
+      const perWeight = hrefs.length === 2 && hrefs.every((href) => /(400|700|regular|bold)\.css$/.test(href));
+      const chunked = hrefs.length === 1 && hrefs[0].endsWith('/result.css');
+      return perWeight || chunked;
+    }),
+  true
+);
+check(
+  'every chunked webfont really comes from the @chinese-fonts scope',
+  resumeFonts
+    .filter((font) => (font.stylesheets ?? []).some((href) => href.endsWith('/result.css')))
+    .every((font) => font.stylesheets?.every((href) => href.includes('/@chinese-fonts/')) === true),
+  true
+);
+check('no font stack points at a local file', resumeFonts.every((font) => !font.stack.includes('fonts/')), true);
+// The intent is "nothing is served from this site". A substring test for
+// `fonts/` used to express that, but the 中文网字计划 scope is literally named
+// `@chinese-fonts`, so it misfired on a perfectly valid CDN URL. Test for a
+// relative path instead.
+check(
+  'no stylesheet is a relative path',
+  resumeFonts.every((font) => (font.stylesheets ?? []).every((href) => /^https:\/\//.test(href))),
+  true
+);
+check('system fonts declare no stylesheet', resumeFonts.filter((font) => font.kind === 'system').every((font) => font.stylesheets === undefined), true);
+check(
+  'commercial families are only reached through a system stack',
+  resumeFonts.every((font) => !/PingFangCustom|MicrosoftYaheiCuctom|SourceHanSansCustom/.test(font.stack)),
+  true
+);
+
+section('a4 metrics');
+check('width', A4.widthPx, 794);
+check('height', A4.heightPx, 1123);
+check('usable width accounts for both 15 mm margins', A4.widthPx - Math.round((A4.marginMm / 25.4) * 96) * 2, A4.contentPx);
+
+section('sample document');
+check('sample starts with the name heading', SAMPLE_RESUME.startsWith('## 张三'), true);
+check('sample name is extracted', resumeName(SAMPLE_RESUME), '张三');
+check('sample has no level-one heading', /^#\s/m.test(SAMPLE_RESUME), false);
+check('sample has no horizontal rule', /^-{3,}\s*$/m.test(SAMPLE_RESUME), false);
+
+section('escaping');
+check('angle brackets', escapeHtml('<script>'), '&lt;script&gt;');
+check('ampersand is escaped first', escapeHtml('a & b'), 'a &amp; b');
+check('double quotes', escapeHtml('say "hi"'), 'say &quot;hi&quot;');
+check('single quotes', escapeHtml("it's"), 'it&#39;s');
+check('existing escapes are not double-escaped', escapeHtml('&lt;'), '&amp;lt;');
+check('empty input', escapeHtml(''), '');
+
+section('font scopes');
+check('universal fonts always carry stylesheets', resumeFonts.filter((font) => font.scope === 'universal').every((font) => (font.stylesheets ?? []).length > 0), true);
+check('local fonts never carry a stylesheet', resumeFonts.filter((font) => font.scope === 'local').every((font) => font.stylesheets === undefined), true);
+check('every scope is a known group', resumeFonts.every((font) => resumeFontGroups.some((group) => group.id === font.scope)), true);
+check('kinds line up with scopes', resumeFonts.every((font) => (font.scope === 'universal') === (font.kind === 'webfont')), true);
+check('five cross-platform fonts', resumeFonts.filter((font) => font.scope === 'universal').length, 5);
+check('seven device fonts', resumeFonts.filter((font) => font.scope === 'local').length, 7);
+check('the system hei, kai and fangsong faces are all offered', ['heiti', 'kaiti', 'fangsong'].every((id) => resumeFonts.some((font) => font.id === id)), true);
+check('the three system faces rely on the device, not the network', ['heiti', 'kaiti', 'fangsong'].every((id) => findResumeFont(id).kind === 'system' && findResumeFont(id).scope === 'local'), true);
+check('no two fonts share a stack', new Set(resumeFonts.map((font) => font.stack)).size, resumeFonts.length);
+check('kai is available cross-platform', findResumeFont('lxgw-wenkai').scope, 'universal');
+check('kai family name', findResumeFont('lxgw-wenkai').family, 'LXGW WenKai');
+check('kai pulls regular and bold', findResumeFont('lxgw-wenkai').stylesheets?.length, 2);
+check('kai is OFL licensed', findResumeFont('lxgw-wenkai').license, 'SIL OFL 1.1');
+
+section('standalone html');
+const standaloneInput = {
+  title: '简历_张三',
+  bodyHtml: '<h2>张三</h2>',
+  config: normalizeResumeConfig({ fontId: 'source-han-sans', themeId: 'classic' }),
+  documentCss: '/* doc */\n@page { size: A4; margin: 15mm; }',
+  lang: 'zh-CN'
+};
+const standalone = buildStandaloneHtml(standaloneInput);
+check('starts with a doctype', standalone.startsWith('<!doctype html>'), true);
+check('declares the language', standalone.includes('<html lang="zh-CN">'), true);
+check('carries the title', standalone.includes('<title>简历_张三</title>'), true);
+check('inlines the body markup', standalone.includes('<h2>张三</h2>'), true);
+check('applies the theme class', standalone.includes('class="rs-preview theme-classic"'), true);
+check('wraps the body in the paper', standalone.includes('<div class="rs-paper">'), true);
+check('inlines the document css', standalone.includes('@page { size: A4; margin: 15mm; }'), true);
+check('declares the css variables', standalone.includes('--rs-font-size: 14px;'), true);
+check('links both weights of the webfont', (standalone.match(/<link rel="stylesheet"/g) ?? []).length, 2);
+// A chunked 中文网字计划 font needs one link, not two — and the link must be the
+// exact folder that exists on the CDN.
+const zhuqueHtml = buildStandaloneHtml({
+  ...standaloneInput,
+  config: normalizeResumeConfig({ fontId: 'zhuque-fangsong' })
+});
+check('a chunked webfont adds exactly one link', (zhuqueHtml.match(/<link rel="stylesheet"/g) ?? []).length, 1);
+check(
+  'that link is the verified CDN path',
+  zhuqueHtml.includes(
+    '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chinese-fonts/zqfs@3.0.0/dist/ZhuqueFangsong-Regular/result.css" />'
+  ),
+  true
+);
+check('and the exported document uses its family as the css variable', zhuqueHtml.includes('--rs-font-family: "Zhuque Fangsong (technical preview)", FangSong'), true);
+check(
+  'a system font adds no link at all',
+  (buildStandaloneHtml({ ...standaloneInput, config: normalizeResumeConfig({ fontId: 'system' }) }).match(/<link rel="stylesheet"/g) ?? []).length,
+  0
+);
+check(
+  'the title is escaped',
+  buildStandaloneHtml({ ...standaloneInput, title: '<script>x</script>' }).includes('<title>&lt;script&gt;x&lt;/script&gt;</title>'),
+  true
+);
+check('it closes the document', standalone.trimEnd().endsWith('</html>'), true);
+check('standalone mime type', STANDALONE_HTML_MIME, 'text/html;charset=utf-8');
+
+section('resume photo');
+check('four size presets', photoPresets.length, 4);
+check('preset ids are unique', new Set(photoPresets.map((preset) => preset.id)).size, photoPresets.length);
+check('preset sizes are plausible pixels', photoPresets.every((preset) => preset.width >= 40 && preset.height >= 40), true);
+check('the first preset matches the default box', [photoPresets[0].width, photoPresets[0].height], [94, 132]);
+check('width clamps up', clampPhotoSize({ width: 1 }).width, 40);
+check('width clamps down', clampPhotoSize({ width: 9999 }).width, 400);
+check('height clamps down', clampPhotoSize({ height: 9999 }).height, 500);
+check('radius clamps down', clampPhotoSize({ radius: 999 }).radius, 120);
+check('non-numeric width falls back to the minimum', clampPhotoSize({ width: Number.NaN }).width, 40);
+check('defaults fill in', [clampPhotoSize({}).width, clampPhotoSize({}).height, clampPhotoSize({}).radius], [94, 132, 2]);
+check('frame style string', photoFrameStyle({ src: '', width: 94, height: 132, radius: 2 }), 'width:94px;height:132px;border-radius:2px');
+check('no photo yields no markup', buildPhotoMarkup(null), '');
+check('a blank src yields no markup', buildPhotoMarkup({ src: '', width: 94, height: 132, radius: 2 }), '');
+const photoMarkup = buildPhotoMarkup({ src: 'data:image/png;base64,AAA', width: 94, height: 132, radius: 2 });
+check('markup is a floated figure', photoMarkup.startsWith('<figure class="rs-photo"'), true);
+check('markup carries the fixed frame size', photoMarkup.includes('width:94px;height:132px;border-radius:2px'), true);
+check('markup embeds the data url', photoMarkup.includes('src="data:image/png;base64,AAA"'), true);
+check('markup closes the figure', photoMarkup.endsWith('</figure>'), true);
+check(
+  'a quote inside the src is escaped',
+  buildPhotoMarkup({ src: 'x" onerror="alert(1)', width: 94, height: 132, radius: 2 }).includes('&quot;'),
+  true
+);
+check('markup never contains a script tag', photoMarkup.includes('<script'), false);
+
+console.log(`\n${failures === 0 ? 'all checks passed' : `${failures} check(s) failed`}`);
+process.exit(failures === 0 ? 0 : 1);

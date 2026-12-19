@@ -1,0 +1,29 @@
+/* Mermaid editor: source on the left, rendered diagram on the right. */
+
+.mm-bar { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: .8rem; flex-wrap: wrap; }
+.mm-templates { display: flex; flex-wrap: wrap; gap: .3rem; }
+.mm-template { padding: .24rem .55rem; border: 1px solid var(--line); border-radius: 5px; background: transparent; color: var(--muted); font: 600 .7rem var(--font-mono); }
+.mm-template:hover { border-color: var(--accent); color: var(--text); }
+.mm-template[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.mm-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+
+.mm-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.mm-pane { display: grid; gap: .4rem; min-width: 0; }
+.mm-pane-head { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; color: var(--muted); font: 700 .68rem/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.mm-pane-head em { color: var(--accent); font-style: normal; letter-spacing: 0; text-transform: none; }
+
+.mm-input { width: 100%; min-height: 26rem; padding: .8rem .85rem; border: 1px solid var(--line); border-radius: 7px; background: var(--canvas); color: var(--text); font: .8rem/1.7 var(--font-mono); resize: vertical; tab-size: 2; }
+.mm-input:focus { border-color: var(--accent); outline: none; }
+
+/* The rendered SVG is dropped in here; keep it inside the box. */
+.mm-preview { display: grid; place-items: center; min-height: 26rem; padding: .8rem; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); overflow: auto; }
+.mm-preview svg { max-width: 100%; height: auto; }
+.mm-note { margin: 0; color: var(--muted); font-size: .74rem; text-align: center; }
+
+.mm-error { margin-top: .7rem; padding: .55rem .75rem; border: 1px solid var(--danger); border-radius: 7px; color: var(--danger); font: .76rem/1.6 var(--font-mono); white-space: pre-wrap; }
+.mm-error[hidden] { display: none; }
+
+@media (max-width: 960px) {
+  .mm-split { grid-template-columns: minmax(0, 1fr); }
+  .mm-input, .mm-preview { min-height: 18rem; }
+}

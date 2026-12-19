@@ -1,0 +1,105 @@
+---
+/**
+ * SVG 转 Data URI。
+ *
+ * 双栏足够（左边源码、右边 URI），但结果有两种常用包装：`url(...)` 用于 CSS，
+ * `src="..."` 用于 <img>。所以结果区旁边给两个「带包装复制」的按钮，而不是让用户
+ * 自己拼前缀。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/p3-small.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+
+const sample = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#0b7a68"/></svg>';
+---
+
+<section
+  class="conv sv wk"
+  data-tool-workspace
+  data-tool="svg-to-datauri"
+  data-slug="svg-to-datauri"
+  data-locale={locale}
+  aria-label={zh ? 'SVG 转 Data URI' : 'SVG to data URI'}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <button class="wk-btn wk-btn-active" type="button" data-action="0">{zh ? '转换' : 'Convert'}</button>
+      <span class="ps-note">{zh ? '输出为 base64 编码的 image/svg+xml' : 'Base64-encoded image/svg+xml'}</span>
+    </div>
+    <div class="wk-actions">
+      <button class="wk-link ps-sample" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link clear-tool" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <div class="wk-grid sv-grid">
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <label class="wk-pane-label" for="sv-input">SVG</label>
+      </div>
+      <textarea id="sv-input" class="tool-input sv-input" spellcheck="false" autocomplete="off" data-sample={sample}>{sample}</textarea>
+    </div>
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <span class="wk-pane-label">Data URI</span>
+        <button class="wk-link copy-output" type="button">{t.copy}</button>
+      </div>
+      <textarea class="tool-output sv-input" readonly spellcheck="false" aria-label="Data URI"></textarea>
+      <div class="wk-pane-foot">
+        <span class="wk-status" data-status>{zh ? '等待转换' : 'Waiting'}</span>
+        <div class="sv-packs">
+          <button class="wk-link sv-pack" type="button" data-pack="css">{zh ? '复制为 CSS url()' : 'Copy as CSS url()'}</button>
+          <button class="wk-link sv-pack" type="button" data-pack="img">{zh ? '复制为 img src' : 'Copy as img src'}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/tool-workspace';
+</script>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('.sv');
+  const output = root?.querySelector('.tool-output');
+  const status = root?.querySelector('[data-status]');
+
+  const refresh = () => {
+    if (!status) return;
+    const value = (output?.value ?? '').trim();
+    status.textContent = value === ''
+      ? (zh ? '等待转换' : 'Waiting')
+      : (zh ? `${value.length} 字符` : `${value.length} characters`);
+  };
+
+  root?.querySelectorAll('[data-action]').forEach((button) => {
+    button.addEventListener('click', () => window.setTimeout(refresh, 120));
+  });
+  root?.querySelector('.ps-sample')?.addEventListener('click', () => {
+    const input = root?.querySelector('.tool-input');
+    if (!input) return;
+    input.value = input.dataset.sample ?? '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    root?.querySelector('[data-action]')?.click();
+  });
+  root?.querySelectorAll('.sv-pack').forEach((button) => {
+    button.addEventListener('click', () => {
+      const value = (output?.value ?? '').trim();
+      if (value === '') return;
+      const text = button.dataset.pack === 'css' ? `background-image: url("${value}");` : `src="${value}"`;
+      void navigator.clipboard.writeText(text).then(() => {
+        const original = button.textContent;
+        button.textContent = zh ? '已复制' : 'Copied';
+        window.setTimeout(() => { button.textContent = original; }, 1200);
+      });
+    });
+  });
+  root?.querySelector('.clear-tool')?.addEventListener('click', () => window.setTimeout(refresh, 60));
+  window.setTimeout(refresh, 160);
+</script>

@@ -1,0 +1,84 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import ToolIcon from './ToolIcon.astro';
+import '../styles/cutout.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+---
+
+<section class="cutout" data-cutout data-locale={locale}>
+  <!-- Unlike most tools here, the first run downloads a model and a wasm runtime.
+       The image itself never leaves the browser, so the usual local-only note is
+       kept but paired with an explicit note about the download. -->
+  <div class="cutout-notice">
+    <span aria-hidden="true">⌁</span>
+    {zh
+      ? '首次使用需要下载人像分割模型与运行时（约 12 MB，之后浏览器会缓存）。你选择的图片不会上传，抠图全程在本机完成。'
+      : 'The first run downloads the portrait segmentation model and runtime (about 12 MB, cached afterwards). Your image is never uploaded — everything happens on this device.'}
+  </div>
+
+  <label class="cutout-drop" data-drop>
+    <input type="file" accept="image/*" data-file hidden />
+    <ToolIcon name="image" />
+    <strong>{zh ? '点击选择一张人像照片，或拖到这里' : 'Choose a portrait photo, or drop it here'}</strong>
+    <span>
+      {zh
+        ? '模型针对人像训练（自拍、证件照、半身像），对风景与物体不做保证。'
+        : 'The model is trained on people — selfies, ID photos, half-body shots. Scenery and objects are not supported.'}
+    </span>
+  </label>
+
+  <p class="cutout-error" data-error hidden></p>
+  <p class="cutout-busy" data-busy hidden>
+    <span class="cutout-spinner" aria-hidden="true"></span><span data-busy-text></span>
+  </p>
+
+  <div class="cutout-workspace" data-workspace hidden>
+    <div class="cutout-stage">
+      <div class="cutout-preview" data-preview></div>
+      <p class="cutout-meta" data-meta></p>
+      <p class="cutout-verdict" data-verdict hidden></p>
+    </div>
+
+    <div class="cutout-controls">
+      <div class="cutout-field">
+        <span>{zh ? '背景' : 'Background'}</span>
+        <div class="cutout-seg" data-background>
+          <button type="button" data-value="transparent" class="is-active">{zh ? '透明' : 'Transparent'}</button>
+          <button type="button" data-value="color">{zh ? '纯色' : 'Solid'}</button>
+        </div>
+      </div>
+      <label class="cutout-field" data-color-field hidden>
+        <span>{zh ? '背景色' : 'Colour'}</span>
+        <input type="color" data-color value="#ffffff" />
+      </label>
+      <label class="cutout-field">
+        <span>{zh ? '边缘阈值' : 'Edge threshold'} <output data-threshold-out>0.50</output></span>
+        <input type="range" data-threshold min="0.1" max="0.9" step="0.01" value="0.5" />
+      </label>
+      <label class="cutout-field">
+        <span>{zh ? '边缘羽化' : 'Edge feather'} <output data-feather-out>0.25</output></span>
+        <input type="range" data-feather min="0" max="1" step="0.05" value="0.25" />
+      </label>
+    </div>
+
+    <div class="cutout-actions">
+      <button class="button-primary" type="button" data-download disabled>{zh ? '下载结果' : 'Download'}</button>
+      <button class="button-secondary" type="button" data-reset>{zh ? '换一张' : 'Choose another'}</button>
+      <span class="cutout-summary" data-summary></span>
+    </div>
+  </div>
+
+  <p class="cutout-foot">
+    {zh
+      ? '分割使用 MediaPipe Selfie Segmentation（Apache-2.0），模型 249 KB 托管在本站，运行时从 jsDelivr 加载。模型输出的是 0–1 的逐像素置信度，直接乘 255 会在头发与肩膀留下一圈灰边，所以这里以阈值为中心做一段线性过渡：过渡带内保留渐变（保住发丝），带外直接压到 0 或 1。阈值调低会多留边缘、调高会更干净但可能吃掉头发。'
+      : 'Segmentation uses MediaPipe Selfie Segmentation (Apache-2.0). The 249 KB model is served from this site; the runtime comes from jsDelivr. Its output is a per-pixel confidence value, and multiplying that straight into alpha leaves a grey halo around hair — so the value is remapped with a linear band around the threshold: gradients inside the band survive (keeping wispy hair), everything outside is pushed to 0 or 1. Lower the threshold to keep more edge, raise it for a cleaner but possibly balder cut.'}
+  </p>
+</section>
+
+<script>
+  import '../scripts/cutout';
+</script>

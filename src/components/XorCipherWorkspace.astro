@@ -1,0 +1,123 @@
+---
+/**
+ * XOR 异或加解密。
+ *
+ * 引擎的输入约定是「第一行密钥、其余是内容」，但把密钥和内容塞进同一个文本框是个
+ * 糟糕的界面 —— 多敲一个换行就错位了。所以这里拆成三个可见控件（密钥 / 内容 /
+ * 方向），由 JS 合成引擎要的那一段，再交给它跑。
+ *
+ * ⚠️ 页面上必须写清楚：异或不是能拿来保护数据的加密。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/encoding-tools.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+
+const key = 'my-secret';
+const body = 'Toolstack — free developer tools';
+---
+
+<section
+  class="conv xc wk"
+  data-tool-workspace
+  data-tool="xor-cipher"
+  data-slug="xor-cipher"
+  data-locale={locale}
+  data-converter
+  data-names="明文|密文（十六进制）"
+  data-sample-0={`${key}\n${body}`}
+  data-sample-1={`${key}\n${body}`}
+  aria-label={zh ? 'XOR 异或加解密' : 'XOR cipher'}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <div class="wk-segment" role="group" aria-label={zh ? '操作' : 'Operation'}>
+        <button type="button" data-dir="0" aria-pressed="true">{zh ? '加密' : 'Encrypt'}</button>
+        <button type="button" data-dir="1" aria-pressed="false">{zh ? '解密' : 'Decrypt'}</button>
+      </div>
+      <label class="wk-field">{zh ? '密钥' : 'Key'}
+        <input class="xc-key" type="text" value={key} autocomplete="off" spellcheck="false" />
+      </label>
+      <button class="wk-btn wk-btn-active" type="button" data-action="0" data-run>{zh ? '执行' : 'Run'}</button>
+    </div>
+    <div class="wk-actions">
+      <button class="wk-link xc-reset" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link clear-tool" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <div class="wk-grid et-short">
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <span class="wk-pane-label" data-side="from">{zh ? '明文' : 'Plain text'}</span>
+      </div>
+      <div class="code-editor">
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea id="xc-body" class="xc-body" spellcheck="false" autocapitalize="off" autocomplete="off" data-body={body}>{body}</textarea>
+        </div>
+      </div>
+      <div class="wk-pane-foot"><span data-stat="chars">0</span> {zh ? '字符' : 'chars'}</div>
+    </div>
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <span class="wk-pane-label" data-side="to">{zh ? '密文（十六进制）' : 'Cipher (hex)'}</span>
+        <button class="wk-link copy-output" type="button">{t.copy}</button>
+      </div>
+      <div class="code-editor">
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea id="xc-output" class="tool-output" readonly spellcheck="false" aria-label={t.result}></textarea>
+        </div>
+      </div>
+      <div class="wk-pane-foot"><span class="wk-status" data-status="idle">{zh ? '循环异或' : 'Repeating-key XOR'}</span></div>
+    </div>
+  </div>
+
+  {/* 引擎要的那一段：第一行密钥，其余是内容。不显示，只做搬运。 */}
+  <textarea class="tool-input xc-engine-input" aria-hidden="true" tabindex="-1" hidden></textarea>
+
+  <p class="xc-warn">
+    {zh
+      ? '异或只是变形，不是加密：密钥可被统计推断，绝不要用它保护密码、令牌或隐私数据。'
+      : 'XOR is obfuscation, not encryption — the key can be recovered statistically. Never use it for passwords, tokens, or private data.'}
+  </p>
+</section>
+
+<script>
+  import '../scripts/tool-workspace';
+  import '../scripts/converter';
+</script>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('.xc');
+  const keyField = root?.querySelector('.xc-key');
+  const bodyField = root?.querySelector('.xc-body');
+  const engineInput = root?.querySelector('.xc-engine-input');
+
+  /** 把「密钥 + 内容」合成引擎认识的那一段。 */
+  const compose = () => {
+    if (!engineInput) return;
+    engineInput.value = `${keyField?.value ?? ''}\n${bodyField?.value ?? ''}`;
+    engineInput.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+
+  // 内联脚本早于模块脚本执行，所以这里的监听器一定先跑，合成总发生在引擎之前。
+  keyField?.addEventListener('input', compose);
+  bodyField?.addEventListener('input', compose);
+  root?.querySelectorAll('.wk-segment [data-dir], [data-action][data-run]').forEach((button) => {
+    button.addEventListener('click', compose);
+  });
+  root?.querySelector('.xc-reset')?.addEventListener('click', () => {
+    if (keyField) keyField.value = 'my-secret';
+    if (bodyField) bodyField.value = bodyField.dataset.body ?? '';
+    compose();
+    root?.querySelector('[data-action][data-run]')?.click();
+  });
+  void zh;
+  compose();
+</script>

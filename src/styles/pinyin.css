@@ -1,0 +1,28 @@
+/* Hanzi to pinyin: mode picker, output, then the per-character table. */
+
+.py-modes { display: flex; flex-wrap: wrap; gap: .35rem; margin: .8rem 0 .2rem; }
+.py-mode { display: grid; gap: .1rem; padding: .35rem .6rem; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--muted); text-align: left; }
+.py-mode:hover { border-color: var(--accent); color: var(--text); }
+.py-mode[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--text); }
+.py-mode em { color: var(--muted); font: .66rem var(--font-mono); font-style: normal; }
+
+.py-bar { display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin: .7rem 0 .3rem; flex-wrap: wrap; }
+.py-separator { display: flex; align-items: center; gap: .45rem; }
+.py-separator > span { color: var(--muted); font: 700 .68rem/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.py-separator select { width: auto; min-width: 8rem; }
+.py-actions { display: flex; align-items: center; gap: .5rem; }
+
+.py-output-head, .py-detail-head { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; margin: .8rem 0 .4rem; }
+.py-output-head > span, .py-detail-head > span { color: var(--muted); font: 700 .68rem/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.py-output-head em { color: var(--accent); font-size: .7rem; font-style: normal; }
+
+.py-output { max-height: 14rem; margin: 0; overflow: auto; padding: .8rem .85rem; border: 1px solid var(--line); border-radius: 7px; background: var(--canvas); color: var(--text); font: .84rem/1.8 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.py-output:empty::before { content: attr(data-empty); color: var(--muted); }
+
+.py-filter { display: flex; align-items: center; gap: .35rem; color: var(--muted); font-size: .74rem; }
+.py-filter input { accent-color: var(--accent); }
+
+/* A character with several readings gets a marker so it is easy to spot. */
+.ce-table tr[data-polyphonic="true"] td { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.ce-table tr[data-polyphonic="true"] td:first-child { color: var(--accent); font-weight: 700; }
+.ce-table .py-empty { color: var(--muted); }

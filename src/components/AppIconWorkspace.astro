@@ -1,0 +1,68 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import { iconGroups } from '../lib/app-icon';
+import ToolIcon from './ToolIcon.astro';
+import '../styles/image-tools.css';
+import '../styles/image-processing.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+const total = iconGroups.reduce((count, group) => count + group.entries.length, 0);
+---
+
+<section class="img-tool" data-app-icon data-locale={locale}>
+
+  <label class="img-drop" data-drop>
+    <input type="file" accept="image/*" data-file hidden />
+    <ToolIcon name="smartphone" />
+    <strong>{zh ? '点击选择图片，或拖到这里' : 'Choose an image, or drop it here'}</strong>
+    <span>{zh ? '建议 1024×1024 正方形，会自动居中裁切' : 'A 1024×1024 square works best; other ratios are centre-cropped'}</span>
+  </label>
+
+  <p class="img-error" data-error hidden></p>
+
+  <div data-result>
+    {iconGroups.map((group) => (
+      <section class="app-icon-group">
+        <h2>{group.label}</h2>
+        <div class="ip-sizes" data-group={group.id}>
+          {group.entries.map((entry) => (
+            <div class="ip-size" data-placeholder data-size={entry.size} data-name={entry.name}>
+              <span>{entry.name}.png</span>
+              <span>{entry.size}×{entry.size}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <div class="img-actions">
+      <button class="button-primary" type="button" data-download-all disabled>{zh ? `下载全部 ${total} 个文件` : `Download all ${total} files`}</button>
+      <button class="button-secondary" type="button" data-download-ico disabled>{zh ? '下载 favicon.ico' : 'Download favicon.ico'}</button>
+    </div>
+
+    <p class="app-icon-note" data-ios-note></p>
+
+    <div class="ip-snippet">
+      <div class="app-icon-snippet-head">
+        <span>manifest.webmanifest</span>
+        <button class="text-button" type="button" data-copy-manifest disabled>{t.copy}</button>
+      </div>
+      <pre data-manifest></pre>
+    </div>
+
+    <div class="ip-snippet">
+      <div class="app-icon-snippet-head">
+        <span>index.html</span>
+        <button class="text-button" type="button" data-copy-snippet disabled>{t.copy}</button>
+      </div>
+      <pre data-snippet></pre>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/app-icon';
+</script>

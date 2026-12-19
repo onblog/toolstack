@@ -1,0 +1,90 @@
+/* Map coordinate conversion. */
+
+.coord { display: grid; gap: .9rem; }
+
+.coord-bar { display: grid; grid-template-columns: minmax(12rem, 1fr) minmax(14rem, 1.4fr); gap: .7rem; }
+.coord-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .7rem; }
+
+.coord-field { display: grid; gap: .25rem; }
+.coord-field > span {
+  color: var(--muted);
+  font: 700 .68rem/1.4 var(--font-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.coord-field input,
+.coord-field select {
+  width: 100%;
+  padding: .45rem .55rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font: .86rem/1.4 var(--font-mono);
+}
+.coord-field input:focus-visible,
+.coord-field select:focus-visible { border-color: var(--accent); }
+
+.coord-samples { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.coord-samples-label { color: var(--muted); font: 700 .68rem/1.4 var(--font-mono); letter-spacing: .05em; text-transform: uppercase; }
+.coord-samples button {
+  padding: .3rem .6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--body);
+  font-size: .74rem;
+}
+.coord-samples button:hover { border-color: var(--accent); color: var(--accent); }
+
+.coord-error {
+  margin: 0;
+  padding: .5rem .65rem;
+  border-left: 3px solid var(--danger);
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--body);
+  font-size: .74rem;
+  line-height: 1.5;
+}
+
+.coord-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: .55rem; }
+
+.coord-card {
+  display: grid;
+  gap: .35rem;
+  padding: .7rem .8rem;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--surface);
+}
+/* The system the user typed into is the reference point, so it is marked. */
+.coord-card:has(code:not(:empty)):first-child { border-left-color: color-mix(in srgb, var(--accent) 45%, var(--line-strong)); }
+
+.coord-card-head { display: flex; align-items: baseline; gap: .5rem; }
+.coord-card-head strong { color: var(--text); font: 700 .88rem/1.3 var(--font-mono); }
+.coord-card-head span { flex: 1; color: var(--muted); font: .7rem/1.4 var(--font-mono); }
+.coord-card-head .text-button { flex-shrink: 0; font-size: .72rem; }
+
+.coord-card-note { margin: 0; color: var(--muted); font-size: .7rem; line-height: 1.5; }
+
+.coord-values {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .15rem .55rem;
+  align-items: baseline;
+}
+.coord-label { color: var(--muted); font: 700 .66rem/1.5 var(--font-mono); }
+.coord-values code {
+  color: var(--accent);
+  font: .84rem/1.5 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.coord-note { margin: 0; color: var(--body); font-size: .74rem; line-height: 1.6; }
+.coord-foot { margin: 0; padding-top: .6rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .7rem; line-height: 1.65; }
+
+@media (max-width: 720px) {
+  .coord-bar { grid-template-columns: minmax(0, 1fr); }
+}

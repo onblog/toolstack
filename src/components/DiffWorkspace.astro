@@ -1,0 +1,98 @@
+---
+/**
+ * JSON 对比 / 文本对比。
+ *
+ * 2026-10 重做：旧版是「两个框 + 一堆对照选项 + 底部差异清单 + 查看按钮」，要来回对照
+ * 才知道哪一行变了。现在按主流做法收敛成两个输入框 —— **边打边在行内染色**，删的行标红、
+ * 增的行标蓝，不需要点任何按钮。
+ *
+ * 两页共用这一个组件，因为交互完全一样，只有比较口径不同：
+ *   json-diff  比较前去掉行首尾空白（缩进不同不算改动），并校验两侧 JSON 是否合法
+ *   text-diff  严格按字符比较，不做任何归一化
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/diff.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+const mode = tool.slug === 'text-diff' ? 'text' : 'json';
+
+const samples: Record<'json' | 'text', { left: string; right: string }> = {
+  json: {
+    left: `{
+  "name": "Toolstack",
+  "version": 2,
+  "tags": ["json", "developer"],
+  "owner": { "login": "dev", "id": 7 }
+}`,
+    right: `{
+  "name": "Toolstack",
+  "version": 3,
+  "tags": ["json", "developer", "local"],
+  "owner": { "login": "dev", "id": 7 },
+  "free": true
+}`
+  },
+  text: {
+    left: `Toolstack is a set of developer tools.
+Everything runs in the browser.
+No file is uploaded.`,
+    right: `Toolstack is a set of browser tools.
+Everything runs locally in your browser, and no file leaves your device.
+No file is uploaded.`
+  }
+};
+const sample = samples[mode];
+---
+
+<section
+  class="df"
+  data-diff
+  data-mode={mode}
+  data-locale={locale}
+  data-sample-left={sample.left}
+  data-sample-right={sample.right}
+  aria-label={tool.title[locale]}
+>
+  <div class="df-bar">
+    <div class="df-legend">
+      <span class="df-chip" data-tone="removed">− {zh ? '删除' : 'Removed'}</span>
+      <span class="df-chip" data-tone="added">+ {zh ? '新增' : 'Added'}</span>
+      <span class="df-stat" data-stat></span>
+    </div>
+    <div class="df-actions">
+      <button class="wk-link df-sample" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link df-clear" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <div class="df-grid">
+    <div class="df-pane">
+      <div class="df-head">
+        <span>{zh ? '原始' : 'Original'}</span>
+        <span class="df-badge" data-badge="left" hidden></span>
+      </div>
+      <div class="df-body">
+        <div class="df-tints" aria-hidden="true"><div class="df-tints-inner" data-tints="left"></div></div>
+        <textarea class="df-input" data-side="left" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label={zh ? '原始内容' : 'Original'}></textarea>
+      </div>
+    </div>
+
+    <div class="df-pane">
+      <div class="df-head">
+        <span>{zh ? '修改后' : 'Changed'}</span>
+        <span class="df-badge" data-badge="right" hidden></span>
+      </div>
+      <div class="df-body">
+        <div class="df-tints" aria-hidden="true"><div class="df-tints-inner" data-tints="right"></div></div>
+        <textarea class="df-input" data-side="right" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label={zh ? '修改后内容' : 'Changed'}></textarea>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/diff';
+</script>

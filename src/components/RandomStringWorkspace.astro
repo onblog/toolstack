@@ -1,0 +1,82 @@
+---
+/**
+ * 随机字符串。
+ *
+ * 这是全站唯一**没有输入框**的工具：它只有参数和一个产物。所以布局是「参数条 + 一块
+ * 结果面板」，结果用大字等宽显示，点一下整串可复制，另给「再生成一次」。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/text-forms.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+---
+
+<section
+  class="sf rs wk"
+  data-tool-workspace
+  data-tool="random-string"
+  data-slug="random-string"
+  data-locale={locale}
+  aria-label={zh ? '随机字符串' : 'Random string'}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <label class="wk-field">{zh ? '长度' : 'Length'}
+        <input class="tool-length" type="number" min="4" max="512" value="32" aria-label={zh ? '长度' : 'Length'} />
+      </label>
+      <label class="wk-field rs-check">
+        <input class="include-symbols" type="checkbox" checked /> {zh ? '包含符号' : 'Include symbols'}
+      </label>
+      <button class="wk-btn wk-btn-active" type="button" data-action="0">{zh ? '再生成一次' : 'Regenerate'}</button>
+    </div>
+    <div class="wk-actions">
+      <span class="sf-note">{zh ? '由 crypto.getRandomValues 生成，不含易混淆字符 0O1lI' : 'From crypto.getRandomValues; 0O1lI excluded'}</span>
+    </div>
+  </div>
+
+  <div class="rs-board">
+    <textarea class="tool-output rs-out" readonly spellcheck="false" aria-label={zh ? '随机字符串' : 'Random string'}></textarea>
+    <div class="rs-foot">
+      <span class="rs-stat" data-stat>{zh ? '等待生成' : 'Waiting'}</span>
+      <button class="wk-link copy-output rs-copy" type="button">{t.copy}</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/tool-workspace';
+</script>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('.rs');
+  const output = root?.querySelector('.tool-output');
+  const stat = root?.querySelector('[data-stat]');
+  const length = root?.querySelector('.tool-length');
+  const symbols = root?.querySelector('.include-symbols');
+
+  const refresh = () => {
+    if (!stat) return;
+    const value = output?.value ?? '';
+    stat.textContent = value === ''
+      ? (zh ? '等待生成' : 'Waiting')
+      : (zh
+        ? `${value.length} 个字符${symbols?.checked ? '（含符号）' : ''}`
+        : `${value.length} characters${symbols?.checked ? ' (with symbols)' : ''}`);
+  };
+
+  root?.querySelectorAll('[data-action]').forEach((button) => {
+    button.addEventListener('click', () => window.setTimeout(refresh, 60));
+  });
+  // 改长度或符号后立刻重生成：这页没有「输入」，参数变了结果就该变。
+  [length, symbols].forEach((control) => {
+    control?.addEventListener('change', () => {
+      root?.querySelector('[data-action]')?.click();
+      window.setTimeout(refresh, 120);
+    });
+  });
+  window.setTimeout(refresh, 140);
+</script>

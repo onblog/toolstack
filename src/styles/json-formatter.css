@@ -1,0 +1,19 @@
+/* JSON 格式化页 —— 只保留这一页特有的部分：视口高度与窄屏折行。
+   工具条、窗格、状态栏都是全局的 .wk-* 基础件（src/styles/global.css）。 */
+
+/* 高度跟着视口走：页头 3.5rem + 面包屑 + 标题区 + 工具条 + 下方留一点余量。
+   `clamp` 的下限保证矮屏（笔记本 768px 高）也至少能看见 20rem 的编辑区。 */
+.jf-grid { height: clamp(20rem, calc(100dvh - 16rem), 46rem); }
+
+@media (max-width: 860px) {
+  .jf-grid { grid-template-columns: 1fr; height: auto; }
+  .jf .code-editor,
+  .jf .code-editor textarea { min-height: 14rem; }
+  /* 窄屏不横向滚动：长 JSON 一行上千字符，手机上必须折行才看得懂。
+     折行是「高亮层 + textarea」两层同时改，少改一层就会错位。 */
+  .jf .code-editor textarea,
+  .jf .code-editor-highlight {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}

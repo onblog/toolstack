@@ -1,0 +1,207 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import { localTimeZone, timeZoneChoices, timeZoneLabel } from '../lib/timestamp';
+import ToolIcon from './ToolIcon.astro';
+import '../styles/timestamp.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+
+const zones = timeZoneChoices().map((zone) => ({ id: zone, label: timeZoneLabel(zone, Date.now()) }));
+const local = localTimeZone();
+
+const text = {
+  now: zh ? '当前时间戳' : 'Current timestamp',
+  seconds: zh ? '秒' : 'Seconds',
+  milliseconds: zh ? '毫秒' : 'Milliseconds',
+  pause: zh ? '暂停' : 'Pause',
+  resume: zh ? '继续' : 'Resume',
+  epochToDate: zh ? '时间戳 → 日期时间' : 'Timestamp → date and time',
+  dateToEpoch: zh ? '日期时间 → 时间戳' : 'Date and time → timestamp',
+  batch: zh ? '批量转换' : 'Batch conversion',
+  timestamp: zh ? '时间戳' : 'Timestamp',
+  unit: zh ? '单位' : 'Unit',
+  timeZone: zh ? '时区' : 'Time zone',
+  dateTime: zh ? '日期时间' : 'Date and time',
+  fillNow: zh ? '填入当前' : 'Use current',
+  useNow: zh ? '使用当前时间' : 'Use current time',
+  convert: zh ? '转换' : 'Convert',
+  batchHint: zh
+    ? '每行一个时间戳，也支持空格、逗号或分号分隔。'
+    : 'One timestamp per line. Spaces, commas and semicolons also work.',
+  batchPlaceholder: '1790584534\n1790584535000\n1790584536',
+  batchEmpty: zh ? '没有可转换的时间戳。' : 'No timestamps to convert.',
+  batchInvalid: zh ? '无法解析：' : 'Could not parse: ',
+  batchCount: zh ? '条结果' : 'results',
+  notesTitle: zh ? '关于时间戳' : 'About timestamps',
+  snippetsTitle: zh ? '各语言获取当前时间戳' : 'Get the current timestamp in each language',
+  dstTitle: zh ? '夏令时与时区数据' : 'Daylight saving and time zone data'
+};
+
+const notes: Array<{ title: string; body: string }> = zh ? [
+  {
+    title: '时间戳是什么',
+    body: 'Unix 时间戳是从 1970 年 1 月 1 日 00:00:00 UTC 起经过的秒数，不计算闰秒。它表示一个绝对时刻，与时区无关；把它显示成「几点几分」时才需要时区。'
+  },
+  {
+    title: '秒还是毫秒',
+    body: '不同语言和数据库的精度不同：Unix 与多数后端接口用秒，JavaScript 的 Date.now()、Java 的 currentTimeMillis() 用毫秒。相差 1000 倍会让日期差出几十年，转换前先确认单位。'
+  }
+] : [
+  {
+    title: 'What a timestamp is',
+    body: 'A Unix timestamp counts the seconds since 1970-01-01 00:00:00 UTC, ignoring leap seconds. It describes an absolute instant and has no time zone; a time zone is only needed to render it as a clock reading.'
+  },
+  {
+    title: 'Seconds or milliseconds',
+    body: 'Precision differs between stacks: Unix tools and most HTTP APIs use seconds, while Date.now() in JavaScript and currentTimeMillis() in Java use milliseconds. The 1000x gap shifts dates by decades, so confirm the unit first.'
+  }
+];
+
+const snippets: Array<{ name: string; code: string }> = [
+  { name: 'JavaScript', code: 'Math.floor(Date.now() / 1000)' },
+  { name: 'TypeScript', code: 'Math.floor(new Date().getTime() / 1000)' },
+  { name: 'Python', code: 'import time\nint(time.time())' },
+  { name: 'Java', code: 'Instant.now().getEpochSecond()' },
+  { name: 'Go', code: 'time.Now().Unix()' },
+  { name: 'Rust', code: 'SystemTime::now()\n  .duration_since(UNIX_EPOCH)?\n  .as_secs()' },
+  { name: 'PHP', code: 'time()' },
+  { name: 'Ruby', code: 'Time.now.to_i' },
+  { name: 'C', code: '#include <time.h>\ntime_t now = time(NULL);' },
+  { name: 'C#', code: 'DateTimeOffset.UtcNow.ToUnixTimeSeconds()' },
+  { name: 'Swift', code: 'Int(Date().timeIntervalSince1970)' },
+  { name: 'Kotlin', code: 'System.currentTimeMillis() / 1000' },
+  { name: 'Shell', code: 'date +%s' },
+  { name: 'MySQL', code: 'SELECT UNIX_TIMESTAMP(NOW())' },
+  { name: 'SQLite', code: "SELECT strftime('%s', 'now')" },
+  { name: 'Lua', code: 'os.time()' }
+];
+
+const dstNote = zh
+  ? '时区偏移会随政令变化，而不是固定值。中国在 1986 至 1991 年实行过夏令时，因此那段历史时间在 Asia/Shanghai 下的偏移是 UTC+09:00。浏览器与运行时依赖各自的时区数据库（tzdata）修正这类规则，所以同一个时间戳在不同版本的 JDK 或不同系统上可能显示不同结果。本页使用浏览器的时区数据库计算。'
+  : 'Time zone offsets change by legislation rather than staying fixed. China observed daylight saving from 1986 to 1991, so historical instants in Asia/Shanghai have a UTC+09:00 offset. Browsers and runtimes rely on their own time zone database (tzdata) to apply such rules, which is why the same timestamp can render differently across JDK versions or operating systems. This page uses the time zone database built into your browser.';
+---
+
+<section class="timestamp" data-timestamp data-locale={locale}>
+
+  <div class="ts-now">
+    <div class="ts-now-head">
+      <span class="ts-now-label">{text.now}</span>
+      <div class="ts-unit-switch" role="group" aria-label={text.unit}>
+        <button type="button" data-now-unit="seconds" aria-pressed="true">{text.seconds}</button>
+        <button type="button" data-now-unit="milliseconds" aria-pressed="false">{text.milliseconds}</button>
+      </div>
+    </div>
+    <div class="ts-now-body">
+      <output class="ts-now-value" data-now-value>0</output>
+      <div class="ts-now-actions">
+        <button class="button-secondary ts-icon-button" type="button" data-now-toggle>
+          <span class="ts-toggle-icon" data-toggle="running"><ToolIcon name="pause" /></span>
+          <span class="ts-toggle-icon" data-toggle="paused" hidden><ToolIcon name="play" /></span>
+          <span data-now-toggle-label>{text.pause}</span>
+        </button>
+        <button class="button-secondary ts-icon-button" type="button" data-now-copy>
+          <ToolIcon name="copy" />
+          <span>{t.copy}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <section class="ts-panel">
+    <h3>{text.epochToDate}</h3>
+    <div class="ts-controls">
+      <label class="ts-field ts-field-wide">
+        <span>{text.timestamp}</span>
+        <input class="ts-input" data-epoch-input type="text" inputmode="numeric" spellcheck="false" autocomplete="off" value={String(Math.floor(Date.now() / 1000))} />
+      </label>
+      <label class="ts-field">
+        <span>{text.unit}</span>
+        <select data-epoch-unit>
+          <option value="seconds">{text.seconds}</option>
+          <option value="milliseconds">{text.milliseconds}</option>
+        </select>
+      </label>
+      <label class="ts-field">
+        <span>{text.timeZone}</span>
+        <select data-zone>{zones.map((zone) => <option value={zone.id} selected={zone.id === local}>{zone.label}</option>)}</select>
+      </label>
+      <div class="ts-buttons">
+        <button class="button-secondary" type="button" data-epoch-now>{text.fillNow}</button>
+        <button class="button-primary" type="button" data-epoch-convert>{text.convert}</button>
+      </div>
+    </div>
+    <div class="ts-results" data-epoch-results></div>
+    <p class="ts-error" data-epoch-error hidden></p>
+  </section>
+
+  <section class="ts-panel">
+    <h3>{text.dateToEpoch}</h3>
+    <div class="ts-controls">
+      <label class="ts-field ts-field-wide">
+        <span>{text.dateTime}</span>
+        <input class="ts-input" data-date-input type="text" spellcheck="false" autocomplete="off" />
+      </label>
+      <label class="ts-field">
+        <span>{text.timeZone}</span>
+        <select data-zone>{zones.map((zone) => <option value={zone.id} selected={zone.id === local}>{zone.label}</option>)}</select>
+      </label>
+      <div class="ts-buttons">
+        <button class="button-secondary" type="button" data-date-now>{text.useNow}</button>
+        <button class="button-primary" type="button" data-date-convert>{text.convert}</button>
+      </div>
+    </div>
+    <div class="ts-results" data-date-results></div>
+    <p class="ts-error" data-date-error hidden></p>
+  </section>
+
+  <section class="ts-panel">
+    <h3>{text.batch}</h3>
+    <div class="ts-controls">
+      <label class="ts-field">
+        <span>{text.unit}</span>
+        <select data-batch-unit>
+          <option value="seconds">{text.seconds}</option>
+          <option value="milliseconds">{text.milliseconds}</option>
+        </select>
+      </label>
+      <label class="ts-field">
+        <span>{text.timeZone}</span>
+        <select data-zone>{zones.map((zone) => <option value={zone.id} selected={zone.id === local}>{zone.label}</option>)}</select>
+      </label>
+      <div class="ts-buttons">
+        <button class="button-primary" type="button" data-batch-convert>{text.convert}</button>
+      </div>
+    </div>
+    <label class="ts-batch-field">
+      <span class="sr-only">{text.batch}</span>
+      <textarea class="ts-batch-input" data-batch-input rows="4" spellcheck="false" placeholder={text.batchPlaceholder}></textarea>
+    </label>
+    <p class="ts-hint">{text.batchHint}</p>
+    <div class="ts-batch-summary" data-batch-summary></div>
+    <div class="ts-batch-table-wrap" data-batch-results></div>
+  </section>
+
+  <section class="ts-notes">
+    <h2>{text.notesTitle}</h2>
+    {notes.map((note) => <div class="ts-note">
+      <h3>{note.title}</h3>
+      <p>{note.body}</p>
+    </div>)}
+    <h2>{text.snippetsTitle}</h2>
+    <div class="ts-snippets">
+      {snippets.map((snippet) => <figure class="ts-snippet">
+        <figcaption>{snippet.name}</figcaption>
+        <pre><code>{snippet.code}</code></pre>
+      </figure>)}
+    </div>
+    <h2>{text.dstTitle}</h2>
+    <p>{dstNote}</p>
+  </section>
+</section>
+
+<script>
+  import '../scripts/timestamp';
+</script>

@@ -1,0 +1,104 @@
+---
+/**
+ * 邮箱规范化。
+ *
+ * 规范化通常只动一小部分（去首尾空格、域名转小写），所以这页的重点不是「输出一个串」，
+ * 而是**原始 vs 规范化并排对比**，并明确说出改了什么 —— 否则用户看不出有没有变化。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/text-forms.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+
+const sample = '  Developer@Example.COM  ';
+---
+
+<section
+  class="sf en wk"
+  data-tool-workspace
+  data-tool="email-normalizer"
+  data-slug="email-normalizer"
+  data-locale={locale}
+  aria-label={zh ? '邮箱规范化' : 'Email normalizer'}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <button class="wk-btn wk-btn-active" type="button" data-action="0">{zh ? '规范化' : 'Normalize'}</button>
+      <span class="sf-note">{zh ? '只做安全变换：不改本地部分的大小写与点号' : 'Safe transforms only: local part keeps its case and dots'}</span>
+    </div>
+    <div class="wk-actions">
+      <button class="wk-link sf-sample" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link clear-tool" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <label class="sf-label" for="en-input">{zh ? '邮箱地址' : 'Email address'}</label>
+  <textarea id="en-input" class="tool-input sf-input" rows="1" spellcheck="false" autocomplete="off" data-sample={sample}>{sample}</textarea>
+
+  <div class="en-compare">
+    <div class="en-side">
+      <span class="sf-label">{zh ? '原始' : 'Original'}</span>
+      <p class="en-value" data-original></p>
+    </div>
+    <div class="en-arrow" aria-hidden="true">→</div>
+    <div class="en-side">
+      <span class="sf-label">{zh ? '规范化' : 'Normalized'}</span>
+      <p class="en-value en-normalized" data-normalized></p>
+    </div>
+  </div>
+
+  <p class="en-changes" data-changes></p>
+
+  <textarea class="tool-output sf-engine-output" aria-hidden="true" tabindex="-1" hidden></textarea>
+</section>
+
+<script>
+  import '../scripts/tool-workspace';
+</script>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('.en');
+  const input = root?.querySelector('.tool-input');
+  const engineOut = root?.querySelector('.sf-engine-output');
+  const original = root?.querySelector('[data-original]');
+  const normalized = root?.querySelector('[data-normalized]');
+  const changes = root?.querySelector('[data-changes]');
+
+  const render = () => {
+    const raw = input?.value ?? '';
+    const out = engineOut?.value ?? '';
+    const failed = out === '' || out.startsWith(zh ? '无法处理输入' : 'Could not process input');
+    if (original) original.textContent = raw === '' ? '—' : raw;
+    if (normalized) normalized.textContent = failed ? (zh ? '格式无效' : 'Invalid') : out;
+    if (normalized) normalized.dataset.tone = failed ? 'error' : 'ok';
+    if (!changes) return;
+    if (failed) {
+      changes.textContent = raw.trim() === '' ? '' : (zh ? '需要形如 name@example.com 的地址' : 'Needs an address like name@example.com');
+      return;
+    }
+    const trimmed = raw.trim() !== raw;
+    const domain = out.split('@')[1] !== raw.trim().split('@')[1];
+    const notes = [];
+    if (trimmed) notes.push(zh ? '去掉了首尾空格' : 'trimmed surrounding spaces');
+    if (domain) notes.push(zh ? '域名转成小写' : 'lowercased the domain');
+    changes.textContent = notes.length === 0
+      ? (zh ? '已经是规范形式，没有改动' : 'Already normalized — nothing changed')
+      : (zh ? `改动：${notes.join('、')}` : `Changed: ${notes.join(', ')}`);
+  };
+
+  root?.querySelectorAll('[data-action]').forEach((button) => {
+    button.addEventListener('click', () => window.setTimeout(render, 60));
+  });
+  root?.querySelector('.sf-sample')?.addEventListener('click', () => {
+    if (!input) return;
+    input.value = input.dataset.sample ?? '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    root?.querySelector('[data-action]')?.click();
+  });
+  root?.querySelector('.clear-tool')?.addEventListener('click', () => window.setTimeout(render, 40));
+  window.setTimeout(render, 140);
+</script>

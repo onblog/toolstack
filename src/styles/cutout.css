@@ -1,0 +1,121 @@
+/* Portrait cutout. */
+
+.cutout { display: grid; gap: 1rem; }
+
+.cutout-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: .45rem;
+  padding: .55rem .7rem;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  color: var(--body);
+  font-size: .74rem;
+  line-height: 1.55;
+}
+
+.cutout-drop {
+  display: grid;
+  gap: .35rem;
+  justify-items: center;
+  padding: 1.7rem 1rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--body);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease;
+}
+.cutout-drop:hover,
+.cutout-drop[data-dragging] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+.cutout-drop .tool-icon { width: 1.6rem; height: 1.6rem; color: var(--accent); }
+.cutout-drop strong { color: var(--text); font-size: .9rem; }
+.cutout-drop span { max-width: 34rem; color: var(--muted); font-size: .74rem; line-height: 1.55; }
+
+.cutout-error {
+  margin: 0;
+  padding: .5rem .65rem;
+  border-left: 3px solid var(--danger);
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--body);
+  font-size: .74rem;
+  line-height: 1.5;
+}
+
+.cutout-busy { display: flex; align-items: center; gap: .45rem; margin: 0; color: var(--muted); font-size: .76rem; }
+.cutout-spinner {
+  width: .78rem;
+  height: .78rem;
+  border: 2px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: cutout-spin .8s linear infinite;
+}
+@keyframes cutout-spin { to { transform: rotate(360deg); } }
+
+.cutout-workspace { display: grid; gap: 1rem; }
+
+.cutout-stage { display: grid; gap: .5rem; }
+/* Checkerboard so a transparent result reads as transparent rather than black. */
+.cutout-preview {
+  display: grid;
+  min-height: 14rem;
+  padding: .8rem;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background-color: var(--surface-soft);
+  background-image:
+    linear-gradient(45deg, color-mix(in srgb, var(--line) 45%, transparent) 25%, transparent 25%),
+    linear-gradient(-45deg, color-mix(in srgb, var(--line) 45%, transparent) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, color-mix(in srgb, var(--line) 45%, transparent) 75%),
+    linear-gradient(-45deg, transparent 75%, color-mix(in srgb, var(--line) 45%, transparent) 75%);
+  background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+  background-size: 18px 18px;
+}
+.cutout-preview img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(58vh, 520px);
+  border-radius: 6px;
+}
+
+.cutout-meta { margin: 0; color: var(--muted); font: 600 .72rem/1.4 var(--font-mono); overflow-wrap: anywhere; }
+.cutout-verdict { margin: 0; padding: .5rem .65rem; border-left: 3px solid #e0a020; border-radius: 0 6px 6px 0; background: color-mix(in srgb, #e0a020 10%, transparent); color: var(--body); font-size: .74rem; line-height: 1.5; }
+
+.cutout-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .7rem; }
+.cutout-field { display: grid; gap: .25rem; }
+.cutout-field > span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem;
+  color: var(--muted);
+  font: 700 .68rem/1.4 var(--font-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.cutout-field output { color: var(--accent); letter-spacing: 0; }
+.cutout-field input[type="range"] { width: 100%; accent-color: var(--accent); }
+.cutout-field input[type="color"] { width: 100%; height: 2rem; padding: 2px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.cutout-field input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.cutout-field input[type="color"]::-webkit-color-swatch { border: 1px solid var(--line-strong); border-radius: 4px; }
+
+.cutout-seg { display: flex; gap: .25rem; padding: .2rem; border: 1px solid var(--line); border-radius: 7px; background: var(--surface-soft); }
+.cutout-seg button { flex: 1; padding: .38rem .3rem; border: 0; border-radius: 5px; background: transparent; color: var(--body); font-size: .76rem; font-weight: 600; }
+.cutout-seg button:hover { color: var(--text); }
+.cutout-seg button.is-active {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--text);
+}
+
+.cutout-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.cutout-summary { margin-left: auto; color: var(--muted); font: 600 .72rem/1.4 var(--font-mono); }
+
+.cutout-foot { margin: 0; padding-top: .7rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .7rem; line-height: 1.65; }

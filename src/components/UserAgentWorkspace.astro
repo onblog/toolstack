@@ -1,0 +1,50 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import { SAMPLES } from '../lib/user-agent';
+import '../styles/special-tools.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+---
+
+<section class="sp" data-user-agent data-locale={locale}>
+  <div class="sp-panel">
+    <div class="sp-fields">
+      <label class="sp-field is-wide">
+        <span>{zh ? 'User-Agent 字符串' : 'User-Agent string'}</span>
+        <textarea class="sp-textarea" data-input spellcheck="false" placeholder={zh ? '粘贴一条 User-Agent…' : 'Paste a User-Agent…'}></textarea>
+      </label>
+    </div>
+
+    <div class="ua-samples">
+      <span>{zh ? '常见示例' : 'Samples'}</span>
+      <div data-samples>
+        {SAMPLES.map((sample) => (
+          <button type="button" class="ua-sample" data-sample={sample.value}>{sample.label}</button>
+        ))}
+      </div>
+    </div>
+
+    <div class="ua-verdict" data-verdict></div>
+
+    <div class="ce-table-wrap" data-table hidden>
+      <table class="ce-table">
+        <thead>
+          <tr>
+            <th scope="col">{zh ? '字段' : 'Field'}</th>
+            <th scope="col">{zh ? '值' : 'Value'}</th>
+          </tr>
+        </thead>
+        <tbody data-details></tbody>
+      </table>
+    </div>
+
+    <p class="sp-hint">{zh ? '先判断是否为爬虫；不是爬虫时再解析浏览器、内核与系统。' : 'Crawler check runs first; if it is not a bot, the browser, engine and system are parsed instead.'}</p>
+  </div>
+</section>
+
+<script>
+  import '../scripts/user-agent';
+</script>

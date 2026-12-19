@@ -1,0 +1,81 @@
+---
+import { tools, categories, type Locale } from '../data/tools';
+import { brands, copy, homePath, localeSwitchPath } from '../lib/i18n';
+import BrandMark from './BrandMark.astro';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+// 中英两版品牌名（英文页 Toolstack / 中文页 工具栈）—— 唯一来源在 lib/i18n.ts 的 brands
+const brand = brands[locale];
+const activePath = Astro.url.pathname;
+const otherLocale = locale === 'en' ? 'zh' : 'en';
+const otherPath = localeSwitchPath(activePath, otherLocale);
+const home = homePath(locale);
+// 页头导航只放 6 个高频分类；图像 / PDF 留给首页目录，避免页头挤成一排小字。
+const navCategories = ['json', 'encoding', 'text', 'developer', 'image', 'calculator'] as const;
+---
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href={home} aria-label={locale === 'zh' ? `${brand.brand}首页` : `${brand.brand} home`}>
+      <span class="brand-mark" aria-hidden="true"><BrandMark /></span>
+      <span>{brand.brandHead}<span>{brand.brandTail}</span></span>
+    </a>
+    <nav class="desktop-nav" aria-label="Primary navigation">
+      {navCategories.map((key) => <a href={`${home}#${key}`}>{categories[key][locale]}</a>)}
+    </nav>
+    <div class="header-actions">
+      <div class="header-search">
+        <label class="sr-only" for="tool-search">{t.search}</label>
+        <input id="tool-search" type="search" placeholder={t.searchHint} autocomplete="off" />
+        <div id="tool-search-results" class="search-results" hidden></div>
+      </div>
+      <a
+        class="language-link"
+        href={otherPath}
+        lang={otherLocale === 'zh' ? 'zh-CN' : 'en'}
+        hreflang={otherLocale === 'zh' ? 'zh-CN' : 'en'}
+        title={t.langLabel}
+      >{otherLocale === 'zh' ? '中文' : 'EN'}</a>
+      <button class="mobile-menu-button icon-button" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+    </div>
+  </div>
+  <nav class="mobile-nav" aria-label="Mobile navigation" hidden>
+    <a href={home}>{t.allTools}</a>
+    {Object.entries(categories).map(([key, label]) => <a href={`${home}#${key}`}>{label[locale]}</a>)}
+  </nav>
+</header>
+
+<script define:vars={{ tools, locale }}>
+  const mobileButton = document.querySelector('.mobile-menu-button');
+  const mobileNav = document.querySelector('.mobile-nav');
+  mobileButton?.addEventListener('click', () => {
+    if (!mobileNav) return;
+    const isOpen = mobileButton.getAttribute('aria-expanded') === 'true';
+    mobileNav.hidden = isOpen;
+    mobileButton.setAttribute('aria-expanded', String(!isOpen));
+  });
+  mobileNav?.addEventListener('click', () => {
+    mobileNav.hidden = true;
+    mobileButton?.setAttribute('aria-expanded', 'false');
+  });
+
+  const search = document.querySelector('#tool-search');
+  const results = document.querySelector('#tool-search-results');
+  const escapeHtml = (value) => value.replace(/[&<>'"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[character]);
+  search?.addEventListener('input', (event) => {
+    const term = event.target.value.trim().toLowerCase();
+    if (!term || !results) {
+      results?.setAttribute('hidden', '');
+      return;
+    }
+    const matches = tools.filter((tool) => [tool.title[locale], tool.description[locale], ...tool.keywords].join(' ').toLowerCase().includes(term)).slice(0, 6);
+    results.innerHTML = matches.length
+      ? matches.map((tool) => `<a href="/${locale}/${tool.slug}"><strong>${escapeHtml(tool.title[locale])}</strong><span>${escapeHtml(tool.description[locale])}</span></a>`).join('')
+      : `<p>${locale === 'zh' ? '没有匹配的工具。' : 'No matching tools.'}</p>`;
+    results.removeAttribute('hidden');
+  });
+  document.addEventListener('click', (event) => {
+    if (!document.querySelector('.header-search')?.contains(event.target)) results?.setAttribute('hidden', '');
+  });
+</script>

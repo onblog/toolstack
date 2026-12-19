@@ -1,0 +1,46 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/special-tools.css';
+import '../styles/crypto-tools.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+---
+
+<section class="sp" data-bcrypt data-locale={locale}>
+  <div class="sp-panel">
+    <div class="sp-fields">
+      <label class="sp-field is-wide">
+        <span>{zh ? '密码或哈希' : 'Password or hash'}</span>
+        <textarea class="sp-textarea" data-text spellcheck="false">Toolstack-2026!</textarea>
+      </label>
+      <label class="sp-field">
+        <span>{zh ? '计算轮数' : 'Cost rounds'}</span>
+        <select class="sp-select" data-rounds>
+          <option value="8">8（{zh ? '最快' : 'fastest'}）</option>
+          <option value="10" selected>10</option>
+          <option value="12">12（{zh ? '推荐' : 'recommended'}）</option>
+          <option value="14">14（{zh ? '较慢' : 'slow'}）</option>
+        </select>
+      </label>
+    </div>
+    <div class="sp-actions">
+      <button class="button-primary" type="button" data-hash>{zh ? '生成哈希' : 'Hash password'}</button>
+      <button class="button-secondary" type="button" data-verify>{zh ? '校验哈希' : 'Verify hash'}</button>
+      <button class="text-button" type="button" data-copy>{t.copy}</button>
+    </div>
+    <div class="sp-output is-scroll" data-output></div>
+    <p class="sp-hint">
+      {zh
+        ? '校验时把哈希粘贴到上方文本框（密码另起一行作为第二段）。哈希格式中的数字就是计算轮数。'
+        : 'To verify, paste the hash into the text box above and put the password on a second line. The number inside the hash is its cost.'}
+    </p>
+
+  </div>
+</section>
+
+<script>
+  import '../scripts/bcrypt';
+</script>

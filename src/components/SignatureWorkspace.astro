@@ -1,0 +1,72 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import ToolIcon from './ToolIcon.astro';
+import '../styles/image-tools.css';
+import '../styles/image-processing.css';
+import '../styles/signature.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+---
+
+<section class="img-tool" data-signature data-locale={locale}>
+
+  <div class="sig-split">
+    <div class="sig-pane">
+      <div class="sig-head">
+        <ToolIcon name="signature" />
+        <span>{zh ? '在下方签名' : 'Sign below'}</span>
+      </div>
+      <canvas class="sig-pad" data-pad></canvas>
+      <p class="sig-hint">{zh ? '支持鼠标、触屏与手写笔。笔迹只存在于这个页面里。' : 'Mouse, touch and stylus all work. Your strokes never leave this page.'}</p>
+    </div>
+
+    <div class="img-config">
+      <div class="ip-controls">
+        <label class="ip-control">
+          <span>{zh ? '笔粗细' : 'Stroke width'} <em data-width-value>3 px</em></span>
+          <input type="range" data-width min="1" max="12" step="1" value="3" />
+        </label>
+        <label class="ip-control">
+          <span>{zh ? '墨色' : 'Ink colour'}</span>
+          <input class="sp-input" type="color" data-color value="#101723" />
+        </label>
+        <label class="ip-control">
+          <span>{zh ? '底板' : 'Background'}</span>
+          <select class="sp-select" data-background>
+            <option value="transparent" selected>{zh ? '透明（推荐）' : 'Transparent (recommended)'}</option>
+            <option value="white">{zh ? '白色' : 'White'}</option>
+          </select>
+        </label>
+        <label class="sig-check">
+          <input type="checkbox" data-trim-white />
+          <span>{zh ? '去除纸张白底（用于拍照的签名）' : 'Clear the paper white (for photographed signatures)'}</span>
+        </label>
+      </div>
+
+      <div class="ip-summary" data-summary>
+        <div class="ip-summary-row"><span>{zh ? '状态' : 'Status'}</span><code>{zh ? '请在左侧签名' : 'Sign on the left'}</code></div>
+      </div>
+
+      <div class="sig-preview">
+        <span>{zh ? '导出预览' : 'Export preview'}</span>
+        <div class="sig-preview-frame">
+          <img data-preview alt={zh ? '签名导出预览' : 'Signature export preview'} hidden />
+          <em data-preview-empty>{zh ? '签完名后这里会显示导出效果' : 'Your export appears here'}</em>
+        </div>
+      </div>
+
+      <div class="img-actions">
+        <button class="button-primary" type="button" data-download disabled>{zh ? '下载签名 PNG' : 'Download PNG'}</button>
+        <button class="button-secondary" type="button" data-undo disabled>{zh ? '撤销上一笔' : 'Undo'}</button>
+        <button class="button-secondary" type="button" data-clear disabled>{zh ? '清空' : 'Clear'}</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/signature';
+</script>

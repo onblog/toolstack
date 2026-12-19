@@ -1,0 +1,97 @@
+---
+/**
+ * HTML 实体转义 / 反转义。双栏全高，底部附常用实体对照。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/encoding-tools.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+
+const plain = '<section title="Toolstack">Hello & welcome</section>';
+const encoded = '&lt;section title=&quot;Toolstack&quot;&gt;Hello &amp; welcome&lt;/section&gt;';
+const entities: Array<[string, string, string]> = [
+  ['<', '&lt;', zh ? '小于号' : 'Less than'],
+  ['>', '&gt;', zh ? '大于号' : 'Greater than'],
+  ['&', '&amp;', zh ? '和号' : 'Ampersand'],
+  ['"', '&quot;', zh ? '双引号' : 'Double quote'],
+  ["'", '&#39;', zh ? '单引号' : 'Apostrophe'],
+  ['\u00a0', '&nbsp;', zh ? '不换行空格' : 'No-break space'],
+  ['©', '&copy;', zh ? '版权符号' : 'Copyright']
+];
+---
+
+<section
+  class="conv he wk"
+  data-tool-workspace
+  data-tool="html-entities"
+  data-slug="html-entities"
+  data-locale={locale}
+  data-converter
+  data-names="原文|HTML 实体"
+  data-sample-0={plain}
+  data-sample-1={encoded}
+  aria-label={zh ? 'HTML 实体转义' : 'HTML entity encoder'}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <div class="wk-segment" role="group" aria-label={zh ? '转换方向' : 'Direction'}>
+        <button type="button" data-dir="0" aria-pressed="true">{zh ? '转义' : 'Escape'}</button>
+        <button type="button" data-dir="1" aria-pressed="false">{zh ? '反转义' : 'Unescape'}</button>
+      </div>
+      <button class="wk-btn wk-btn-active" type="button" data-action="0" data-run>{zh ? '转换' : 'Convert'}</button>
+    </div>
+    <div class="wk-actions">
+      <button class="wk-link conv-reset" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link clear-tool" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <div class="wk-grid et-grid">
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <span class="wk-pane-label" data-side="from">{zh ? '原文' : 'Text'}</span>
+      </div>
+      <div class="code-editor">
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea id="he-input" class="tool-input" spellcheck="false" autocapitalize="off" autocomplete="off">{plain}</textarea>
+        </div>
+      </div>
+      <div class="wk-pane-foot"><span data-stat="chars">0</span> {zh ? '字符' : 'chars'}</div>
+    </div>
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <span class="wk-pane-label" data-side="to">{zh ? 'HTML 实体' : 'Entities'}</span>
+        <button class="wk-link copy-output" type="button">{t.copy}</button>
+      </div>
+      <div class="code-editor">
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea id="he-output" class="tool-output" readonly spellcheck="false" aria-label={t.result}></textarea>
+        </div>
+      </div>
+      <div class="wk-pane-foot"><span class="wk-status" data-status="idle">{zh ? '等待转换' : 'Waiting'}</span></div>
+    </div>
+  </div>
+
+  <section class="et-table-wrap" aria-labelledby="he-table-title">
+    <h2 id="he-table-title">{zh ? '常用实体' : 'Common entities'}</h2>
+    <table class="et-table">
+      <thead><tr><th>{zh ? '字符' : 'Char'}</th><th>{zh ? '实体' : 'Entity'}</th><th>{zh ? '含义' : 'Meaning'}</th></tr></thead>
+      <tbody>
+        {entities.map(([char, entity, meaning]) => (
+          <tr><td><code>{char}</code></td><td><code>{entity}</code></td><td>{meaning}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+</section>
+
+<script>
+  import '../scripts/tool-workspace';
+  import '../scripts/converter';
+</script>

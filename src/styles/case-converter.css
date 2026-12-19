@@ -1,0 +1,58 @@
+/* 命名风格转换：上面输入，下面六行结果，每行自带复制。 */
+
+.cc { display: flex; min-height: 0; flex-direction: column; gap: .4rem; }
+.cc-note { color: var(--muted); font-size: .76rem; }
+.cc-input-label {
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 650;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.cc-input {
+  min-height: 7rem;
+  max-height: 12rem;
+  padding: .6rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  font: .86rem/1.7 var(--font-mono);
+  resize: vertical;
+}
+.cc-input:focus { border-color: var(--accent); outline: none; }
+
+.cc-rows { display: grid; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--line); gap: 1px; }
+.cc-row {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .6rem;
+  padding: .45rem .65rem;
+  background: var(--surface);
+}
+.cc-row-label { color: var(--muted); font: 650 .74rem/1.4 var(--font-mono); letter-spacing: .02em; }
+.cc-row-value {
+  min-width: 0;
+  overflow-x: auto;
+  padding: .1rem 0;
+  color: var(--text);
+  font: .86rem/1.5 var(--font-mono);
+  white-space: pre;
+}
+.cc-row-copy {
+  padding: .2rem .5rem;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface-soft);
+  color: var(--body);
+  font-size: .74rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cc-row-copy:hover { border-color: var(--accent); color: var(--accent); }
+
+@media (max-width: 700px) {
+  .cc-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .cc-row-label { grid-column: 1 / -1; }
+  .cc-note { display: none; }
+}

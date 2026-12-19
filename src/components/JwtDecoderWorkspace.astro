@@ -1,0 +1,114 @@
+---
+/**
+ * JWT 解析。
+ *
+ * 三段落（头部 / 载荷 / 签名）本来是一段拼接文本，这里拆成三块卡片，并额外把
+ * `iat` / `exp` / `nbf` 解析成可读时间与过期状态 —— 这才是「看一眼这个 token 还有效吗」
+ * 的真实诉求。签名只解码不校验，页面上必须写明这一点。
+ */
+import type { Locale, Tool } from '../data/tools';
+import '../styles/dev-tools.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+void tool;
+
+const sample = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0b29sc3RhY2siLCJyb2xlIjoiZGV2ZWxvcGVyIiwiaWF0IjoxNzAwMDAwMDAwLCJleHAiOjE3MDAwMDM2MDB9.c2lnbmF0dXJlLWhlcmU';
+---
+
+<section class="dx jw" data-jwt data-locale={locale} aria-label={zh ? 'JWT 解析' : 'JWT decoder'}>
+  <label class="dx-label" for="jw-input">Token</label>
+  <textarea id="jw-input" class="jw-input" spellcheck="false" autocomplete="off" data-sample={sample}>{sample}</textarea>
+  <p class="jw-error" data-error hidden></p>
+
+  <div class="jw-claims" data-claims></div>
+
+  <div class="jw-grid">
+    <section class="jw-card">
+      <div class="jw-card-head"><h2>{zh ? '头部' : 'Header'}</h2><button class="wk-link jw-copy" type="button" data-copy="header">{zh ? '复制' : 'Copy'}</button></div>
+      <pre class="jw-code" data-header></pre>
+    </section>
+    <section class="jw-card">
+      <div class="jw-card-head"><h2>{zh ? '载荷' : 'Payload'}</h2><button class="wk-link jw-copy" type="button" data-copy="payload">{zh ? '复制' : 'Copy'}</button></div>
+      <pre class="jw-code" data-payload></pre>
+    </section>
+    <section class="jw-card jw-card-signature">
+      <div class="jw-card-head"><h2>{zh ? '签名' : 'Signature'}</h2><span class="jw-flag">{zh ? '未校验' : 'Not verified'}</span></div>
+      <pre class="jw-code" data-signature></pre>
+      <p class="jw-note">{zh ? '只解码不校验：这里不验签，也不能证明这个 token 可信。' : 'Decoded, not verified: nothing here proves the token is trustworthy.'}</p>
+    </section>
+  </div>
+</section>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('[data-jwt]');
+  const input = root?.querySelector('.jw-input');
+  const header = root?.querySelector('[data-header]');
+  const payload = root?.querySelector('[data-payload]');
+  const signature = root?.querySelector('[data-signature]');
+  const claims = root?.querySelector('[data-claims]');
+  const error = root?.querySelector('[data-error]');
+
+  const decode = (segment) => {
+    const padded = segment.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(segment.length / 4) * 4, '=');
+    const binary = atob(padded);
+    const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  };
+
+  const when = (seconds) => new Date(seconds * 1000).toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC');
+
+  const render = () => {
+    const raw = (input?.value ?? '').trim();
+    const parts = raw.split('.');
+    const fail = (message) => {
+      if (error) { error.hidden = message === ''; error.textContent = message; }
+      if (header) header.textContent = '';
+      if (payload) payload.textContent = '';
+      if (signature) signature.textContent = '';
+      if (claims) claims.innerHTML = '';
+    };
+
+    if (raw === '') return fail('');
+    if (parts.length < 2) return fail(zh ? '这不是一个 JWT：至少需要「头部.载荷」两段' : 'Not a JWT: needs at least header.payload');
+
+    let head;
+    let body;
+    try {
+      head = JSON.parse(decode(parts[0]));
+      body = JSON.parse(decode(parts[1]));
+    } catch {
+      return fail(zh ? 'Base64URL 解码或 JSON 解析失败，请检查 token 是否完整' : 'Base64URL or JSON decoding failed — check that the token is complete');
+    }
+    fail('');
+
+    if (header) header.textContent = JSON.stringify(head, null, 2);
+    if (payload) payload.textContent = JSON.stringify(body, null, 2);
+    if (signature) signature.textContent = parts[2] ?? (zh ? '（无签名）' : '(none)');
+
+    const now = Math.floor(Date.now() / 1000);
+    const rows = [];
+    if (typeof body.exp === 'number') {
+      const expired = body.exp < now;
+      rows.push(`<span class="jw-claim" data-tone="${expired ? 'bad' : 'good'}">${expired ? (zh ? '已过期' : 'Expired') : (zh ? '有效期内' : 'Not expired')} · exp ${when(body.exp)}</span>`);
+    }
+    if (typeof body.iat === 'number') rows.push(`<span class="jw-claim">iat ${when(body.iat)}</span>`);
+    if (typeof body.nbf === 'number') rows.push(`<span class="jw-claim">nbf ${when(body.nbf)}</span>`);
+    if (typeof head.alg === 'string') rows.push(`<span class="jw-claim">alg ${head.alg}</span>`);
+    if (claims) claims.innerHTML = rows.join('');
+  };
+
+  root?.querySelectorAll('[data-copy]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const target = root?.querySelector(`[data-${button.dataset.copy}]`);
+      const value = target?.textContent ?? '';
+      if (value === '') return;
+      void navigator.clipboard.writeText(value).then(() => {
+        button.textContent = zh ? '已复制' : 'Copied';
+        window.setTimeout(() => { button.textContent = zh ? '复制' : 'Copy'; }, 1200);
+      });
+    });
+  });
+  input?.addEventListener('input', render);
+  render();
+</script>

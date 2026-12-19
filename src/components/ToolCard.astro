@@ -1,0 +1,20 @@
+---
+import type { Locale, Tool } from '../data/tools';
+import ToolIcon from './ToolIcon.astro';
+
+const { tool, locale, heading = 'h4' } = Astro.props as {
+  tool: Tool;
+  locale: Locale;
+  heading?: 'h3' | 'h4';
+};
+const Heading = heading;
+const path = `/${locale}/${tool.slug}`;
+---
+
+<a class="tool-card" href={path} data-category={tool.category} data-slug={tool.slug}>
+  <span class="tool-card-icon"><ToolIcon name={tool.icon} /></span>
+  <span class="tool-card-body">
+    <Heading class="tool-card-title">{tool.title[locale]}</Heading>
+    <span class="tool-card-desc">{tool.description[locale]}</span>
+  </span>
+</a>

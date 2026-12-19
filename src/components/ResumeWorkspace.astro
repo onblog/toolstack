@@ -1,0 +1,191 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import {
+  DEFAULT_RESUME_CONFIG,
+  SAMPLE_RESUME,
+  fontSizes,
+  lineHeights,
+  paragraphSpacings,
+  photoPresets,
+  resumeFontGroups,
+  resumeFonts,
+  resumeThemes,
+  titleColors
+} from '../lib/resume';
+import '../styles/resume.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+
+const config = DEFAULT_RESUME_CONFIG;
+const sizeOptions = fontSizes.map((size) => ({ value: size, label: `${size}px` }));
+---
+
+<section class="rs-tool" data-resume data-locale={locale}>
+
+  <div class="rs-config">
+    <label class="rs-field">
+      <span>{zh ? '字体' : 'Font'}</span>
+      <select data-config="fontId">
+        {resumeFontGroups.map((group) => (
+          <optgroup label={group.label[locale]}>
+            {resumeFonts
+              .filter((font) => font.scope === group.id)
+              .map((font) => (
+                <option value={font.id} selected={font.id === config.fontId}>{font.label[locale]}</option>
+              ))}
+          </optgroup>
+        ))}
+      </select>
+    </label>
+
+    <label class="rs-field">
+      <span>{zh ? '正文字号' : 'Body size'}</span>
+      <select data-config="globalFontSize">
+        {sizeOptions.map((option) => (
+          <option value={option.value} selected={option.value === config.globalFontSize}>{option.label}</option>
+        ))}
+      </select>
+    </label>
+
+    <label class="rs-field">
+      <span>H1</span>
+      <select data-config="h1FontSize">
+        {sizeOptions.map((option) => (
+          <option value={option.value} selected={option.value === config.h1FontSize}>{option.label}</option>
+        ))}
+      </select>
+    </label>
+
+    <label class="rs-field">
+      <span>H2</span>
+      <select data-config="h2FontSize">
+        {sizeOptions.map((option) => (
+          <option value={option.value} selected={option.value === config.h2FontSize}>{option.label}</option>
+        ))}
+      </select>
+    </label>
+
+    <label class="rs-field">
+      <span>H3</span>
+      <select data-config="h3FontSize">
+        {sizeOptions.map((option) => (
+          <option value={option.value} selected={option.value === config.h3FontSize}>{option.label}</option>
+        ))}
+      </select>
+    </label>
+
+    <label class="rs-field">
+      <span>{zh ? '行间距' : 'Line height'}</span>
+      <select data-config="lineHeight">
+        {lineHeights.map((value) => (
+          <option value={value} selected={value === config.lineHeight}>{value}</option>
+        ))}
+      </select>
+    </label>
+
+    <label class="rs-field">
+      <span>{zh ? '段距' : 'Paragraph gap'}</span>
+      <select data-config="paragraphSpacing">
+        {paragraphSpacings.map((value) => (
+          <option value={value} selected={value === config.paragraphSpacing}>{value}em</option>
+        ))}
+      </select>
+    </label>
+
+    <label class="rs-field">
+      <span>{zh ? '标题颜色' : 'Heading colour'}</span>
+      <select data-config="titleColorId">
+        {titleColors.map((color) => (
+          <option value={color.id} selected={color.id === config.titleColorId}>{color.label[locale]}</option>
+        ))}
+      </select>
+    </label>
+
+    <label class="rs-field">
+      <span>{zh ? '排版主题' : 'Theme'}</span>
+      <select data-config="themeId">
+        {resumeThemes.map((theme) => (
+          <option value={theme.id} selected={theme.id === config.themeId}>{theme.label[locale]}</option>
+        ))}
+      </select>
+    </label>
+
+    <div class="rs-photo-row">
+      <span class="rs-field-label">{zh ? '个人照片' : 'Photo'}</span>
+      <div class="rs-photo-controls">
+        <input type="file" accept="image/*" data-photo-file hidden />
+        <button class="button-secondary" type="button" data-photo-pick>{zh ? '选择照片' : 'Choose photo'}</button>
+        <button class="text-button" type="button" data-photo-clear hidden>{zh ? '移除' : 'Remove'}</button>
+
+        <label class="rs-inline">
+          <span>{zh ? '尺寸' : 'Size'}</span>
+          <select data-photo-preset>
+            {photoPresets.map((preset, index) => (
+              <option value={preset.id} selected={index === 0}>{preset.label[locale]}</option>
+            ))}
+            <option value="custom">{zh ? '自定义' : 'Custom'}</option>
+          </select>
+        </label>
+
+        <label class="rs-inline">
+          <span>{zh ? '宽' : 'W'}</span>
+          <input type="number" data-photo-width min="40" max="400" step="1" value="94" />
+        </label>
+
+        <label class="rs-inline">
+          <span>{zh ? '高' : 'H'}</span>
+          <input type="number" data-photo-height min="40" max="500" step="1" value="132" />
+        </label>
+
+        <label class="rs-inline">
+          <span>{zh ? '圆角' : 'Radius'}</span>
+          <input type="range" data-photo-radius min="0" max="120" step="1" value="2" />
+          <output data-photo-radius-out>2</output>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <p class="rs-note" data-note></p>
+
+  <div class="rs-toolbar">
+    <button class="button-primary" type="button" data-print>{zh ? '导出 PDF' : 'Export PDF'}</button>
+    <button class="button-secondary" type="button" data-export-html>{zh ? '导出 HTML' : 'Export HTML'}</button>
+    <button class="button-secondary" type="button" data-reset>{zh ? '恢复示例' : 'Reset to sample'}</button>
+    <span class="rs-stats" data-stats></span>
+  </div>
+
+
+  <p class="rs-hint" data-hint hidden></p>
+
+  <div class="rs-split">
+    <div class="rs-pane rs-editor-panel">
+      <p class="rs-pane-label">{zh ? 'Markdown 内容' : 'Markdown'}</p>
+      <textarea data-markdown spellcheck="false">{SAMPLE_RESUME}</textarea>
+    </div>
+
+    <div class="rs-pane rs-preview-panel">
+      <p class="rs-pane-label">{zh ? '预览' : 'Preview'} <span>A4 · 210 × 297 mm</span></p>
+      <div class="rs-scroll">
+        <div class="rs-paper">
+          <article class="rs-preview theme-default" data-preview></article>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  {/* 导出说明放在工作区**之后**：它是「点了之后要做什么」，挡在编辑器前面只是噪音 */}
+  <p class="rs-tip">
+    {zh
+      ? '点「导出 PDF」后在打印对话框里把目标选成「另存为 PDF」即可：纸张、15mm 边距与分页规则都已设好。如果导出的 PDF 每页出现日期、网址或右下角的页码，请在打印对话框的「更多设置」里取消勾选「页眉和页脚」—— 那是浏览器自带的，页面关不掉，但取消一次就会被浏览器记住。点「导出 HTML」会下载一个自带样式的单文件，方便存档或转发。'
+      : 'After clicking Export PDF, choose “Save as PDF” as the destination: paper size, the 15 mm margin and the page-break rules are already set. If the exported PDF shows the date, the URL or a page number in the corner, untick “Headers and footers” under “More settings” — that line belongs to the browser, not the page, and unticking it once is remembered. Export HTML downloads a single self-contained file you can archive or send on.'}
+  </p>
+</section>
+
+<script>
+  import '../scripts/resume';
+</script>

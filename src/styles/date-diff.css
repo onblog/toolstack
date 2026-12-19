@@ -1,0 +1,31 @@
+/* 日期差：主数字 + 统计卡。这一页不再沿用 .sp-output 的等宽预格式外观。
+   注意 white-space 必须重置 —— 否则模板字符串里的缩进会变成可见空白。 */
+[data-date-diff] .sp-output {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  white-space: normal;
+  font: inherit;
+  margin-top: .9rem;
+}
+
+.dd-hero { display: flex; align-items: baseline; gap: .45rem; }
+.dd-hero b {
+  color: var(--text);
+  font: 700 clamp(2.1rem, 5vw, 3rem)/1 var(--font-ui);
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+}
+.dd-hero span { color: var(--muted); font-size: .92rem; }
+
+.dd-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: .5rem;
+  margin-top: .8rem;
+}
+.dd-card { padding: .55rem .7rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.dd-card span { display: block; margin-bottom: .15rem; color: var(--muted); font-size: .72rem; }
+.dd-card b { color: var(--text); font: 650 .95rem/1.4 var(--font-mono); }
+
+.dd-range { margin: .7rem 0 0; color: var(--muted); font: .8rem var(--font-mono); }

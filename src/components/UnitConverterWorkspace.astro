@@ -1,0 +1,101 @@
+---
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import { referenceRows, unitCategories, unitCategoryOrder } from '../lib/units';
+import ToolIcon from './ToolIcon.astro';
+import '../styles/units.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const t = copy[locale];
+const zh = locale === 'zh';
+
+/**
+ * All eight unit families render on one page and the tabs switch between them
+ * client-side; only the first panel is visible on arrival. Rendering every panel
+ * up front (rather than building them in JS) keeps the markup server-rendered
+ * and means a tab switch is a visibility toggle rather than a re-render.
+ */
+const panels = unitCategoryOrder.map((id) => {
+  const category = unitCategories[id];
+  return { ...category, references: referenceRows(category, locale) };
+});
+const first = panels[0];
+// `tool` is unused here but kept in the props contract so the shell can render
+// every workspace the same way.
+void tool;
+---
+
+<section class="units" data-units data-category={first.id} data-locale={locale}>
+
+  <nav class="units-tabs" role="tablist" aria-label={zh ? '单位类别' : 'Unit categories'}>
+    {panels.map((panel, index) => (
+      <button
+        type="button"
+        role="tab"
+        id={`units-tab-${panel.id}`}
+        data-units-tab={panel.id}
+        aria-controls={`units-panel-${panel.id}`}
+        aria-selected={index === 0 ? 'true' : 'false'}
+        class:list={{ 'is-active': index === 0 }}
+      >
+        <ToolIcon name={panel.icon} />
+        {panel.short[locale]}
+      </button>
+    ))}
+  </nav>
+
+  {panels.map((panel, index) => (
+    <div
+      class="units-body"
+      id={`units-panel-${panel.id}`}
+      data-units-panel={panel.id}
+      role="tabpanel"
+      aria-labelledby={`units-tab-${panel.id}`}
+      hidden={index !== 0}
+    >
+      <div class="units-panel">
+        <div class="units-panel-head">
+          <p class="units-hint">
+            {zh ? '输入任意一个单位，其他单位会立即换算。' : 'Type into any unit and the others update instantly.'}
+          </p>
+          <button class="text-button units-clear" type="button" data-units-clear>
+            {zh ? '全部清零' : 'Clear all'}
+          </button>
+        </div>
+
+        <div class="units-grid" data-units-grid>
+          {panel.units.map((unit) => (
+            <div class="units-row" data-unit-row={unit.id}>
+              <label class="units-label" for={`unit-${panel.id}-${unit.id}`}>
+                <span class="units-name">{unit.name[locale]}</span>
+                <code class="units-symbol">{unit.symbol}</code>
+              </label>
+              <input
+                class="units-input"
+                id={`unit-${panel.id}-${unit.id}`}
+                data-unit={unit.id}
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="0"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <section class="units-reference">
+        <h2>{zh ? '常见换算' : 'Common conversions'}</h2>
+        <ul class="units-reference-list">
+          {panel.references.map((row) => <li>{row.text}</li>)}
+        </ul>
+        <p class="units-note">{panel.note[locale]}</p>
+      </section>
+    </div>
+  ))}
+</section>
+
+<script>
+  import '../scripts/units';
+</script>

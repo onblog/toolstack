@@ -1,0 +1,66 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import { availableYears, yearLabel } from '../lib/holiday';
+import '../styles/holiday.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+const currentYear = new Date().getUTCFullYear();
+const initialYear = availableYears.includes(currentYear) ? currentYear : availableYears[0];
+---
+
+<section class="holiday" data-holiday data-locale={locale}>
+  <!-- Unlike most tools here, this one fetches data. Saying so up front beats
+       showing the usual "runs locally" note and contradicting it. -->
+  <div class="holiday-notice">
+    <span aria-hidden="true">⌁</span>
+    {zh
+      ? '放假安排来自 holiday-cn 项目（每日自动抓取国务院公告），需要联网读取；你的查询不会带上任何个人信息。站内其它工具仍然只在浏览器本地运行。'
+      : 'Holiday data comes from the holiday-cn project, which scrapes the State Council’s announcements daily. That one request needs the network; nothing about you is sent. Every other tool here still runs locally.'}
+  </div>
+
+  <div class="holiday-bar">
+    <label class="holiday-field">
+      <span>{zh ? '年份' : 'Year'}</span>
+      <select data-holiday-year>
+        {availableYears.map((year) => (
+          <option value={year} selected={year === initialYear}>{yearLabel(year, zh)}</option>
+        ))}
+      </select>
+    </label>
+    <p class="holiday-stats" data-holiday-stats></p>
+  </div>
+
+  <p class="holiday-error" data-holiday-error hidden></p>
+  <p class="holiday-busy" data-holiday-busy hidden>
+    <span class="holiday-spinner" aria-hidden="true"></span>{zh ? '正在读取放假安排…' : 'Loading the schedule…'}
+  </p>
+
+  <div class="holiday-countdown" data-holiday-countdown hidden>
+    <span class="holiday-countdown-label" data-countdown-label></span>
+    <strong class="holiday-countdown-value" data-countdown-value></strong>
+    <span class="holiday-countdown-range" data-countdown-range></span>
+  </div>
+
+  <section class="holiday-block" data-holiday-groups-block hidden>
+    <h2>{zh ? '假期一览' : 'Holidays'}</h2>
+    <div class="holiday-groups" data-holiday-groups></div>
+  </section>
+
+  <section class="holiday-block" data-holiday-calendar-block hidden>
+    <h2>{zh ? '全年日历' : 'Full-year calendar'}</h2>
+    <div class="holiday-legend">
+      <span class="holiday-swatch" data-kind="off"></span>{zh ? '放假' : 'Day off'}
+      <span class="holiday-swatch" data-kind="work"></span>{zh ? '调休上班' : 'Make-up work day'}
+    </div>
+    <div class="holiday-months" data-holiday-months></div>
+  </section>
+
+  <p class="holiday-foot" data-holiday-source></p>
+</section>
+
+<script>
+  import '../scripts/holiday';
+</script>

@@ -1,0 +1,86 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import { DEFAULT_MODE, DEFAULT_SEPARATOR, SAMPLE_TEXT, pinyinModes, separators } from '../lib/pinyin';
+import '../styles/special-tools.css';
+import '../styles/pinyin.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+---
+
+<section class="sp" data-pinyin data-locale={locale}>
+  <div class="sp-panel">
+    <div class="sp-fields">
+      <label class="sp-field is-wide">
+        <span>{zh ? '中文文本' : 'Chinese text'}</span>
+        <textarea class="sp-textarea" data-input spellcheck="false" placeholder={zh ? '粘贴中文，拼音会实时生成…' : 'Paste Chinese text…'}>{SAMPLE_TEXT}</textarea>
+      </label>
+    </div>
+
+    <div class="py-modes" role="group" aria-label={zh ? '输出方式' : 'Output mode'}>
+      {pinyinModes.map((mode) => (
+        <button type="button" class="py-mode" data-mode={mode.id} aria-pressed={mode.id === DEFAULT_MODE}>
+          {mode.label[locale]}<em>{mode.sample}</em>
+        </button>
+      ))}
+    </div>
+
+    <div class="py-bar">
+      <label class="py-separator">
+        <span>{zh ? '分隔符' : 'Separator'}</span>
+        <select class="sp-select" data-separator>
+          {separators.map((entry) => (
+            <option value={entry.value} selected={entry.value === DEFAULT_SEPARATOR}>{entry.label[locale]}</option>
+          ))}
+        </select>
+      </label>
+      <div class="py-actions">
+        <button class="button-secondary" type="button" data-copy disabled>{zh ? '复制结果' : 'Copy'}</button>
+        <button class="text-button" type="button" data-clear>{zh ? '清空' : 'Clear'}</button>
+      </div>
+    </div>
+
+    <div class="py-output-head">
+      <span>{zh ? '拼音结果' : 'Pinyin'}</span>
+      <em data-status></em>
+    </div>
+    <pre class="py-output" data-output></pre>
+
+    <div class="py-detail-head">
+      <span>{zh ? '逐字对照' : 'Per character'}</span>
+      <label class="py-filter">
+        <input type="checkbox" data-only-polyphonic />
+        <span>{zh ? '只看多音字' : 'Polyphonic only'}</span>
+      </label>
+    </div>
+    <div class="ce-table-wrap">
+      <table class="ce-table">
+        <thead>
+          <tr>
+            <th scope="col">{zh ? '字' : 'Char'}</th>
+            <th scope="col">{zh ? '拼音' : 'Pinyin'}</th>
+            <th scope="col">{zh ? '声母' : 'Initial'}</th>
+            <th scope="col">{zh ? '韵母' : 'Final'}</th>
+            <th scope="col">{zh ? '声调' : 'Tone'}</th>
+            <th scope="col">{zh ? '首字母' : 'First'}</th>
+          </tr>
+        </thead>
+        <tbody data-rows></tbody>
+      </table>
+    </div>
+
+    <div class="ip-summary" data-summary></div>
+
+    <p class="sp-hint">
+      {zh
+        ? '多音字按上下文自动判定（如「重庆」chóng、「很重」zhòng），表中会标出哪些字有多重读音。转换库约 1 MB，首次输入时才下载。'
+        : 'Polyphonic characters are resolved from context (重庆 chóng vs 很重 zhòng) and marked in the table. The dictionary is about 1 MB and downloads on first use.'}
+    </p>
+  </div>
+</section>
+
+<script>
+  import '../scripts/pinyin';
+</script>

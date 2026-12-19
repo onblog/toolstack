@@ -1,0 +1,97 @@
+---
+/**
+ * .env 解析。
+ *
+ * 一个输入、三种输出（JSON / export / 排序），所以工具条上直接给三个并列按钮，
+ * 点哪个出哪个 —— 别再让用户先选下拉再点执行，那是两步。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/dev-tools.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+
+const sample = 'APP_NAME=Toolstack\nPORT=3000\nDEBUG=true\nDATABASE_URL="postgres://localhost/app"';
+---
+
+<section
+  class="conv ev wk"
+  data-tool-workspace
+  data-tool="env-parser"
+  data-slug="env-parser"
+  data-locale={locale}
+  aria-label={zh ? '.env 解析' : 'Env parser'}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <button class="wk-btn wk-btn-active" type="button" data-action="0">{zh ? '转 JSON' : 'To JSON'}</button>
+      <button class="wk-btn" type="button" data-action="1">{zh ? '转 export' : 'To export'}</button>
+      <button class="wk-btn" type="button" data-action="2">{zh ? '按键名排序' : 'Sort by key'}</button>
+      <span class="dx-note">{zh ? '注释与空行会被忽略' : 'Comments and blank lines are ignored'}</span>
+    </div>
+    <div class="wk-actions">
+      <button class="wk-link ev-sample" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link clear-tool" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <div class="wk-grid ev-grid">
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <label class="wk-pane-label" for="ev-input">.env</label>
+      </div>
+      <textarea id="ev-input" class="tool-input ev-input" spellcheck="false" autocomplete="off" data-sample={sample}>{sample}</textarea>
+      <div class="wk-pane-foot"><span data-stat="keys">0</span> {zh ? '个键' : 'keys'}</div>
+    </div>
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <span class="wk-pane-label">{t.result}</span>
+        <span class="ev-mode" data-mode>{zh ? 'JSON' : 'JSON'}</span>
+        <button class="wk-link copy-output" type="button">{t.copy}</button>
+      </div>
+      <textarea class="tool-output ev-input" readonly spellcheck="false" aria-label={t.result}></textarea>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/tool-workspace';
+</script>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('.ev');
+  const input = root?.querySelector('.tool-input');
+  const keys = root?.querySelector('[data-stat="keys"]');
+  const mode = root?.querySelector('[data-mode]');
+  const labels = zh ? ['JSON', 'export', '排序'] : ['JSON', 'export', 'sorted'];
+
+  const refresh = () => {
+    if (!input || !keys) return;
+    const count = input.value
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line !== '' && !line.startsWith('#') && line.includes('=')).length;
+    keys.textContent = String(count);
+  };
+
+  root?.querySelectorAll('[data-action]').forEach((button, index) => {
+    button.addEventListener('click', () => {
+      root.querySelectorAll('[data-action]').forEach((other) => other.classList.remove('wk-btn-active'));
+      button.classList.add('wk-btn-active');
+      if (mode) mode.textContent = labels[index] ?? '';
+      window.setTimeout(refresh, 60);
+    });
+  });
+  root?.querySelector('.ev-sample')?.addEventListener('click', () => {
+    if (!input) return;
+    input.value = input.dataset.sample ?? '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    root?.querySelector('[data-action]')?.click();
+  });
+  root?.querySelector('.clear-tool')?.addEventListener('click', () => window.setTimeout(refresh, 40));
+  input?.addEventListener('input', refresh);
+  refresh();
+</script>

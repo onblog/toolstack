@@ -1,0 +1,77 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import { DEFAULT_WHOIS_DOMAIN } from '../lib/whois';
+import '../styles/whois.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+---
+
+<section class="whois" data-whois data-locale={locale}>
+  <!-- This is the only tool on the site that talks to a third party, so the
+       usual "runs locally" note is replaced rather than shown alongside. -->
+  <div class="whois-notice">
+    <span aria-hidden="true">⌁</span>
+    {zh
+      ? '这个工具需要联网：查询会发送到 rdap.org（ICANN 的 RDAP 公共网关），它只能看到你查询的域名。站内其它工具仍然只在浏览器本地运行。'
+      : 'This one needs the network: the query goes to rdap.org (ICANN’s public RDAP gateway), which sees only the domain you look up. Every other tool here still runs locally.'}
+  </div>
+
+  <form class="whois-form" data-whois-form novalidate>
+    <label class="sr-only" for="whois-domain">{zh ? '域名' : 'Domain'}</label>
+    <input
+      id="whois-domain"
+      data-whois-input
+      type="text"
+      inputmode="url"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      placeholder="example.com"
+      value={DEFAULT_WHOIS_DOMAIN}
+    />
+    <button class="button-primary" type="submit" data-whois-submit>{zh ? '查询' : 'Look up'}</button>
+  </form>
+
+  <p class="whois-error" data-whois-error hidden></p>
+  <p class="whois-busy" data-whois-busy hidden>
+    <span class="whois-spinner" aria-hidden="true"></span>{zh ? '查询中…' : 'Looking up…'}
+  </p>
+
+  <div class="whois-result" data-whois-result hidden>
+    <div class="whois-head">
+      <h2 data-whois-domain></h2>
+      <span class="whois-badge" data-whois-badge></span>
+    </div>
+    <p class="whois-sub" data-whois-sub></p>
+
+    <dl class="whois-dates" data-whois-dates></dl>
+
+    <section class="whois-block" data-whois-entities-wrap hidden>
+      <h3>{zh ? '注册商与联系人' : 'Registrar and contacts'}</h3>
+      <dl class="whois-entities" data-whois-entities></dl>
+    </section>
+
+    <section class="whois-block" data-whois-ns-wrap hidden>
+      <h3>{zh ? '名称服务器' : 'Name servers'}</h3>
+      <ul class="whois-list" data-whois-ns></ul>
+    </section>
+
+    <section class="whois-block" data-whois-status-wrap hidden>
+      <h3>{zh ? '域名状态' : 'Domain status'}</h3>
+      <ul class="whois-status" data-whois-status></ul>
+    </section>
+
+    <details class="whois-raw" data-whois-raw-section>
+      <summary>{zh ? '原始 RDAP 数据' : 'Raw RDAP response'}</summary>
+      <pre data-whois-raw></pre>
+      <button class="text-button" type="button" data-whois-copy>{zh ? '复制 JSON' : 'Copy JSON'}</button>
+    </details>
+  </div>
+</section>
+
+<script>
+  import '../scripts/whois';
+</script>

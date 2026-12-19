@@ -1,0 +1,115 @@
+---
+/**
+ * 命名风格转换。
+ *
+ * 引擎一次给出六种写法，旧壳把它们当成一段文本塞进一个框里，用户得自己找到要的那行
+ * 再手工选中。现在每个写法独占一行、各带一个复制按钮 —— 这页真正的操作是「取其中一种」，
+ * 布局就该按六行来做。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/case-converter.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+
+const sample = 'tool stack online developer tools';
+const labels: Array<{ key: string; label: string }> = [
+  { key: 'camelCase', label: 'camelCase' },
+  { key: 'PascalCase', label: 'PascalCase' },
+  { key: 'snake_case', label: 'snake_case' },
+  { key: 'kebab-case', label: 'kebab-case' },
+  { key: 'CONSTANT_CASE', label: 'CONSTANT_CASE' },
+  { key: 'Title Case', label: 'Title Case' }
+];
+---
+
+<section
+  class="cc wk"
+  data-tool-workspace
+  data-tool="case-converter"
+  data-slug="case-converter"
+  data-locale={locale}
+  aria-label={zh ? '命名风格转换' : 'Case converter'}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <button class="wk-btn wk-btn-active" type="button" data-action="0">{zh ? '转换' : 'Convert'}</button>
+      <span class="cc-note">{zh ? '按空格、下划线、连字符和大小写切词' : 'Splits on spaces, underscores, hyphens and case changes'}</span>
+    </div>
+    <div class="wk-actions">
+      <button class="wk-link cc-sample" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link clear-tool" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <label class="cc-input-label" for="cc-input">{t.source}</label>
+  <textarea id="cc-input" class="tool-input cc-input" spellcheck="false" autocomplete="off" data-sample={sample}>{sample}</textarea>
+
+  <div class="cc-rows" data-rows>
+    {labels.map(({ key, label }) => (
+      <div class="cc-row" data-row={key}>
+        <span class="cc-row-label">{label}</span>
+        <code class="cc-row-value" data-value>{zh ? '待转换' : 'Not converted yet'}</code>
+        <button class="cc-row-copy" type="button" data-copy-row aria-label={`${t.copy} ${label}`}>{t.copy}</button>
+      </div>
+    ))}
+  </div>
+  {/* 引擎的输出去处：必须在 workspace 内部，它只在自己节点里找 .tool-output */}
+  <textarea class="tool-output cc-engine-output" aria-hidden="true" tabindex="-1" hidden></textarea>
+</section>
+
+
+<script>
+  import '../scripts/tool-workspace';
+</script>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('.cc');
+  const input = root?.querySelector('.tool-input');
+  const engineOut = document.querySelector('.cc-engine-output');
+  const rows = Array.from(root?.querySelectorAll('.cc-row') ?? []);
+
+  const render = () => {
+    const lines = (engineOut?.value ?? '').split('\n');
+    for (const row of rows) {
+      const key = row.dataset.row ?? '';
+      const line = lines.find((entry) => entry.startsWith(`${key}:`));
+      const value = row.querySelector('[data-value]');
+      if (!value) continue;
+      value.textContent = line ? line.slice(key.length + 1).trim() : '—';
+    }
+  };
+
+  root?.querySelectorAll('[data-copy-row]').forEach((button, index) => {
+    button.addEventListener('click', () => {
+      const value = rows[index]?.querySelector('[data-value]')?.textContent ?? '';
+      if (!value || value === '—') return;
+      void navigator.clipboard.writeText(value).then(() => {
+        button.textContent = zh ? '已复制' : 'Copied';
+        window.setTimeout(() => { button.textContent = zh ? '复制' : 'Copy'; }, 1400);
+      });
+    });
+  });
+
+  root?.querySelectorAll('[data-action]').forEach((button) => {
+    button.addEventListener('click', () => window.setTimeout(render, 60));
+  });
+  root?.querySelector('.cc-sample')?.addEventListener('click', () => {
+    if (!input) return;
+    input.value = input.dataset.sample ?? '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    root?.querySelector('[data-action]')?.click();
+  });
+  root?.querySelector('.clear-tool')?.addEventListener('click', () => {
+    window.setTimeout(() => {
+      rows.forEach((row) => {
+        const value = row.querySelector('[data-value]');
+        if (value) value.textContent = '—';
+      });
+    }, 40);
+  });
+  window.setTimeout(render, 120);
+</script>

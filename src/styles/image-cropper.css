@@ -1,0 +1,34 @@
+/* Draggable crop selection for the image cropper. */
+
+/* Both elements set `display`, which would otherwise defeat the hidden attribute. */
+.crop-stage[hidden], .img-canvas[hidden] { display: none; }
+
+.crop-stage { position: relative; display: inline-block; line-height: 0; overflow: hidden; border-radius: 7px; touch-action: none; }
+/* The selection dims everything outside of it with one oversized shadow, so no
+   four-panel overlay is needed; `overflow: hidden` on the stage clips it. */
+.crop-source { display: block; max-width: 100%; max-height: 58vh; }
+.crop-box { position: absolute; box-sizing: border-box; border: 1px solid rgba(255, 255, 255, .9); box-shadow: 0 0 0 9999px rgba(9, 13, 20, .62); cursor: move; }
+.crop-box[data-locked="true"] { border-color: var(--accent); }
+
+.crop-handle { position: absolute; width: .7rem; height: .7rem; border: 1px solid rgba(9, 13, 20, .55); border-radius: 2px; background: #fff; }
+.crop-handle[data-handle="nw"] { left: -.35rem; top: -.35rem; cursor: nwse-resize; }
+.crop-handle[data-handle="n"] { left: 50%; top: -.35rem; margin-left: -.35rem; cursor: ns-resize; }
+.crop-handle[data-handle="ne"] { right: -.35rem; top: -.35rem; cursor: nesw-resize; }
+.crop-handle[data-handle="e"] { right: -.35rem; top: 50%; margin-top: -.35rem; cursor: ew-resize; }
+.crop-handle[data-handle="se"] { right: -.35rem; bottom: -.35rem; cursor: nwse-resize; }
+.crop-handle[data-handle="s"] { left: 50%; bottom: -.35rem; margin-left: -.35rem; cursor: ns-resize; }
+.crop-handle[data-handle="sw"] { left: -.35rem; bottom: -.35rem; cursor: nesw-resize; }
+.crop-handle[data-handle="w"] { left: -.35rem; top: 50%; margin-top: -.35rem; cursor: ew-resize; }
+
+/* A locked ratio leaves one axis redundant, so the edge handles step aside. */
+.crop-box[data-locked="true"] .crop-handle[data-handle="n"],
+.crop-box[data-locked="true"] .crop-handle[data-handle="e"],
+.crop-box[data-locked="true"] .crop-handle[data-handle="s"],
+.crop-box[data-locked="true"] .crop-handle[data-handle="w"] { display: none; }
+
+.crop-ratios { display: flex; flex-wrap: wrap; gap: .3rem; }
+.crop-ratios button { padding: .24rem .5rem; border: 1px solid var(--line); border-radius: 5px; background: transparent; color: var(--muted); font: 600 .7rem var(--font-mono); }
+.crop-ratios button:hover { border-color: var(--accent); color: var(--text); }
+.crop-ratios button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+
+.crop-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }

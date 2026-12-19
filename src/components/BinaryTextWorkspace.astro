@@ -1,0 +1,81 @@
+---
+/**
+ * 文本 ↔ 二进制。
+ *
+ * 桌面左右两栏：宽屏下原文与二进制同时可见，对照更直接；窄屏（≤860px）自动落回上下。
+ * 二进制虽然有膨胀，但每个窗格自己折行/滚动，不会把整页撑宽。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/encoding-tools.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+
+const textSample = 'Toolstack';
+const binarySample = '01010100 01101111 01101111 01101100 01110011 01110100 01100001 01100011 01101011';
+---
+
+<section
+  class="conv bt wk"
+  data-tool-workspace
+  data-tool="text-to-binary"
+  data-slug="binary-text"
+  data-locale={locale}
+  data-converter
+  data-tabbed="1"
+  data-names="文本|二进制"
+  data-sample-0={textSample}
+  data-sample-1={binarySample}
+  aria-label={zh ? '文本与二进制互转' : 'Text and binary converter'}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <div class="wk-segment" role="group" aria-label={zh ? '转换方向' : 'Direction'}>
+        <button class="tool-tab" type="button" data-tab-id="text-to-binary" data-tab-engine="text-to-binary" data-tab-action="0" data-tab-default={textSample} aria-selected="true">{zh ? '文本转二进制' : 'Text → Binary'}</button>
+        <button class="tool-tab" type="button" data-tab-id="binary-to-text" data-tab-engine="text-to-binary" data-tab-action="1" data-tab-default={binarySample} aria-selected="false">{zh ? '二进制转文本' : 'Binary → Text'}</button>
+      </div>
+      <button class="wk-link conv-reconvert" type="button">{zh ? '重新转换' : 'Convert again'}</button>
+      <button class="wk-btn" type="button" data-action="0" data-run data-reconvert hidden aria-hidden="true" tabindex="-1"></button>
+    </div>
+    <div class="wk-actions">
+      <button class="wk-link conv-reset" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link clear-tool" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <div class="wk-grid et-grid">
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <span class="wk-pane-label" data-side="from">{zh ? '文本' : 'Text'}</span>
+      </div>
+      <div class="code-editor">
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea id="bt-input" class="tool-input" spellcheck="false" autocapitalize="off" autocomplete="off">{textSample}</textarea>
+        </div>
+      </div>
+      <div class="wk-pane-foot"><span data-stat="chars">0</span> {zh ? '字符' : 'chars'}</div>
+    </div>
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <span class="wk-pane-label" data-side="to">{zh ? '二进制' : 'Binary'}</span>
+        <button class="wk-link copy-output" type="button">{t.copy}</button>
+      </div>
+      <div class="code-editor">
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea id="bt-output" class="tool-output" readonly spellcheck="false" aria-label={t.result}></textarea>
+        </div>
+      </div>
+      <div class="wk-pane-foot"><span class="wk-status" data-status="idle">{zh ? '每 8 位一组，UTF-8' : '8 bits per group, UTF-8'}</span></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/tool-workspace';
+  import '../scripts/converter';
+</script>

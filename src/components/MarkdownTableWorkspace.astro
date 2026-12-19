@@ -1,0 +1,113 @@
+---
+/**
+ * CSV 行转 Markdown 表格。
+ *
+ * 源码与渲染结果都要看：对齐宽度只有渲染出来才判断得了对不对。所以上面两栏（原行 /
+ * 源码），下面一条**真实渲染的表格**。表格是从引擎输出里解析出来的，不另存一份逻辑。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/text-forms.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+
+const sample = 'name,category,free\nJSON Formatter,JSON,yes\nBase64,Encoding,yes';
+---
+
+<section
+  class="conv mt wk"
+  data-tool-workspace
+  data-tool="markdown-table"
+  data-slug="markdown-table"
+  data-locale={locale}
+  aria-label={zh ? 'Markdown 表格生成' : 'Markdown table'}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <button class="wk-btn wk-btn-active" type="button" data-action="0">{zh ? '生成表格' : 'Generate'}</button>
+      <span class="sf-note">{zh ? '每行一条记录，用逗号分列；第一行是表头' : 'One record per line, comma separated; first line is the header'}</span>
+    </div>
+    <div class="wk-actions">
+      <button class="wk-link sf-sample" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link clear-tool" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <div class="wk-grid mt-grid">
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <label class="wk-pane-label" for="mt-input">{zh ? '逗号分隔的行' : 'Comma separated rows'}</label>
+      </div>
+      <textarea id="mt-input" class="tool-input sf-input mt-input" spellcheck="false" autocomplete="off" data-sample={sample}>{sample}</textarea>
+    </div>
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <label class="wk-pane-label" for="mt-output">Markdown</label>
+        <button class="wk-link copy-output" type="button">{t.copy}</button>
+      </div>
+      <textarea id="mt-output" class="tool-output sf-input mt-input" readonly spellcheck="false" aria-label="Markdown"></textarea>
+      <div class="wk-pane-foot"><span class="wk-status" data-status>{zh ? '等待生成' : 'Waiting'}</span></div>
+    </div>
+  </div>
+
+  <section class="mt-preview" aria-labelledby="mt-preview-title">
+    <div class="mt-preview-head">
+      <h2 id="mt-preview-title">{zh ? '渲染结果' : 'Rendered'}</h2>
+      <span class="mt-shape" data-shape></span>
+    </div>
+    <div class="mt-table-wrap" data-table></div>
+  </section>
+</section>
+
+<script>
+  import '../scripts/tool-workspace';
+</script>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('.mt');
+  const output = root?.querySelector('.tool-output');
+  const tableBox = root?.querySelector('[data-table]');
+  const shape = root?.querySelector('[data-shape]');
+  const status = root?.querySelector('[data-status]');
+
+  const escapeHtml = (value) => String(value).replace(/[&<>'"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[c]);
+
+  const render = () => {
+    const raw = (output?.value ?? '').trim();
+    if (!tableBox) return;
+    if (raw === '') {
+      tableBox.innerHTML = `<p class="sf-empty">${zh ? '生成后显示渲染结果' : 'The rendered table appears here'}</p>`;
+      if (status) status.textContent = zh ? '等待生成' : 'Waiting';
+      if (shape) shape.textContent = '';
+      return;
+    }
+    const rows = raw
+      .split('\n')
+      .filter((line) => line.trim() !== '')
+      .map((line) => line.replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim()));
+    // 第二行是 Markdown 的分隔行（|---|---|），渲染时跳过
+    const header = rows[0] ?? [];
+    const body = rows.slice(2);
+    tableBox.innerHTML = `<table><thead><tr>${header.map((cell) => `<th>${escapeHtml(cell)}</th>`).join('')}</tr></thead><tbody>${body
+      .map((cells) => `<tr>${header.map((_, index) => `<td>${escapeHtml(cells[index] ?? '')}</td>`).join('')}</tr>`)
+      .join('')}</tbody></table>`;
+    if (shape) shape.textContent = zh ? `${header.length} 列 · ${body.length} 行` : `${header.length} cols · ${body.length} rows`;
+    if (status) status.textContent = zh ? `已生成 · ${header.length} 列` : `Done · ${header.length} cols`;
+  };
+
+  root?.querySelectorAll('[data-action]').forEach((button) => {
+    button.addEventListener('click', () => window.setTimeout(render, 60));
+  });
+  root?.querySelector('.sf-sample')?.addEventListener('click', () => {
+    const input = root?.querySelector('.tool-input');
+    if (!input) return;
+    input.value = input.dataset.sample ?? '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    root?.querySelector('[data-action]')?.click();
+  });
+  root?.querySelector('.clear-tool')?.addEventListener('click', () => window.setTimeout(render, 40));
+  window.setTimeout(render, 140);
+</script>

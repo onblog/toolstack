@@ -1,0 +1,102 @@
+/* Loan repayment calculator. */
+
+.loan { display: grid; gap: 1rem; }
+
+.loan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .6rem .9rem; }
+.loan-field { display: grid; gap: .25rem; }
+.loan-field > span {
+  color: var(--muted);
+  font: 700 .68rem/1.4 var(--font-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.loan-field input,
+.loan-field select {
+  width: 100%;
+  padding: .45rem .55rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font: .86rem/1.4 var(--font-mono);
+}
+.loan-field input:focus-visible,
+.loan-field select:focus-visible { border-color: var(--accent); }
+
+.loan-seg { display: flex; gap: .25rem; padding: .2rem; border: 1px solid var(--line); border-radius: 7px; background: var(--surface-soft); }
+.loan-seg button {
+  flex: 1;
+  padding: .4rem .3rem;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--body);
+  font-size: .78rem;
+  font-weight: 600;
+}
+.loan-seg button:hover { color: var(--text); }
+.loan-seg button.is-active {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--text);
+}
+
+.loan-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .5rem; }
+.loan-stat {
+  display: grid;
+  gap: .2rem;
+  padding: .6rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.loan-stat span { color: var(--muted); font: 700 .64rem/1.4 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; }
+.loan-stat strong { color: var(--text); font: 700 1rem/1.3 var(--font-mono); }
+.loan-stat:nth-child(2) strong { color: var(--accent); }
+
+.loan-block { display: grid; gap: .5rem; }
+.loan-block h2 {
+  margin: 0;
+  color: var(--muted);
+  font: 700 .68rem/1.4 var(--font-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.loan-compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .5rem; }
+.loan-option {
+  display: grid;
+  gap: .15rem;
+  padding: .6rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.loan-option span { color: var(--muted); font: 700 .66rem/1.4 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; }
+.loan-option strong { color: var(--text); font: 700 .95rem/1.3 var(--font-mono); }
+.loan-option em { color: var(--body); font: .74rem/1.4 var(--font-mono); font-style: normal; }
+/* The one currently driving the figures, and the one that costs less overall. */
+.loan-option[data-active] { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.loan-option[data-cheapest] strong { color: var(--accent); }
+.loan-option[data-active] span::after { content: ' ●'; color: var(--accent); }
+
+.loan-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+.loan-table { width: 100%; border-collapse: collapse; font: .76rem/1.5 var(--font-mono); }
+.loan-table th,
+.loan-table td { padding: .45rem .6rem; text-align: right; white-space: nowrap; }
+.loan-table th:first-child,
+.loan-table td:first-child { text-align: left; }
+.loan-table thead th {
+  position: sticky;
+  top: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-weight: 700;
+}
+.loan-table tbody tr + tr td { border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent); }
+.loan-table tbody tr:hover td { background: var(--surface-soft); }
+.loan-table-amount { color: var(--body); }
+
+.loan-note { margin: 0; color: var(--muted); font-size: .72rem; line-height: 1.6; }
+.loan-disclaimer { padding-top: .6rem; border-top: 1px solid var(--line); }

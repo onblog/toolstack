@@ -1,0 +1,115 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import ToolIcon from './ToolIcon.astro';
+import '../styles/image-tools.css';
+import '../styles/image-processing.css';
+import '../styles/image-cropper.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+
+// Corner handles always work; the edge handles are hidden while a ratio is locked,
+// because a locked ratio makes one of the two axes redundant.
+const handles = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
+
+// `value` is the width/height ratio; an empty string means free selection.
+const ratios = [
+  { id: 'free', label: zh ? '自由' : 'Free', value: '' },
+  { id: '1-1', label: '1:1', value: '1' },
+  { id: '4-3', label: '4:3', value: '1.333333' },
+  { id: '3-4', label: '3:4', value: '0.75' },
+  { id: '16-9', label: '16:9', value: '1.777778' },
+  { id: '9-16', label: '9:16', value: '0.5625' },
+  { id: '3-2', label: '3:2', value: '1.5' },
+  { id: '2-3', label: '2:3', value: '0.666667' }
+];
+---
+
+<section class="img-tool" data-image-cropper data-locale={locale}>
+
+  <label class="img-drop" data-drop>
+    <input type="file" accept="image/*" data-file hidden />
+    <ToolIcon name="crop" />
+    <strong>{zh ? '点击选择，或把图片拖到这里' : 'Click to choose, or drop an image here'}</strong>
+    <span>PNG · JPG · WebP · GIF</span>
+  </label>
+
+  <p class="img-error" data-error hidden></p>
+
+  <div class="img-split" data-result>
+    <div class="img-preview-pane">
+      <div class="img-canvas" data-placeholder>
+        <span class="img-placeholder"><ToolIcon name="crop" />{zh ? '上传图片后在这里拖动裁剪' : 'Your image appears here'}</span>
+      </div>
+      <div class="crop-stage" data-stage hidden>
+        <img class="crop-source" data-source alt="" />
+        <div class="crop-box" data-box data-locked="false">
+          {handles.map((handle) => <span class="crop-handle" data-handle={handle} />)}
+        </div>
+      </div>
+      <p class="img-caption" data-caption></p>
+    </div>
+
+    <div class="img-config">
+      <div class="ip-controls">
+        <div class="ip-control">
+          <span>{zh ? '宽高比' : 'Aspect ratio'}</span>
+          <div class="crop-ratios" role="group" aria-label={zh ? '宽高比' : 'Aspect ratio'}>
+            {ratios.map((ratio) => (
+              <button type="button" data-ratio={ratio.value} aria-pressed={ratio.id === 'free'}>{ratio.label}</button>
+            ))}
+          </div>
+        </div>
+
+        <div class="crop-fields">
+          <label class="ip-control">
+            <span>X</span>
+            <input class="sp-input" type="number" min="0" step="1" data-field="x" />
+          </label>
+          <label class="ip-control">
+            <span>Y</span>
+            <input class="sp-input" type="number" min="0" step="1" data-field="y" />
+          </label>
+          <label class="ip-control">
+            <span>{zh ? '宽' : 'W'}</span>
+            <input class="sp-input" type="number" min="16" step="1" data-field="width" />
+          </label>
+          <label class="ip-control">
+            <span>{zh ? '高' : 'H'}</span>
+            <input class="sp-input" type="number" min="16" step="1" data-field="height" />
+          </label>
+        </div>
+
+        <label class="ip-control">
+          <span>{zh ? '输出格式' : 'Output format'}</span>
+          <select class="sp-select" data-format>
+            <option value="image/png" selected>PNG</option>
+            <option value="image/jpeg">JPEG</option>
+            <option value="image/webp">WebP</option>
+          </select>
+        </label>
+
+        <label class="ip-control">
+          <span>{zh ? '质量' : 'Quality'} <em data-quality-value>92%</em></span>
+          <input type="range" data-quality min="10" max="100" step="2" value="92" />
+          <small class="ip-note" data-quality-note hidden></small>
+        </label>
+      </div>
+
+      <div class="ip-summary" data-summary>
+        <div class="ip-summary-row"><span>{zh ? '状态' : 'Status'}</span><code>{zh ? '等待上传图片' : 'Waiting for an image'}</code></div>
+      </div>
+
+      <div class="img-actions">
+        <button class="button-primary" type="button" data-download disabled>{zh ? '下载裁剪结果' : 'Download crop'}</button>
+        <button class="button-secondary" type="button" data-reset disabled>{zh ? '重置选区' : 'Reset'}</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/image-cropper';
+</script>

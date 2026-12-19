@@ -1,0 +1,26 @@
+---
+/**
+ * 工具页下方的正文区。
+ *
+ * 2026-10 收到最小：只留「关于 + 一句隐私说明」。
+ * 之前这里还有三步「怎么用」和三问「常见问题」，但它们是同一段套话复制到 110+ 个页面 ——
+ * 对任何一个具体工具都成立、也就等于什么都没说。真需要操作说明的地方，各页自己的
+ * 工具条和窗格标签已经写了。
+ *
+ * 保留这一段有两个理由：给搜索引擎与广告审核一点正文，以及明确「输入不上传」这条
+ * 用户真正关心的事实（评论区是唯一需要联网的部分）。
+ */
+import type { Locale, Tool } from '../data/tools';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const name = tool.title[locale];
+---
+
+<section class="tool-info prose" aria-labelledby="tool-info-title">
+  <h2 id="tool-info-title">{zh ? `关于${name}` : `About ${name}`}</h2>
+  <p>{tool.description[locale]}</p>
+  <p>{zh
+    ? '处理过程在你的浏览器里完成 —— 粘贴进来的内容不会发到服务器，也不需要注册或登录。'
+    : 'The work happens in your browser: what you paste is never sent to a server, and no account is needed.'}</p>
+</section>

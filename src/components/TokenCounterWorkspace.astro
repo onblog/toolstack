@@ -1,0 +1,81 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import { tokenModels } from '../lib/token-estimate';
+import '../styles/image-tools.css';
+import '../styles/image-processing.css';
+import '../styles/token-counter.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+
+const labels: Record<string, string> = {
+  'gpt-4o': 'GPT-4o',
+  'gpt-4o-mini': 'GPT-4o mini',
+  'gpt-4.1': 'GPT-4.1',
+  'gpt-4': 'GPT-4',
+  'gpt-3.5-turbo': 'GPT-3.5 Turbo',
+  'claude-sonnet': 'Claude Sonnet',
+  'gemini-2.0-flash': 'Gemini 2.0 Flash',
+  'llama-3': 'Llama 3 / Qwen'
+};
+const modelIds = Object.keys(tokenModels);
+---
+
+<section class="token-tool" data-token-counter data-locale={locale}>
+
+  <div class="token-split">
+    <div class="token-pane">
+      <div class="token-pane-head">
+        <span>{zh ? '待估算文本' : 'Text to measure'}</span>
+        <button class="text-button" type="button" data-sample>{zh ? '填入示例' : 'Sample'}</button>
+        <button class="text-button" type="button" data-clear>{zh ? '清空' : 'Clear'}</button>
+      </div>
+      <textarea class="token-input" data-input spellcheck="false" placeholder={zh ? '把要发给模型的提示词粘贴到这里…' : 'Paste the prompt you plan to send…'}></textarea>
+      <div class="token-stats" data-stats></div>
+    </div>
+
+    <div class="token-pane">
+      <label class="ip-control">
+        <span>{zh ? '目标模型' : 'Target model'}</span>
+        <select class="sp-select" data-model>
+          {modelIds.map((id) => <option value={id} selected={id === 'gpt-4o'}>{labels[id] ?? id}</option>)}
+        </select>
+      </label>
+
+      <div class="token-total">
+        <span>{zh ? '估算 token 数' : 'Estimated tokens'}</span>
+        <strong data-total>0</strong>
+        <em data-accuracy>±8%</em>
+      </div>
+
+      <p class="token-disclaimer" data-disclaimer></p>
+
+      <div class="token-window">
+        <div class="token-window-head">
+          <span>{zh ? '上下文窗口占用' : 'Context window used'}</span>
+          <code data-window-label>0 / 0</code>
+        </div>
+        <div class="token-bar"><i data-window-bar style="width:0%"></i></div>
+      </div>
+
+      <div class="token-cost">
+        <label class="ip-control">
+          <span>{zh ? '预期输出 token（可选）' : 'Expected output tokens (optional)'}</span>
+          <input class="sp-input" type="number" min="0" step="1" value="0" data-output-tokens />
+        </label>
+        <div class="ip-summary" data-cost></div>
+      </div>
+
+      <div class="token-compare">
+        <div class="token-pane-head"><span>{zh ? '各模型对照' : 'Across models'}</span></div>
+        <div class="ip-summary" data-compare></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/token-counter';
+</script>

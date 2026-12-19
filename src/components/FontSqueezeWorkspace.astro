@@ -1,0 +1,221 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import ToolIcon from './ToolIcon.astro';
+import '../styles/font-squeeze.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+---
+
+<section class="fs" data-font-squeeze data-locale={locale} data-category="encoding">
+
+  <div class="fs-layout">
+    <div class="fs-column fs-column--form">
+      <section class="fs-panel">
+        <div class="fs-panel-head">
+          <span class="fs-step">01</span>
+          <h2>{zh ? '选择字体' : 'Choose a font'}</h2>
+        </div>
+
+        <label class="fs-drop" data-drop>
+          <input
+            type="file"
+            accept=".ttf,.otf,.woff2,font/ttf,font/otf,font/woff2"
+            data-file
+            hidden
+          />
+          <ToolIcon name="scissors" />
+          <strong>{zh ? '点击选择，或把字体拖到这里' : 'Choose a font, or drop it here'}</strong>
+          <span>{zh ? '支持 ttf / otf / woff2（woff 请先转成 woff2）' : 'ttf / otf / woff2 (convert woff first)'}</span>
+        </label>
+
+        <div class="fs-file" data-file-card hidden>
+          <div class="fs-file-main">
+            <strong data-file-name>—</strong>
+            <span data-file-meta>—</span>
+          </div>
+          <button class="text-button" type="button" data-clear-file>{zh ? '移除' : 'Remove'}</button>
+        </div>
+
+        <button class="fs-sample" type="button" data-sample>
+          {zh ? '手边没有字体？用内置的 FontAwesome 图标字体试一下' : 'No font handy? Try the bundled FontAwesome icon font'}
+        </button>
+
+        <div class="fs-preview" data-preview hidden>
+          <span class="fs-label">{zh ? '字形预览' : 'Glyph preview'}</span>
+          <p class="fs-preview-text" data-preview-text>永和九年，岁在癸丑</p>
+        </div>
+      </section>
+
+      <section class="fs-panel">
+        <div class="fs-panel-head">
+          <span class="fs-step">02</span>
+          <h2>{zh ? '提供用到的文字' : 'Characters your page uses'}</h2>
+        </div>
+
+        <div class="fs-tabs" role="tablist" aria-label={zh ? '字符集来源' : 'Character source'}>
+          <button class="fs-tab" type="button" role="tab" aria-selected="true" data-tab="text">{zh ? '直接输入' : 'Paste text'}</button>
+          <button class="fs-tab" type="button" role="tab" aria-selected="false" data-tab="html">{zh ? '粘贴 HTML' : 'Paste HTML'}</button>
+          <button class="fs-tab" type="button" role="tab" aria-selected="false" data-tab="url">{zh ? '输入网址' : 'From URL'}</button>
+        </div>
+
+        <div data-panel="text">
+          <label class="sr-only" for="font-subset-text">{zh ? '页面上会出现的文字' : 'Text that appears on the page'}</label>
+          <textarea
+            id="font-subset-text"
+            class="fs-textarea"
+            data-text
+            rows="6"
+            spellcheck="false"
+            placeholder={zh ? '把页面上会出现的文字粘贴进来，例如标题、按钮、正文……' : 'Paste every string the page will show — headings, buttons, body text…'}
+          ></textarea>
+        </div>
+
+        <div data-panel="html" hidden>
+          <label class="sr-only" for="font-subset-html">{zh ? '页面 HTML 源码' : 'Page HTML source'}</label>
+          <textarea
+            id="font-subset-html"
+            class="fs-textarea"
+            data-html
+            rows="6"
+            spellcheck="false"
+            placeholder={zh ? '粘贴页面源码（或在浏览器里「查看源代码」后全选复制），会自动提取文本、placeholder、伪元素 content 与 alt / title。' : 'Paste the page source (View Source, then copy all). Text nodes, placeholders, pseudo-element content and alt / title are extracted.'}
+          ></textarea>
+          <button class="button-secondary fs-inline-action" type="button" data-extract>{zh ? '从 HTML 提取文字' : 'Extract text'}</button>
+        </div>
+
+        <div data-panel="url" hidden>
+          <div class="fs-url-row">
+            <label class="sr-only" for="font-subset-url">{zh ? '页面网址' : 'Page URL'}</label>
+            <input id="font-subset-url" class="fs-input" type="url" data-url placeholder="https://example.com" spellcheck="false" />
+            <button class="button-secondary" type="button" data-fetch>{zh ? '抓取' : 'Fetch'}</button>
+          </div>
+          <p class="fs-hint">
+            {zh
+              ? '浏览器同源策略会拦截多数站点的跨域读取；若失败，请改用「粘贴 HTML」。'
+              : 'Most sites block cross-origin reads, so this often fails — paste the HTML instead.'}
+          </p>
+        </div>
+
+        <div class="fs-stats">
+          <span><b data-stat-total>0</b> {zh ? '字符' : 'characters'}</span>
+          <span class="fs-dot" aria-hidden="true"></span>
+          <span>{zh ? '汉字' : 'CJK'} <b data-stat-cjk>0</b></span>
+          <span class="fs-dot" aria-hidden="true"></span>
+          <span>{zh ? '字母数字' : 'Latin'} <b data-stat-latin>0</b></span>
+          <span class="fs-dot" aria-hidden="true"></span>
+          <span>{zh ? '标点符号' : 'Punctuation'} <b data-stat-punct>0</b></span>
+        </div>
+      </section>
+
+      <section class="fs-panel">
+        <div class="fs-panel-head">
+          <span class="fs-step">03</span>
+          <h2>{zh ? '输出设置' : 'Output settings'}</h2>
+        </div>
+
+        <div class="fs-options">
+          <label class="fs-switch">
+            <input type="checkbox" data-woff2 checked />
+            <span class="fs-switch-track" aria-hidden="true"><span class="fs-switch-thumb"></span></span>
+            <span class="fs-switch-text">
+              <b>woff2</b>
+              <em>{zh ? '体积最小，现代浏览器首选' : 'Smallest file, the best default for modern browsers'}</em>
+            </span>
+          </label>
+          <label class="fs-switch">
+            <input type="checkbox" data-ttf checked />
+            <span class="fs-switch-track" aria-hidden="true"><span class="fs-switch-thumb"></span></span>
+            <span class="fs-switch-text">
+              <b>ttf</b>
+              <em>{zh ? '回退格式，便于二次编辑' : 'Fallback format, easier to edit later'}</em>
+            </span>
+          </label>
+          <label class="fs-switch">
+            <input type="checkbox" data-no-hinting />
+            <span class="fs-switch-track" aria-hidden="true"><span class="fs-switch-thumb"></span></span>
+            <span class="fs-switch-text">
+              <b>{zh ? '移除 hinting' : 'Drop hinting'}</b>
+              <em>{zh ? '可再省几个百分点' : 'Saves a few more percent'}</em>
+            </span>
+          </label>
+        </div>
+
+        <button class="button-primary fs-run" type="button" data-run disabled>{zh ? '开始裁剪' : 'Subset font'}</button>
+        <p class="fs-hint" data-run-hint>{zh ? '请先选择字体文件' : 'Choose a font file first'}</p>
+        <p class="fs-hint">
+          {zh
+            ? '首次裁剪会下载约 1.6 MB 的 WASM（harfbuzz + woff2 编码器），之后由浏览器缓存。'
+            : 'The first run downloads about 1.6 MB of WASM (harfbuzz + the woff2 encoder); later runs use the browser cache.'}
+        </p>
+      </section>
+    </div>
+
+    <div class="fs-column fs-column--result">
+      <section class="fs-panel fs-result">
+        {/* 结果不是第 4 步：它是左边 01–03 跑完之后的产出，编号会让栏目读成「04 在 01 旁边」 */}
+        <div class="fs-panel-head">
+          <h2>{zh ? '裁剪结果' : 'Result'}</h2>
+        </div>
+
+        <div class="fs-empty" data-empty>
+          <span class="fs-empty-glyph" aria-hidden="true">字</span>
+          <p>{zh ? '结果会显示在这里' : 'Your result appears here'}</p>
+          <small>{zh ? '上传字体、补充文字，然后点「开始裁剪」' : 'Choose a font, add characters, then run the subsetter'}</small>
+        </div>
+
+        <div class="fs-result-body" data-result hidden aria-live="polite">
+          <div class="fs-summary">
+            <div class="fs-saved">
+              <strong data-saved>—</strong>
+              <span>{zh ? '体积减少' : 'smaller'}</span>
+            </div>
+            <div class="fs-meta">
+              <b data-result-chars>—</b> {zh ? '字符 · 耗时' : 'characters ·'} <b data-result-time>—</b>
+            </div>
+          </div>
+
+          <div class="fs-bars" data-bars></div>
+          <div class="fs-downloads" data-downloads></div>
+
+          <details class="fs-css">
+            <summary>{zh ? '生成对应的 @font-face 代码' : 'The matching @font-face snippet'}</summary>
+            <pre data-css></pre>
+            <button class="text-button" type="button" data-copy-css>{zh ? '复制' : 'Copy'}</button>
+          </details>
+        </div>
+
+        <p class="fs-error" data-error hidden></p>
+      </section>
+
+      <section class="fs-notes">
+        <h2>{zh ? '它做了什么' : 'What it does'}</h2>
+        <ol>
+          <li>
+            <b>{zh ? '抓字' : 'Extract'}</b>{zh ? '：' : ':'}
+            {zh ? '解析页面文本节点、placeholder、伪元素 content 与 alt / title。' : 'reads text nodes, placeholders, pseudo-element content and alt / title.'}
+          </li>
+          <li>
+            <b>{zh ? '裁剪' : 'Subset'}</b>{zh ? '：' : ':'}
+            {zh ? 'harfbuzz 的 hb-subset 在 WASM 里按字符集重建字形表。' : 'harfbuzz hb-subset rebuilds the glyph tables from your character set in WASM.'}
+          </li>
+          <li>
+            <b>{zh ? '编码' : 'Encode'}</b>{zh ? '：' : ':'}
+            {zh ? 'woff2 由 woff2 的 WASM 编码器输出，不经过服务器。' : 'woff2 is produced by the woff2 WASM encoder, never by a server.'}
+          </li>
+        </ol>
+        <p class="fs-notes-foot">
+          {zh
+            ? '受浏览器同源策略限制，无法像 font-spider 的 PhantomJS 那样渲染后再抓字；JS 动态插入的文案请直接粘进字符集。示例字体 FontAwesome 4（SIL OFL 1.1 / MIT）。'
+            : 'Because of the same-origin policy this cannot render a page like font-spider’s PhantomJS did; paste text inserted by JavaScript directly. The sample font is FontAwesome 4 (SIL OFL 1.1 / MIT).'}
+        </p>
+      </section>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/font-squeeze';
+</script>

@@ -1,0 +1,29 @@
+/* 加密类工具（AES / bcrypt）：输入要有足够高度，输出要能一眼看到结果。
+   两页结构相同，所以共用一份；用 data 属性限定作用域，避免影响其他 .sp 页面。 */
+
+[data-aes] .sp-textarea,
+[data-bcrypt] .sp-textarea {
+  min-height: 9rem;
+  font: .86rem/1.7 var(--font-mono);
+}
+
+/* 结果块：等宽 + 可换行 + 复制友好。空的时候不占位（脚本会清空） */
+[data-aes] .sp-output,
+[data-bcrypt] .sp-output {
+  margin-top: .55rem;
+  min-height: 5.5rem;
+  padding: .7rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: .84rem/1.7 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+[data-aes] .sp-output:empty,
+[data-bcrypt] .sp-output:empty { display: none; }
+
+/* 说明放在结果之后：先给结果，再解释算法 */
+[data-aes] .sp-hint,
+[data-bcrypt] .sp-hint { margin: .5rem 0 0; }

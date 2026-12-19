@@ -1,0 +1,125 @@
+---
+/**
+ * ULID 与 MAC 地址生成。
+ *
+ * 两者都是「批量生成 + 逐条复制」，但值的语义不同：
+ *   ULID 前 10 个字符里编着毫秒时间戳 —— 把它解出来显示，用户才看得出「这批是按时间排序的」；
+ *   MAC 的第一字节设置本地管理位 —— 标出来，用户才知道这不是某个厂商的真实网卡。
+ * 所以共用一套清单骨架，值旁边各带一列自己的解释。
+ */
+import type { Locale, Tool } from '../data/tools';
+import '../styles/dev-tools.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+void tool;
+
+const isUlid = tool.slug === 'ulid-generator';
+const hint = isUlid
+  ? (zh ? 'Crockford Base32 · 26 字符 · 前 10 位是毫秒时间戳' : 'Crockford base32 · 26 chars · the first 10 hold a millisecond timestamp')
+  : (zh ? '首字节置本地管理位与单播位，不是真实厂商网卡' : 'First byte sets the locally-administered and unicast bits, so it is not a real vendor NIC');
+---
+
+<section class="dx gn" data-generator data-kind={isUlid ? 'ulid' : 'mac'} data-locale={locale} aria-label={tool.title[locale]}>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <label class="wk-field">{zh ? '数量' : 'Count'}
+        <select class="gn-count" aria-label={zh ? '生成数量' : 'How many'}>
+          <option value="1">1</option>
+          <option value="5">5</option>
+          <option value="10" selected>10</option>
+          <option value="25">25</option>
+        </select>
+      </label>
+      <button class="wk-btn wk-btn-active" type="button" data-generate>{zh ? '生成' : 'Generate'}</button>
+    </div>
+    <div class="wk-actions">
+      <span class="dx-note">{hint}</span>
+    </div>
+  </div>
+
+  <div class="uu-board">
+    <div class="uu-board-head">
+      <span>{isUlid ? 'ULID' : 'MAC'}</span>
+      <button class="wk-link gn-copy-all" type="button">{zh ? '全部复制' : 'Copy all'}</button>
+    </div>
+    <ol class="uu-list gn-list" data-list></ol>
+    <p class="uu-state" data-state></p>
+  </div>
+</section>
+
+<script define:vars={{ isUlid, zh }}>
+  const root = document.querySelector('[data-generator]');
+  const list = root?.querySelector('[data-list]');
+  const state = root?.querySelector('[data-state]');
+  const count = root?.querySelector('.gn-count');
+  let values = [];
+
+  const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+
+  const ulid = () => {
+    let timestamp = BigInt(Date.now());
+    let stamp = '';
+    for (let index = 0; index < 10; index += 1) {
+      stamp = ALPHABET[Number(timestamp & 31n)] + stamp;
+      timestamp >>= 5n;
+    }
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    let random = '';
+    for (let index = 0; index < 16; index += 1) random += ALPHABET[bytes[index] & 31];
+    return stamp + random;
+  };
+
+  /** ULID 前 10 个字符是 48 位毫秒时间戳，解出来给人看。 */
+  const ulidTime = (value) => {
+    let stamp = 0n;
+    for (const character of value.slice(0, 10)) stamp = (stamp << 5n) | BigInt(ALPHABET.indexOf(character));
+    const date = new Date(Number(stamp));
+    return date.toISOString().replace('T', ' ').replace(/\.\d{3}Z$/, '');
+  };
+
+  const mac = () => {
+    const bytes = crypto.getRandomValues(new Uint8Array(6));
+    bytes[0] = (bytes[0] | 2) & 254;
+    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0').toUpperCase()).join(':');
+  };
+
+  const paint = () => {
+    if (!list) return;
+    list.innerHTML = values
+      .map((value, index) => {
+        const note = isUlid ? ulidTime(value) : (zh ? '本地管理' : 'local');
+        return `<li class="uu-item"><span class="uu-index">${index + 1}</span><code class="uu-value">${value}</code><span class="gn-note">${note}</span><button class="uu-copy" type="button" data-copy-index="${index}">${zh ? '复制' : 'Copy'}</button></li>`;
+      })
+      .join('');
+    if (state) {
+      state.textContent = isUlid
+        ? (zh ? `${values.length} 个 · 同一毫秒内按生成顺序递增排列` : `${values.length} generated · sortable within the same millisecond`)
+        : (zh ? `${values.length} 个 · 每行都是本地管理地址` : `${values.length} generated · all locally administered`);
+    }
+    list.querySelectorAll('[data-copy-index]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const value = values[Number(button.dataset.copyIndex)] ?? '';
+        void navigator.clipboard.writeText(value).then(() => {
+          button.textContent = zh ? '已复制' : 'Copied';
+          window.setTimeout(() => { button.textContent = zh ? '复制' : 'Copy'; }, 1000);
+        });
+      });
+    });
+  };
+
+  const generate = () => {
+    const amount = Number(count?.value ?? '10');
+    values = Array.from({ length: amount }, () => (isUlid ? ulid() : mac()));
+    paint();
+  };
+
+  root?.querySelector('[data-generate]')?.addEventListener('click', generate);
+  count?.addEventListener('change', generate);
+  root?.querySelector('.gn-copy-all')?.addEventListener('click', () => {
+    if (values.length === 0) return;
+    void navigator.clipboard.writeText(values.join('\n'));
+    if (state) state.textContent = zh ? '已复制全部' : 'Copied all';
+  });
+  generate();
+</script>

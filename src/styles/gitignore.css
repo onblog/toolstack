@@ -1,0 +1,20 @@
+/* .gitignore generator: grouped dropdowns, chosen chips, then the file itself. */
+
+.gi-pickers { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .6rem; }
+
+.gi-chosen-row { display: flex; align-items: baseline; gap: .6rem; margin: .8rem 0 .2rem; flex-wrap: wrap; }
+.gi-chosen-label { color: var(--muted); font: 700 .68rem/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.gi-chosen { display: flex; flex-wrap: wrap; gap: .3rem; }
+.gi-chosen:empty::after { content: attr(data-empty); color: var(--muted); font-size: .74rem; }
+
+/* A chip is a button so it is keyboard reachable; the × hints that it removes. */
+.gi-chip { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .3rem .2rem .5rem; border: 1px solid var(--accent); border-radius: 999px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--text); font-size: .72rem; }
+.gi-chip:hover { border-color: var(--danger); }
+.gi-chip b { color: var(--muted); font-weight: 700; }
+
+.gi-output-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin: .9rem 0 .4rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+.gi-output-head > span { color: var(--muted); font: 700 .68rem/1.4 var(--font-mono); letter-spacing: .06em; }
+.gi-output-actions { display: flex; align-items: center; gap: .4rem; }
+
+.gi-output { max-height: 26rem; margin: 0; overflow: auto; padding: .8rem .85rem; border: 1px solid var(--line); border-radius: 7px; background: var(--canvas); color: var(--text); font: .78rem/1.7 var(--font-mono); white-space: pre; }
+.gi-output:empty::before { content: attr(data-empty); color: var(--muted); }

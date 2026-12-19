@@ -1,0 +1,18 @@
+/* URL 编解码：与 Base64 同形（双栏全高），只是文案与结果侧提示不同。 */
+
+.ue { display: flex; min-height: 0; flex-direction: column; gap: .55rem; }
+.ue-note { color: var(--muted); font-size: .76rem; }
+.ue-grid { height: clamp(18rem, calc(100dvh - 15.5rem), 42rem); }
+
+.ue .code-editor textarea,
+.ue .code-editor-highlight {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 860px) {
+  .ue-grid { grid-template-columns: 1fr; height: auto; }
+  .ue .code-editor,
+  .ue .code-editor textarea { min-height: 12rem; }
+  .ue-note { display: none; }
+}

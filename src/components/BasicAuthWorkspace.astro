@@ -1,0 +1,92 @@
+---
+/**
+ * HTTP Basic Auth 请求头生成。
+ *
+ * 这页不适合「一坨输入 → 一坨输出」：用户名和密码是两个语义不同的字段，粘在一起
+ * 再让用户自己敲冒号是多余的一步。所以它是一个两字段表单 + 一行可复制的请求头，
+ * 并且明说 Base64 不是加密 —— 这句话比工具本身更重要。
+ */
+import type { Locale, Tool } from '../data/tools';
+import '../styles/basic-auth.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+void tool;
+---
+
+<section class="ba" data-basic-auth data-locale={locale} aria-label="Basic Auth">
+  <div class="ba-form">
+    <label class="ba-field">
+      <span>{zh ? '用户名' : 'Username'}</span>
+      <input class="ba-input" data-user type="text" value="developer" autocomplete="off" spellcheck="false" />
+    </label>
+    <label class="ba-field">
+      <span>{zh ? '密码' : 'Password'}</span>
+      <span class="ba-password">
+        <input class="ba-input" data-pass type="password" value="secret" autocomplete="off" spellcheck="false" />
+        <button class="wk-link" type="button" data-toggle-pass aria-label={zh ? '显示密码' : 'Show password'}>{zh ? '显示' : 'Show'}</button>
+      </span>
+    </label>
+  </div>
+
+  <div class="ba-result">
+    <div class="ba-result-head">
+      <span>{zh ? 'Authorization 请求头' : 'Authorization header'}</span>
+      <button class="wk-link" type="button" data-copy-header>{zh ? '复制' : 'Copy'}</button>
+    </div>
+    <output class="ba-header" data-header></output>
+    <p class="ba-state" data-state></p>
+  </div>
+
+  <p class="ba-warn">
+    {zh
+      ? 'Base64 只是编码，不是加密：任何人都能把它还原成「用户名:密码」。只在 HTTPS 下使用，别把它提交进仓库。'
+      : 'Base64 is encoding, not encryption — anyone can decode it back to "user:password". Use it over HTTPS only, and never commit it.'}
+  </p>
+</section>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('[data-basic-auth]');
+  const user = root?.querySelector('[data-user]');
+  const pass = root?.querySelector('[data-pass]');
+  const header = root?.querySelector('[data-header]');
+  const state = root?.querySelector('[data-state]');
+  const toggle = root?.querySelector('[data-toggle-pass]');
+
+  /** RFC 7617 建议按 UTF-8 编码凭据；btoa 只吃 Latin-1，所以先过 TextEncoder。 */
+  const base64 = (text) => {
+    const bytes = new TextEncoder().encode(text);
+    let binary = '';
+    for (const byte of bytes) binary += String.fromCharCode(byte);
+    return btoa(binary);
+  };
+
+  const render = () => {
+    const name = user?.value ?? '';
+    const secret = pass?.value ?? '';
+    const empty = name === '' && secret === '';
+    if (header) header.textContent = empty ? '' : `Authorization: Basic ${base64(`${name}:${secret}`)}`;
+    if (state) {
+      state.textContent = empty
+        ? (zh ? '填入用户名与密码后自动生成' : 'Fill both fields to generate the header')
+        : (zh ? `${name.length} 字用户名 · 凭据共 ${name.length + secret.length + 1} 字节` : `${name.length}-char user · ${name.length + secret.length + 1} bytes of credentials`);
+    }
+  };
+
+  user?.addEventListener('input', render);
+  pass?.addEventListener('input', render);
+  toggle?.addEventListener('click', () => {
+    if (!pass) return;
+    const revealed = pass.type === 'text';
+    pass.type = revealed ? 'password' : 'text';
+    toggle.textContent = revealed ? (zh ? '显示' : 'Show') : (zh ? '隐藏' : 'Hide');
+  });
+  root?.querySelector('[data-copy-header]')?.addEventListener('click', () => {
+    const value = header?.textContent ?? '';
+    if (value === '') return;
+    void navigator.clipboard.writeText(value).then(() => {
+      if (state) state.textContent = zh ? '已复制到剪贴板' : 'Copied to clipboard';
+    });
+  });
+  render();
+</script>

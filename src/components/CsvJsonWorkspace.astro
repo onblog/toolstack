@@ -1,0 +1,160 @@
+---
+/**
+ * CSV ↔ JSON 互转。
+ *
+ * 与其他转换页的区别：CSV 是**表格**，光看逗号文本判断不出列对不对，所以编辑器
+ * 下方常驻一个「前 6 行预览」表格。这是这五页里唯一一个需要第三种视图的页面。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/converters.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+
+const jsonSample = '[{"name":"Toolstack","category":"Toolbox"},{"name":"JSON Formatter","category":"JSON"}]';
+const csvSample = 'name,category\nToolstack,Toolbox\nJSON Formatter,JSON';
+---
+
+<section
+  class="conv cj wk"
+  data-tool-workspace
+  data-tool="json-to-csv"
+  data-slug="csv-json"
+  data-locale={locale}
+  data-converter
+  data-tabbed="1"
+  data-names="JSON|CSV"
+  data-sample-0={jsonSample}
+  data-sample-1={csvSample}
+  aria-label={zh ? 'CSV 与 JSON 互转' : 'CSV and JSON converter'}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <div class="wk-segment" role="group" aria-label={zh ? '转换方向' : 'Direction'}>
+        <button class="tool-tab" type="button" data-tab-id="json-to-csv" data-tab-engine="json-to-csv" data-tab-action="0" data-tab-default={jsonSample} aria-selected="true">JSON → CSV</button>
+        <button class="tool-tab" type="button" data-tab-id="csv-to-json" data-tab-engine="csv-to-json" data-tab-action="0" data-tab-default={csvSample} aria-selected="false">CSV → JSON</button>
+      </div>
+      <button class="wk-link conv-reconvert" type="button">{zh ? '重新转换' : 'Convert again'}</button>
+      <button class="wk-btn" type="button" data-action="0" data-run data-reconvert hidden aria-hidden="true" tabindex="-1"></button>
+    </div>
+    <div class="wk-actions">
+      <button class="wk-link conv-reset" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link clear-tool" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <div class="wk-grid conv-grid cj-grid">
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <span class="wk-pane-label" data-side="from">JSON</span>
+      </div>
+      <div class="code-editor">
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea id="cj-input" class="tool-input" spellcheck="false" autocapitalize="off" autocomplete="off">{jsonSample}</textarea>
+        </div>
+      </div>
+      <div class="wk-pane-foot"><span data-stat="chars">0</span> {zh ? '字符' : 'chars'}</div>
+    </div>
+
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <span class="wk-pane-label" data-side="to">CSV</span>
+        <button class="wk-link copy-output" type="button">{t.copy}</button>
+      </div>
+      <div class="code-editor">
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea id="cj-output" class="tool-output" readonly spellcheck="false" aria-label={t.result}></textarea>
+        </div>
+      </div>
+      <div class="wk-pane-foot">
+        <span class="wk-status" data-status="idle">{zh ? 'JSON 的键会成为 CSV 表头' : 'JSON keys become the CSV header'}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="cj-preview" data-preview hidden>
+    <div class="cj-preview-head">
+      <span>{zh ? '预览（前 6 行）' : 'Preview (first 6 rows)'}</span>
+      <span class="cj-preview-count" data-preview-count></span>
+    </div>
+    <div class="cj-preview-body"></div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/tool-workspace';
+  import '../scripts/converter';
+</script>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('.cj');
+  const input = root?.querySelector('.tool-input');
+  const output = root?.querySelector('.tool-output');
+  const preview = root?.querySelector('[data-preview]');
+  const body = preview?.querySelector('.cj-preview-body');
+  const count = root?.querySelector('[data-preview-count]');
+  const reconvert = root?.querySelector('.conv-reconvert');
+
+  const escapeHtml = (value) => value.replace(/[&<>'"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[c]);
+
+  /** 只为了画预览，不追求完整 CSV 规范：处理双引号包裹与逗号即可。 */
+  const parseCsv = (text, limit) => {
+    const rows = [];
+    let row = [];
+    let cell = '';
+    let quoted = false;
+    for (let i = 0; i < text.length && rows.length < limit; i += 1) {
+      const char = text[i];
+      if (quoted) {
+        if (char === '"' && text[i + 1] === '"') { cell += '"'; i += 1; }
+        else if (char === '"') quoted = false;
+        else cell += char;
+      } else if (char === '"') quoted = true;
+      else if (char === ',') { row.push(cell); cell = ''; }
+      else if (char === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+      else if (char !== '\r') cell += char;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  };
+
+  const renderPreview = () => {
+    if (!preview || !body) return;
+    const csv = (output?.value ?? '').trim();
+    // 只在这两种情况下画表：CSV 是输出，或者 CSV 是输入（此时未转换也能预看）。
+    const source = csv.includes('\n') || (csv.includes(',') && !csv.startsWith('[')) ? csv : (input?.value ?? '').trim();
+    const looksCsv = source.includes(',') && !source.startsWith('[') && !source.startsWith('{');
+    if (!looksCsv) {
+      preview.hidden = true;
+      return;
+    }
+    const rows = parseCsv(source, 6);
+    if (rows.length === 0) {
+      preview.hidden = true;
+      return;
+    }
+    const width = Math.max(...rows.map((cells) => cells.length));
+    body.innerHTML = `<table><tbody>${rows
+      .map((cells, rowIndex) => `<tr>${Array.from({ length: width }, (_, i) => {
+        const tag = rowIndex === 0 ? 'th' : 'td';
+        return `<${tag}>${escapeHtml(cells[i] ?? '')}</${tag}>`;
+      }).join('')}</tr>`)
+      .join('')}</tbody></table>`;
+    if (count) count.textContent = zh ? `${width} 列` : `${width} columns`;
+    preview.hidden = false;
+  };
+
+  reconvert?.addEventListener('click', () => window.setTimeout(renderPreview, 60));
+  root?.querySelectorAll('.tool-tab').forEach((tab) => {
+    tab.addEventListener('click', () => window.setTimeout(renderPreview, 80));
+  });
+  root?.querySelector('.conv-reset')?.addEventListener('click', () => window.setTimeout(renderPreview, 80));
+  root?.querySelector('.clear-tool')?.addEventListener('click', () => window.setTimeout(renderPreview, 60));
+  input?.addEventListener('input', () => window.setTimeout(renderPreview, 200));
+  window.setTimeout(renderPreview, 120);
+</script>

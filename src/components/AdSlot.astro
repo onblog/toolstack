@@ -1,0 +1,42 @@
+---
+/**
+ * 谷歌广告位骨架。
+ *
+ * 发布商 ID 与广告位 ID 都来自构建期环境变量（`PUBLIC_ADSENSE_CLIENT` /
+ * `PUBLIC_ADSENSE_SLOT_*`），仓库里不写死任何 ID —— 这样同一份代码既能本地开发
+ * （什么都不渲染），也能等 AdSense 审核通过后只在 Cloudflare 的构建变量里补一个值。
+ *
+ * 未配置时整个节点**不输出**，所以不会出现「广告加载失败」的空白块，也不会给首屏
+ * 增加第三方请求。
+ */
+import type { Locale } from '../data/tools';
+
+interface Props {
+  locale: Locale;
+  slot: 'top' | 'bottom';
+  /** 广告位高度，用于给未填充时留出稳定的占位，避免布局抖动。 */
+  minHeight?: number;
+}
+
+const { locale, slot, minHeight = 96 } = Astro.props;
+const client = import.meta.env.PUBLIC_ADSENSE_CLIENT;
+const slotId =
+  slot === 'top' ? import.meta.env.PUBLIC_ADSENSE_SLOT_TOP : import.meta.env.PUBLIC_ADSENSE_SLOT_BOTTOM;
+const available = Boolean(client && slotId);
+---
+
+{available && (
+  <div class="ad-slot" data-ad-slot={slot} data-filled="true" style={`min-height:${minHeight}px`}>
+    <ins
+      class="adsbygoogle"
+      style="display:block"
+      data-ad-client={client}
+      data-ad-slot={slotId}
+      data-ad-format="auto"
+      data-full-width-responsive="true"
+      aria-label={locale === 'zh' ? '广告' : 'Advertisement'}></ins>
+    <script is:inline>
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+  </div>
+)}

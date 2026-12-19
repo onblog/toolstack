@@ -1,0 +1,652 @@
+/**
+ * Markdown resume builder — the pure parts.
+ *
+ * Ported from the standalone `markdown-resume-html` project (a jQuery-free but
+ * still 2015-flavoured page that pasted a `<style>` blob into `document.head`
+ * on every change). Here the configurable values are computed once as CSS
+ * custom properties, so preview and print read exactly the same source and the
+ * print path needs no separate stylesheet.
+ *
+ * Two things were changed rather than copied:
+ *
+ * 1. The original shipped five woff2 files, including Microsoft YaHei (10 MB)
+ *    and PingFang (6.8 MB each) — both commercial, neither redistributable. It
+ *    also declared "Source Han Sans/Serif" faces backed by 3 KB files, so
+ *    choosing them silently fell back to the system font. Everything now comes
+ *    from system stacks, the jsDelivr @fontsource mirrors, or the 中文网字计划
+ *    chunked packages — every family here is open-licensed.
+ * 2. Its `font preload` block called `$('body')` while jQuery was never
+ *    loaded, so that code threw on every page load.
+ */
+
+export type ResumeFontKind = 'system' | 'webfont';
+
+/**
+ * `universal` fonts are fetched from a CDN, so every visitor sees the same
+ * glyphs; `local` fonts rely on whatever the device already has. The split is
+ * surfaced in the picker because it is the difference between a PDF that looks
+ * identical everywhere and one that quietly falls back.
+ */
+export type ResumeFontScope = 'universal' | 'local';
+
+export interface ResumeFont {
+  id: string;
+  kind: ResumeFontKind;
+  scope: ResumeFontScope;
+  label: { en: string; zh: string };
+  /** CSS `font-family` stack for the preview and the print output. */
+  stack: string;
+  /** Stylesheets to pull in when this font is selected (webfonts only). */
+  stylesheets?: string[];
+  /** The family name to probe with `document.fonts.load`. */
+  family?: string;
+  license?: string;
+  note?: { en: string; zh: string };
+}
+
+const CDNJS = 'https://cdn.jsdelivr.net/npm';
+const FONTSOURCE = `${CDNJS}/@fontsource`;
+/** Regular plus a real bold face — resume headings need both. */
+const notoStylesheets = (pkg: string, version: string): string[] => [
+  `${FONTSOURCE}/${pkg}@${version}/400.css`,
+  `${FONTSOURCE}/${pkg}@${version}/700.css`
+];
+/**
+ * The 中文网字计划 (Chinese Webfont Project) slices each font into ~90 woff2
+ * chunks behind one `result.css`, served from npm through jsDelivr like the
+ * @fontsource mirrors. Same idea — the browser downloads only the slices needed
+ * for the characters actually used — but weight and family metadata come from a
+ * single file, and these fonts ship Regular only.
+ */
+const chineseWebfont = (pkg: string, version: string, folder: string): string[] => [
+  `${CDNJS}/@chinese-fonts/${pkg}@${version}/dist/${folder}/result.css`
+];
+
+export const resumeFonts: ResumeFont[] = [
+  {
+    id: 'system',
+    kind: 'system',
+    scope: 'local',
+    label: { en: 'System default', zh: '系统默认' },
+    stack:
+      '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif',
+    note: { en: 'No download at all.', zh: '零下载，用本机字体。' }
+  },
+  {
+    id: 'source-han-sans',
+    kind: 'webfont',
+    scope: 'universal',
+    label: { en: 'Source Han Sans', zh: '思源黑体' },
+    stack: '"Noto Sans SC", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif',
+    family: 'Noto Sans SC',
+    stylesheets: notoStylesheets('noto-sans-sc', '5.3.0'),
+    license: 'SIL OFL 1.1',
+    note: { en: 'Neutral and screen-friendly — the safest resume body.', zh: '中性耐看，最适合做简历正文。' }
+  },
+  {
+    id: 'source-han-serif',
+    kind: 'webfont',
+    scope: 'universal',
+    label: { en: 'Source Han Serif', zh: '思源宋体' },
+    stack: '"Noto Serif SC", "Songti SC", SimSun, "Source Han Serif SC", serif',
+    family: 'Noto Serif SC',
+    stylesheets: notoStylesheets('noto-serif-sc', '5.3.0'),
+    license: 'SIL OFL 1.1',
+    note: { en: 'Print-like and formal — good for traditional industries.', zh: '接近印刷体，适合传统行业。' }
+  },
+  {
+    id: 'lxgw-wenkai',
+    kind: 'webfont',
+    scope: 'universal',
+    label: { en: 'LXGW WenKai (kai)', zh: '霞鹜文楷（楷体）' },
+    stack: '"LXGW WenKai", KaiTi, STKaiti, "Noto Serif SC", serif',
+    family: 'LXGW WenKai',
+    // This one is a standalone npm package, not a @fontsource scope, and it
+    // names its entry points after the weight rather than 400.css / 700.css.
+    stylesheets: [
+      `${CDNJS}/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css`,
+      `${CDNJS}/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-bold.css`
+    ],
+    license: 'SIL OFL 1.1',
+    note: {
+      en: 'An open kai (regular script) face — the cross-platform stand-in for the system KaiTi.',
+      zh: '开源楷体，用来跨系统替代系统楷体。'
+    }
+  },
+  {
+    id: 'lxgw-neo-zhisong',
+    kind: 'webfont',
+    scope: 'universal',
+    label: { en: 'LXGW Neo ZhiSong (song)', zh: '霞鹜新致宋（宋体）' },
+    stack: '"LXGW Neo ZhiSong", "Songti SC", SimSun, "Noto Serif SC", serif',
+    family: 'LXGW Neo ZhiSong',
+    stylesheets: chineseWebfont('lxgw-neo-zhi-song', '2.0.0', 'LXGWNeoZhiSong'),
+    license: 'IPA Font License 1.0',
+    note: {
+      en: 'A modern song serif derived from IPAmj Mincho — heavier and easier on the eye than SimSun.',
+      zh: '源自 IPAmj 明朝体的现代宋体，比系统宋体更饱满、屏幕可读性更好。仅 Regular 一个字重。'
+    }
+  },
+  {
+    id: 'zhuque-fangsong',
+    kind: 'webfont',
+    scope: 'universal',
+    label: { en: 'Zhuque Fangsong', zh: '朱雀仿宋' },
+    stack: '"Zhuque Fangsong (technical preview)", FangSong, STFangsong, "Noto Serif SC", serif',
+    family: 'Zhuque Fangsong (technical preview)',
+    stylesheets: chineseWebfont('zqfs', '3.0.0', 'ZhuqueFangsong-Regular'),
+    license: 'SIL OFL 1.1',
+    note: {
+      en: 'The first open-source fangsong — official-document feel without needing the system face.',
+      zh: '第一个开源仿宋，不装系统字体也能有公文气质。仍是技术预览版，只有 Regular 字重。'
+    }
+  },
+  {
+    id: 'pingfang',
+    kind: 'system',
+    scope: 'local',
+    label: { en: 'PingFang SC (macOS)', zh: '苹方（macOS）' },
+    stack: '"PingFang SC", "Hiragino Sans GB", "Heiti SC", "Noto Sans SC", sans-serif',
+    note: { en: 'Ships with macOS only — falls back elsewhere.', zh: '仅 macOS 自带，其它系统会回退。' }
+  },
+  {
+    id: 'yahei',
+    kind: 'system',
+    scope: 'local',
+    label: { en: 'Microsoft YaHei (Windows)', zh: '微软雅黑（Windows）' },
+    stack: '"Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif',
+    note: { en: 'Ships with Windows only — falls back elsewhere.', zh: '仅 Windows 自带，其它系统会回退。' }
+  },
+  {
+    id: 'songti',
+    kind: 'system',
+    scope: 'local',
+    label: { en: 'Songti / SimSun', zh: '宋体' },
+    stack: '"Songti SC", SimSun, "Noto Serif SC", serif',
+    note: { en: 'The classic Chinese serif.', zh: '最经典的中文衬线体。' }
+  },
+  {
+    id: 'heiti',
+    kind: 'system',
+    scope: 'local',
+    label: { en: 'Heiti / SimHei', zh: '黑体' },
+    stack: 'SimHei, "Heiti SC", "Heiti TC", "Noto Sans SC", "Microsoft YaHei", sans-serif',
+    note: {
+      en: 'The plain, uniform gothic. Windows has SimHei; macOS substitutes Heiti SC.',
+      zh: '笔画均匀、无衬线的黑体。Windows 是 SimHei，macOS 回退到 Heiti SC。'
+    }
+  },
+  {
+    id: 'kaiti',
+    kind: 'system',
+    scope: 'local',
+    label: { en: 'Kaiti (regular script)', zh: '楷体' },
+    stack: 'KaiTi, "Kaiti SC", "Kaiti TC", STKaiti, "TW-Kai", "Noto Serif SC", serif',
+    note: {
+      en: 'Handwritten-brush regular script — warm, but the least formal for a resume.',
+      zh: '毛笔楷书底子的手写感，亲切但正式度最低，适合设计/教育类岗位。'
+    }
+  },
+  {
+    id: 'fangsong',
+    kind: 'system',
+    scope: 'local',
+    label: { en: 'Fangsong', zh: '仿宋' },
+    stack: 'FangSong, "Fangsong SC", STFangsong, "Noto Serif SC", serif',
+    note: {
+      en: 'Between song and kai — the standard body face for Chinese official documents.',
+      zh: '介于宋楷之间的仿宋，是中文公文的标准正文字体。'
+    }
+  }
+];
+
+export const resumeFontGroups: Array<{ id: ResumeFontScope; label: { en: string; zh: string } }> = [
+  { id: 'universal', label: { en: 'Same on every device (loaded from a CDN)', zh: '跨系统一致（在线加载）' } },
+  { id: 'local', label: { en: 'Uses this device’s own font', zh: '仅本机字体（换设备可能回退）' } }
+];
+
+export const DEFAULT_RESUME_FONT_ID = 'system';
+
+export const findResumeFont = (id: string): ResumeFont =>
+  resumeFonts.find((font) => font.id === id) ?? resumeFonts.find((font) => font.id === DEFAULT_RESUME_FONT_ID)!;
+
+export interface ResumeTheme {
+  id: string;
+  label: { en: string; zh: string };
+  note: { en: string; zh: string };
+}
+
+/** The six typography themes of the original, minus its hard-coded font stacks. */
+export const resumeThemes: ResumeTheme[] = [
+  {
+    id: 'default',
+    label: { en: 'Default', zh: '默认' },
+    note: { en: 'Neutral and clean.', zh: '简洁中性。' }
+  },
+  {
+    id: 'modern',
+    label: { en: 'Modern', zh: '现代' },
+    note: { en: 'Flat, wide tracking, dashed rule under H2.', zh: '扁平、字距略宽，H2 下方虚线。' }
+  },
+  {
+    id: 'classic',
+    label: { en: 'Classic', zh: '经典' },
+    note: { en: 'Print-like: bold headings, double rule.', zh: '印刷风：加粗标题，H2 双线。' }
+  },
+  {
+    id: 'minimal',
+    label: { en: 'Minimal', zh: '极简' },
+    note: { en: 'No rules, dash bullets, light headings.', zh: '无装饰线，短横列表，细标题。' }
+  },
+  {
+    id: 'elegant',
+    label: { en: 'Elegant', zh: '优雅' },
+    note: { en: 'Italic headings, dotted link underline.', zh: '斜体标题，链接点线下划线。' }
+  },
+  {
+    id: 'professional',
+    label: { en: 'Professional', zh: '专业' },
+    note: { en: 'Business tone, heavy rules, boxed tables.', zh: '商务风，粗横线，表格带框。' }
+  }
+];
+
+export const DEFAULT_RESUME_THEME_ID = 'default';
+
+export const findResumeTheme = (id: string): ResumeTheme =>
+  resumeThemes.find((theme) => theme.id === id) ?? resumeThemes[0];
+
+export interface TitleColor {
+  id: string;
+  label: { en: string; zh: string };
+  /** Heading text colour. */
+  title: string;
+  /** Colour of the H2 rule and horizontal rules. */
+  line: string;
+}
+
+export const titleColors: TitleColor[] = [
+  { id: 'default', label: { en: 'Ink', zh: '默认' }, title: '#2c3e50', line: '#2c3e50' },
+  { id: 'blue', label: { en: 'Blue', zh: '蓝色' }, title: '#2980b9', line: '#3498db' },
+  { id: 'green', label: { en: 'Green', zh: '绿色' }, title: '#27ae60', line: '#2ecc71' },
+  { id: 'orange', label: { en: 'Orange', zh: '橙色' }, title: '#d35400', line: '#e67e22' },
+  { id: 'purple', label: { en: 'Purple', zh: '紫色' }, title: '#8e44ad', line: '#9b59b6' },
+  { id: 'red', label: { en: 'Red', zh: '红色' }, title: '#c0392b', line: '#e74c3c' }
+];
+
+export const DEFAULT_TITLE_COLOR_ID = 'default';
+
+export const findTitleColor = (id: string): TitleColor =>
+  titleColors.find((color) => color.id === id) ?? titleColors[0];
+
+export const RESUME_FONT_SIZE_MIN = 10;
+export const RESUME_FONT_SIZE_MAX = 30;
+export const RESUME_FONT_SIZE_DEFAULT = 14;
+
+export const fontSizes: number[] = Array.from(
+  { length: RESUME_FONT_SIZE_MAX - RESUME_FONT_SIZE_MIN + 1 },
+  (_, index) => RESUME_FONT_SIZE_MIN + index
+);
+
+export const lineHeights = [1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2];
+export const paragraphSpacings = [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+
+export interface ResumeConfig {
+  fontId: string;
+  globalFontSize: number;
+  h1FontSize: number;
+  h2FontSize: number;
+  h3FontSize: number;
+  lineHeight: number;
+  paragraphSpacing: number;
+  titleColorId: string;
+  themeId: string;
+}
+
+export const DEFAULT_RESUME_CONFIG: ResumeConfig = {
+  fontId: DEFAULT_RESUME_FONT_ID,
+  globalFontSize: RESUME_FONT_SIZE_DEFAULT,
+  h1FontSize: 24,
+  h2FontSize: 22,
+  h3FontSize: 20,
+  lineHeight: 1.5,
+  paragraphSpacing: 0.5,
+  titleColorId: DEFAULT_TITLE_COLOR_ID,
+  themeId: DEFAULT_RESUME_THEME_ID
+};
+
+export const clamp = (value: number | string, min: number, max: number): number => {
+  const numeric = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(numeric) ? Math.min(max, Math.max(min, numeric)) : min;
+};
+
+/** Snaps an arbitrary number onto the nearest allowed step of a picker. */
+export const snapTo = (value: number | string, allowed: number[], fallback: number): number => {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) return fallback;
+  return allowed.reduce(
+    (best, candidate) => (Math.abs(candidate - numeric) < Math.abs(best - numeric) ? candidate : best),
+    fallback
+  );
+};
+
+export const normalizeResumeConfig = (input: Partial<ResumeConfig>): ResumeConfig => ({
+  fontId: findResumeFont(input.fontId ?? DEFAULT_RESUME_FONT_ID).id,
+  globalFontSize: Math.round(clamp(input.globalFontSize ?? 14, RESUME_FONT_SIZE_MIN, RESUME_FONT_SIZE_MAX)),
+  h1FontSize: Math.round(clamp(input.h1FontSize ?? 24, RESUME_FONT_SIZE_MIN, RESUME_FONT_SIZE_MAX)),
+  h2FontSize: Math.round(clamp(input.h2FontSize ?? 22, RESUME_FONT_SIZE_MIN, RESUME_FONT_SIZE_MAX)),
+  h3FontSize: Math.round(clamp(input.h3FontSize ?? 20, RESUME_FONT_SIZE_MIN, RESUME_FONT_SIZE_MAX)),
+  lineHeight: snapTo(input.lineHeight ?? 1.5, lineHeights, 1.5),
+  paragraphSpacing: snapTo(input.paragraphSpacing ?? 0.5, paragraphSpacings, 0.5),
+  titleColorId: findTitleColor(input.titleColorId ?? DEFAULT_TITLE_COLOR_ID).id,
+  themeId: findResumeTheme(input.themeId ?? DEFAULT_RESUME_THEME_ID).id
+});
+
+/**
+ * The config as CSS custom properties. Preview and print share one element, so
+ * a single set of variables covers both — which is what the original tried to
+ * do by regenerating a `@media print` block on every keystroke.
+ */
+export const resumeVariables = (config: ResumeConfig): Record<string, string> => {
+  const color = findTitleColor(config.titleColorId);
+  const font = findResumeFont(config.fontId);
+  return {
+    '--rs-font-family': font.stack,
+    '--rs-font-size': `${config.globalFontSize}px`,
+    '--rs-h1-size': `${config.h1FontSize}px`,
+    '--rs-h2-size': `${config.h2FontSize}px`,
+    '--rs-h3-size': `${config.h3FontSize}px`,
+    '--rs-line-height': String(config.lineHeight),
+    '--rs-paragraph': `${config.paragraphSpacing}em`,
+    '--rs-title-color': color.title,
+    '--rs-line-color': color.line
+  };
+};
+
+/* ------------------------------------------------------------------ metrics */
+
+/** A4 at 96 dpi, and the 15 mm page margin the original printed with. */
+export const A4 = {
+  widthMm: 210,
+  heightMm: 297,
+  marginMm: 15,
+  /** 210 mm at 96 dpi. */
+  widthPx: 794,
+  /** 297 mm at 96 dpi. */
+  heightPx: 1123,
+  /** 180 mm of usable width at 96 dpi. */
+  contentPx: 680
+} as const;
+
+/* ------------------------------------------------------------- file naming */
+
+const stripInlineMarkup = (value: string): string =>
+  value
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[*_`~]+/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/**
+ * Pulls a name out of the resume for the exported file name. A heading wins,
+ * then a bold run; anything else returns an empty string so the caller can fall
+ * back to a generic name rather than printing a paragraph into the file name.
+ */
+export const resumeName = (markdown: string): string => {
+  const lines = (markdown ?? '').replace(/\r\n?/g, '\n').split('\n');
+
+  for (const line of lines) {
+    const heading = /^\s{0,3}#{1,6}\s+(.*)$/.exec(line);
+    if (!heading) continue;
+    const text = stripInlineMarkup(heading[1]);
+    if (text !== '') return trimName(text);
+  }
+
+  for (const line of lines) {
+    const bold = /\*\*([^*]+)\*\*/.exec(line);
+    if (!bold) continue;
+    const text = stripInlineMarkup(bold[1]);
+    if (text !== '') return trimName(text);
+  }
+
+  return '';
+};
+
+/**
+ * Keeps a name usable as a file name: the bracketed romanisation the sample
+ * resumes use is dropped, and an over-long heading is cut rather than rejected.
+ */
+export const trimName = (value: string): string => {
+  const withoutParens = value.replace(/[（(][^）)]*[）)]/g, ' ').replace(/\s+/g, ' ').trim();
+  const base = withoutParens === '' ? value : withoutParens;
+  const cleaned = base
+    .replace(/[\\/:*?"<>|\u0000-\u001f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return cleaned.length > 20 ? cleaned.slice(0, 20).trim() : cleaned;
+};
+
+export const pad2 = (value: number): string => String(value).padStart(2, '0');
+
+/** `2026-02-13`, or `20260213` when separators are not wanted. */
+export const stampFor = (now: Date, separator = '-'): string =>
+  [now.getFullYear(), pad2(now.getMonth() + 1), pad2(now.getDate())].join(separator);
+
+export const DEFAULT_RESUME_NAME = '简历';
+
+export const resumeFileName = (markdown: string, now: Date): string => {
+  const name = resumeName(markdown);
+  const stamp = stampFor(now);
+  return name === '' ? `${DEFAULT_RESUME_NAME}_${stamp}` : `${DEFAULT_RESUME_NAME}_${name}_${stamp}`;
+};
+
+/* --------------------------------------------------------------- sample doc */
+
+export const SAMPLE_RESUME = `## 张三 (San Zhang)
+
+**联系方式**：13800000000 | 邮箱：zhangsan@example.com | 工作年限：5 年
+
+**求职意向**：后端工程师（架构设计 / 工程研发方向）
+
+## 个人总结
+
+5 年后端系统设计与开发经验，熟悉 Java 技术栈、微服务架构与分布式系统。负责过日订单量百万级的交易链路，擅长定位性能瓶颈与推进工程规范落地。
+
+## 专业技能
+
+- **编程语言**：Java（精通）、Python（熟练）、SQL（熟练）
+- **核心框架**：Spring Boot、Spring Cloud、MyBatis
+- **中间件**：Kafka、RabbitMQ、Redis Cluster、Elasticsearch
+- **基础设施**：Docker、Kubernetes、Nginx、Jenkins
+- **数据库**：MySQL（精通）、PostgreSQL、MongoDB
+
+## 工作经历
+
+**高级后端工程师** | 某某科技有限公司 | 上海
+*2021 年 3 月 - 至今*
+
+- 主导订单处理微服务的重构，日处理订单超百万，系统可用性 99.99%。
+- 通过引入分布式缓存与异步处理，将平均响应时间从 500ms 降至 150ms。
+- 参与搭建基于 Kubernetes 的 CI/CD 流水线，实现自动化部署与弹性伸缩。
+- 负责代码评审与技术攻关，指导初级工程师成长。
+
+**后端工程师** | 某某信息技术有限公司 | 北京
+*2019 年 7 月 - 2021 年 2 月*
+
+- 参与企业级 CRM 系统开发，负责客户管理与销售机会模块。
+- 设计并实现跨系统数据同步模块，保证多源数据一致性。
+- 编写单元测试与集成测试，保障代码质量。
+
+## 项目经验
+
+**智能推荐引擎**
+
+技术栈：Java、Spring Boot、Spark MLlib、Kafka、Elasticsearch
+2022 年 5 月 - 2022 年 12 月
+
+- **项目描述**：为电商平台构建实时个性化商品推荐引擎。
+- **我的职责**：负责用户行为数据的实时处理，设计并实现混合推荐算法。
+- **项目成果**：点击转化率提升 15%，平均停留时长增加 10%。
+
+## 教育背景
+
+**计算机科学与技术 硕士** | 某某邮电大学 | 北京
+*2016 年 9 月 - 2019 年 6 月*
+
+- 主修课程：高级算法设计、分布式计算、机器学习、数据挖掘
+
+**计算机科学与技术 学士** | 某某理工大学 | 武汉
+*2012 年 9 月 - 2016 年 6 月*
+
+- 荣誉：国家奖学金、省级优秀学生干部
+
+## 开源贡献
+
+- **GitHub**：[github.com/example](https://github.com/example)（某开源项目的贡献者）
+- **技术博客**：[blog.example.com](https://blog.example.com)（后端与微服务方向）
+`;
+
+/* ---------------------------------------------------------- standalone html */
+
+/**
+ * Escapes text for a text node or a double-quoted attribute. `&` has to go
+ * first, otherwise the escapes introduced below would be escaped again.
+ */
+export const escapeHtml = (value: string): string =>
+  (value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+export interface StandaloneResumeInput {
+  /** Document title; also what a browser suggests as the saved file name. */
+  title: string;
+  /** Preview markup, already sanitised by the workspace script. */
+  bodyHtml: string;
+  config: ResumeConfig;
+  /** The contents of resume-document.css, inlined verbatim. */
+  documentCss: string;
+  lang: string;
+}
+
+/**
+ * Builds a self-contained HTML resume: one file, no build step, printable
+ * straight from the browser. The config becomes `:root` custom properties and
+ * the document CSS is inlined, so the file keeps looking the same even though
+ * it no longer has the tool page around it.
+ */
+export const buildStandaloneHtml = (input: StandaloneResumeInput): string => {
+  const font = findResumeFont(input.config.fontId);
+  const declared = Object.entries(resumeVariables(input.config))
+    .map(([name, value]) => `      ${name}: ${value};`)
+    .join('\n');
+  const links = (font.stylesheets ?? [])
+    .map((href) => `    <link rel="stylesheet" href="${escapeHtml(href)}" />`)
+    .join('\n');
+
+  return [
+    '<!doctype html>',
+    `<html lang="${escapeHtml(input.lang)}">`,
+    '  <head>',
+    '    <meta charset="utf-8" />',
+    '    <meta name="viewport" content="width=device-width, initial-scale=1" />',
+    `    <title>${escapeHtml(input.title)}</title>`,
+    links,
+    '    <style>',
+    '      :root {',
+    declared,
+    '      }',
+    '',
+    '      body {',
+    '        margin: 0;',
+    '        padding: 24px 12px;',
+    '        background: #eef2f7;',
+    '      }',
+    '',
+    '      @media print {',
+    '        body { padding: 0; background: #fff; }',
+    '      }',
+    '',
+    input.documentCss,
+    '    </style>',
+    '  </head>',
+    '  <body>',
+    '    <div class="rs-paper">',
+    `      <article class="rs-preview theme-${escapeHtml(input.config.themeId)}">`,
+    input.bodyHtml,
+    '      </article>',
+    '    </div>',
+    '  </body>',
+    '</html>',
+    ''
+  ].join('\n');
+};
+
+export const STANDALONE_HTML_MIME = 'text/html;charset=utf-8';
+
+/* ----------------------------------------------------------------- resume photo */
+
+export interface ResumePhoto {
+  /** Data URL, already downscaled before it reaches storage. */
+  src: string;
+  /** Rendered size in CSS pixels, i.e. what 96 dpi print will produce. */
+  width: number;
+  height: number;
+  /** Corner rounding in pixels; 50% of the shorter edge yields a circle. */
+  radius: number;
+}
+
+export const PHOTO_LIMITS = {
+  width: [40, 400],
+  height: [40, 500],
+  radius: [0, 120]
+} as const;
+
+export interface PhotoPreset {
+  id: string;
+  label: { en: string; zh: string };
+  width: number;
+  height: number;
+}
+
+/**
+ * Sizes in CSS pixels at 96 dpi, which is the unit the preview and the printed
+ * page share. The id-photo sizes mirror the ones on the 证件照 page, so a photo
+ * produced there drops straight in here.
+ */
+export const photoPresets: PhotoPreset[] = [
+  { id: 'one-inch', label: { en: '1 inch · 25 × 35 mm', zh: '一寸 · 25 × 35 mm' }, width: 94, height: 132 },
+  { id: 'small-one-inch', label: { en: 'Small 1 inch · 22 × 32 mm', zh: '小一寸 · 22 × 32 mm' }, width: 83, height: 121 },
+  { id: 'two-inch', label: { en: '2 inch · 35 × 49 mm', zh: '二寸 · 35 × 49 mm' }, width: 132, height: 185 },
+  { id: 'square', label: { en: 'Square · 120 × 120', zh: '正方形 · 120 × 120' }, width: 120, height: 120 }
+];
+
+export const DEFAULT_PHOTO_SIZE = { width: 94, height: 132, radius: 2 };
+
+export const clampPhotoSize = (input: Partial<ResumePhoto>): ResumePhoto => ({
+  src: typeof input.src === 'string' ? input.src : '',
+  width: Math.round(clamp(input.width ?? DEFAULT_PHOTO_SIZE.width, PHOTO_LIMITS.width[0], PHOTO_LIMITS.width[1])),
+  height: Math.round(clamp(input.height ?? DEFAULT_PHOTO_SIZE.height, PHOTO_LIMITS.height[0], PHOTO_LIMITS.height[1])),
+  radius: clamp(input.radius ?? DEFAULT_PHOTO_SIZE.radius, PHOTO_LIMITS.radius[0], PHOTO_LIMITS.radius[1])
+});
+
+/** Inline frame sizing, so the photo keeps its box whatever the theme does. */
+export const photoFrameStyle = (photo: ResumePhoto): string =>
+  `width:${photo.width}px;height:${photo.height}px;border-radius:${photo.radius}px`;
+
+/**
+ * The photo is floated at the very start of the resume body, which is what puts
+ * it in the top-right corner with the heading and contact line wrapping beside
+ * it. Returns an empty string when there is no photo, so callers can assign it
+ * unconditionally.
+ */
+export const buildPhotoMarkup = (photo: ResumePhoto | null): string => {
+  if (!photo || photo.src === '') return '';
+  return (
+    `<figure class="rs-photo" style="${photoFrameStyle(photo)}">` +
+    `<img src="${escapeHtml(photo.src)}" alt="" decoding="async" />` +
+    '</figure>'
+  );
+};

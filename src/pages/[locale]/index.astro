@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HomeContent from '../../components/HomeContent.astro';
+import type { Locale } from '../../data/tools';
+import { brands, supportedLocales } from '../../lib/i18n';
+
+export function getStaticPaths() {
+  return supportedLocales.map((locale) => ({ params: { locale } }));
+}
+
+const locale = Astro.params.locale as Locale;
+const brand = brands[locale].brand;
+// `/zh/` 与站点根 `/` 内容相同；`public/_redirects` 把 `/zh/` 301 到 `/`，
+// 所以这一份产物只在构建期存在（canonical 仍指向根，避免重复内容）。
+const pathname = locale === 'zh' ? '/' : '/en/';
+const title =
+  locale === 'zh'
+    ? `${brand} · 免费在线工具箱｜111 个工具本地运行，无需登录`
+    : `${brand} — 111 free online tools that run in your browser`;
+const description =
+  locale === 'zh'
+    ? `${brand}是一个免费在线工具箱：JSON 格式化与互转、编码转换、文本处理、图片与 PDF、时间戳、单位与生活计算等 111 个工具。绝大多数在你的浏览器里本地运行，输入不会上传；只有评论区需要联网。`
+    : `${brand} is a free online toolbox: 111 tools for JSON and encoding, text, images and PDF, timestamps, units and everyday calculations. Almost everything runs locally in your browser — only comments need the network.`;
+---
+
+<BaseLayout locale={locale} title={title} description={description} pathname={pathname}>
+  <HomeContent locale={locale} />
+</BaseLayout>

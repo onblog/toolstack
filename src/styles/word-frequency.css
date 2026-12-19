@@ -1,0 +1,76 @@
+/* 词频统计：左边文本，右边带横条的排行。 */
+
+.wf { display: flex; min-height: 0; flex-direction: column; gap: .5rem; }
+.wf-note { color: var(--muted); font-size: .76rem; }
+
+.wf-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1px;
+  height: clamp(20rem, calc(100dvh - 14rem), 44rem);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--line);
+}
+
+.wf-pane { display: flex; min-width: 0; min-height: 0; flex-direction: column; background: var(--surface); }
+.wf-pane-head {
+  display: flex;
+  align-items: center;
+  min-height: 2.05rem;
+  padding: 0 .65rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-soft);
+}
+.wf-input {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: .7rem;
+  border: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: .86rem/1.8 var(--font-mono);
+  resize: none;
+}
+.wf-input:focus { outline: none; }
+
+.wf-board { display: flex; min-width: 0; flex-direction: column; background: var(--surface); }
+.wf-board-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  min-height: 2.05rem;
+  padding: 0 .65rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 650;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.wf-totals { font-weight: 500; letter-spacing: 0; text-transform: none; }
+.wf-list { flex: 1 1 auto; min-height: 0; overflow: auto; margin: 0; padding: .3rem .5rem .5rem; list-style: none; }
+.wf-item {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(3rem, auto) minmax(2rem, 1fr) 3.2rem;
+  align-items: center;
+  gap: .5rem;
+  padding: .22rem .15rem;
+  font-size: .82rem;
+}
+.wf-rank { color: var(--muted); font: .72rem var(--font-mono); text-align: right; }
+.wf-word { overflow: hidden; font-family: var(--font-mono); text-overflow: ellipsis; white-space: nowrap; }
+.wf-bar { height: .45rem; border-radius: 999px; background: var(--surface-soft); overflow: hidden; }
+.wf-bar i { display: block; height: 100%; border-radius: 999px; background: color-mix(in srgb, var(--accent) 70%, transparent); }
+.wf-count { color: var(--body); font: .78rem var(--font-mono); text-align: right; font-variant-numeric: tabular-nums; }
+.wf-empty { padding: .9rem .3rem; color: var(--muted); font-size: .82rem; }
+
+@media (max-width: 860px) {
+  .wf-layout { grid-template-columns: 1fr; height: auto; }
+  .wf-input { min-height: 12rem; }
+  .wf-board { min-height: 16rem; }
+  .wf-note { display: none; }
+}

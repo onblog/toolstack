@@ -1,0 +1,120 @@
+/* 网页计算器。 */
+
+.calc { display: grid; gap: 1rem; }
+
+.calc-panel {
+  display: grid;
+  gap: .7rem;
+  padding: .9rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+/* ---- 屏幕 ---------------------------------------------------------------- */
+
+.calc-screen {
+  display: grid;
+  justify-items: end;
+  gap: .2rem;
+  padding: .7rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--canvas);
+}
+.calc-memory { color: var(--muted); font: .68rem/1.4 var(--font-mono); }
+.calc-expression {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: 1.02rem/1.5 var(--font-mono);
+  text-align: right;
+}
+.calc-expression:focus { outline: none; }
+.calc-expression::placeholder { color: var(--line-strong); }
+.calc-result {
+  min-height: 2rem;
+  color: var(--text);
+  font: 700 1.5rem/1.35 var(--font-mono);
+  word-break: break-all;
+}
+/* 实时预览用灰字，按过等号才亮起来，用户一眼能分清「还没算」和「算完了」 */
+.calc-result[data-official="false"] { color: var(--muted); font-weight: 400; }
+
+.calc-error {
+  margin: 0;
+  padding: .4rem .55rem;
+  border-left: 3px solid var(--danger);
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--body);
+  font-size: .72rem;
+  line-height: 1.5;
+}
+
+/* ---- 键盘 ---------------------------------------------------------------- */
+
+.calc-memory-pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: .35rem; }
+
+.calc-keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: .35rem; }
+
+.calc-key {
+  padding: .7rem .4rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font: 600 1rem/1 var(--font-mono);
+  cursor: pointer;
+  transition: background .14s ease, border-color .14s ease;
+}
+.calc-key:hover { border-color: var(--line-strong); background: color-mix(in srgb, var(--accent) 8%, var(--surface-soft)); }
+.calc-key:active { transform: translateY(1px); }
+.calc-key[data-tone="operator"] { color: var(--accent); }
+.calc-key[data-tone="action"] { color: var(--muted); font-size: .92rem; }
+.calc-key[data-tone="equals"] { background: var(--accent); border-color: var(--accent); color: var(--canvas); }
+.calc-key[data-tone="equals"]:hover { background: color-mix(in srgb, var(--accent) 85%, white); }
+.calc-key.is-memory { padding: .4rem; font-size: .74rem; color: var(--muted); }
+
+/* ---- 历史 ---------------------------------------------------------------- */
+
+.calc-history { display: grid; gap: .5rem; }
+.calc-history-head { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; }
+.calc-history-head h2 {
+  margin: 0;
+  color: var(--muted);
+  font: 700 .68rem/1.4 var(--font-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.calc-history-head h2 span { color: var(--line-strong); }
+.calc-history-empty { margin: 0; color: var(--muted); font-size: .72rem; line-height: 1.6; }
+.calc-history-list { display: grid; gap: .3rem; margin: 0; padding: 0; list-style: none; }
+
+.calc-history-button {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .8rem;
+  width: 100%;
+  padding: .4rem .55rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--body);
+  font: .78rem/1.5 var(--font-mono);
+  text-align: left;
+  cursor: pointer;
+}
+.calc-history-button:hover { border-color: var(--accent); }
+.calc-history-expression { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.calc-history-result { color: var(--text); white-space: nowrap; }
+
+.calc-foot { margin: 0; padding-top: .7rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .7rem; line-height: 1.65; }
+
+@media (max-width: 520px) {
+  .calc-key { padding: .6rem .3rem; font-size: .92rem; }
+  .calc-result { font-size: 1.25rem; }
+}

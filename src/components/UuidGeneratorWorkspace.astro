@@ -1,0 +1,87 @@
+---
+/**
+ * UUID 生成。
+ *
+ * 一个 UUID 用不着「输入框 → 输出框」，这页的需求通常是**批量**：一次要十条，逐条复制
+ * 或者一次拷走。所以是「数量 + 生成」加一张结果清单，每行独立复制。
+ */
+import type { Locale, Tool } from '../data/tools';
+import '../styles/dev-tools.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+void tool;
+---
+
+<section class="dx uu" data-uuid data-locale={locale} aria-label={zh ? 'UUID 生成器' : 'UUID generator'}>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <label class="wk-field">{zh ? '数量' : 'Count'}
+        <select class="uu-count" aria-label={zh ? '生成数量' : 'How many'}>
+          <option value="1">1</option>
+          <option value="5">5</option>
+          <option value="10" selected>10</option>
+          <option value="25">25</option>
+        </select>
+      </label>
+      <label class="wk-field uu-check"><input class="uu-upper" type="checkbox" /> {zh ? '大写' : 'Uppercase'}</label>
+      <button class="wk-btn wk-btn-active" type="button" data-generate>{zh ? '生成' : 'Generate'}</button>
+    </div>
+    <div class="wk-actions">
+      <span class="dx-note">{zh ? 'crypto.randomUUID() · 版本 4' : 'crypto.randomUUID() · version 4'}</span>
+    </div>
+  </div>
+
+  <div class="uu-board">
+    <div class="uu-board-head">
+      <span>{zh ? '结果' : 'Result'}</span>
+      <button class="wk-link uu-copy-all" type="button">{zh ? '全部复制' : 'Copy all'}</button>
+    </div>
+    <ol class="uu-list" data-list></ol>
+    <p class="uu-state" data-state></p>
+  </div>
+</section>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('[data-uuid]');
+  const list = root?.querySelector('[data-list]');
+  const state = root?.querySelector('[data-state]');
+  const count = root?.querySelector('.uu-count');
+  const upper = root?.querySelector('.uu-upper');
+  let values = [];
+
+  const paint = () => {
+    if (!list) return;
+    const upperCase = Boolean(upper?.checked);
+    values = values.map((value) => (upperCase ? value.toUpperCase() : value.toLowerCase()));
+    list.innerHTML = values
+      .map((value, index) => `<li class="uu-item"><span class="uu-index">${index + 1}</span><code class="uu-value">${value}</code><button class="uu-copy" type="button" data-copy-index="${index}">${zh ? '复制' : 'Copy'}</button></li>`)
+      .join('');
+    if (state) state.textContent = zh ? `${values.length} 个 · 版本 4` : `${values.length} generated · v4`;
+    list.querySelectorAll('[data-copy-index]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const value = values[Number(button.dataset.copyIndex)] ?? '';
+        void navigator.clipboard.writeText(value).then(() => {
+          button.textContent = zh ? '已复制' : 'Copied';
+          window.setTimeout(() => { button.textContent = zh ? '复制' : 'Copy'; }, 1000);
+        });
+      });
+    });
+  };
+
+  const generate = () => {
+    const amount = Number(count?.value ?? '10');
+    values = Array.from({ length: amount }, () => crypto.randomUUID());
+    paint();
+  };
+
+  root?.querySelector('[data-generate]')?.addEventListener('click', generate);
+  upper?.addEventListener('change', paint);
+  count?.addEventListener('change', generate);
+  root?.querySelector('.uu-copy-all')?.addEventListener('click', () => {
+    if (values.length === 0) return;
+    void navigator.clipboard.writeText(values.join('\n'));
+    if (state) state.textContent = zh ? '已复制全部' : 'Copied all';
+  });
+  generate();
+</script>

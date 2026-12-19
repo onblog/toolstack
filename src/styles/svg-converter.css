@@ -1,0 +1,44 @@
+/* Source picker, size controls and result list for the SVG → PNG / JPG / ICO converter. */
+
+/* ---- source ------------------------------------------------------------ */
+
+.svg-source-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; margin-bottom: .4rem; }
+.svg-source-grid .img-drop { height: 100%; align-content: center; padding: 1.2rem 1rem; }
+.svg-source-grid .img-textarea { min-height: 7.4rem; }
+
+/* ---- controls ---------------------------------------------------------- */
+
+.svg-label { color: var(--muted); font: 700 .68rem/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+
+.svg-formats, .svg-ico { display: grid; gap: .35rem; margin: 0; padding: 0; border: 0; }
+/* A fieldset is display:block by default, which would beat the [hidden] the
+   script toggles when ICO is not one of the selected formats. */
+.svg-ico[hidden] { display: none; }
+.svg-formats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.svg-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.6rem, 1fr)); gap: .35rem; }
+
+.svg-check { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.2rem; padding: .2rem .5rem; border: 1px solid var(--line); border-radius: 6px; background: var(--canvas); color: var(--text); font: .8rem var(--font-mono); cursor: pointer; }
+.svg-check input { margin: 0; accent-color: var(--accent); }
+.svg-check:has(input:checked) { border-color: var(--accent); color: var(--accent); }
+.svg-check:has(input:disabled) { opacity: .55; cursor: not-allowed; }
+
+.svg-size-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; align-items: end; }
+/* Sits next to a .sp-select, so it matches that control's height instead of
+   floating in the middle of the row. */
+.svg-lock { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.4rem; color: var(--muted); font-size: .76rem; cursor: pointer; }
+.svg-lock input { margin: 0; accent-color: var(--accent); }
+
+/* ---- results ----------------------------------------------------------- */
+
+.svg-outputs { display: grid; gap: .5rem; margin-top: .2rem; }
+.svg-out { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto; gap: .65rem; align-items: center; padding: .45rem .6rem; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
+.svg-out-thumb { width: 2.5rem; height: 2.5rem; object-fit: contain; border: 1px solid var(--line); border-radius: 4px; background-image: linear-gradient(45deg, var(--surface-soft) 25%, transparent 25%, transparent 75%, var(--surface-soft) 75%), linear-gradient(45deg, var(--surface-soft) 25%, transparent 25%, transparent 75%, var(--surface-soft) 75%); background-position: 0 0, 5px 5px; background-size: 10px 10px; }
+.svg-out-meta { display: grid; gap: .1rem; min-width: 0; }
+.svg-out-meta strong { color: var(--text); font: 700 .78rem/1.4 var(--font-mono); }
+.svg-out-meta span { color: var(--muted); font: .72rem/1.5 var(--font-mono); overflow-wrap: anywhere; }
+.svg-out-empty { margin: 0; padding: .85rem; border: 1px dashed var(--line-strong); border-radius: 7px; color: var(--muted); font-size: .78rem; text-align: center; }
+
+@media (max-width: 760px) {
+  .svg-source-grid { grid-template-columns: minmax(0, 1fr); }
+  .svg-formats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

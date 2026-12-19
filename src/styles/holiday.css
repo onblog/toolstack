@@ -1,0 +1,148 @@
+/* Public holiday schedule. */
+
+.holiday { display: grid; gap: 1rem; }
+
+.holiday-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: .45rem;
+  padding: .55rem .7rem;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  color: var(--body);
+  font-size: .74rem;
+  line-height: 1.55;
+}
+
+.holiday-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .8rem; }
+.holiday-field { display: grid; gap: .25rem; flex: 0 0 auto; }
+.holiday-field > span {
+  color: var(--muted);
+  font: 700 .68rem/1.4 var(--font-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.holiday-field select {
+  padding: .45rem 2.2rem .45rem .55rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font: .86rem/1.4 var(--font-mono);
+}
+.holiday-stats { margin: 0 0 .15rem; color: var(--muted); font: .74rem/1.5 var(--font-mono); }
+
+.holiday-error {
+  margin: 0;
+  padding: .5rem .65rem;
+  border-left: 3px solid var(--danger);
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--body);
+  font-size: .74rem;
+  line-height: 1.5;
+}
+.holiday-busy { display: flex; align-items: center; gap: .45rem; margin: 0; color: var(--muted); font-size: .76rem; }
+.holiday-spinner {
+  width: .78rem;
+  height: .78rem;
+  border: 2px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: holiday-spin .8s linear infinite;
+}
+@keyframes holiday-spin { to { transform: rotate(360deg); } }
+
+/* ---- countdown ---------------------------------------------------------- */
+
+.holiday-countdown {
+  display: grid;
+  gap: .2rem;
+  padding: .85rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+.holiday-countdown-label { color: var(--accent); font: 700 .7rem/1.4 var(--font-mono); letter-spacing: .05em; text-transform: uppercase; }
+.holiday-countdown-value { color: var(--text); font: 700 1.3rem/1.3 var(--font-mono); }
+.holiday-countdown-range { color: var(--body); font-size: .78rem; }
+
+/* ---- groups ------------------------------------------------------------- */
+
+.holiday-block { display: grid; gap: .55rem; }
+.holiday-block h2 {
+  margin: 0;
+  color: var(--muted);
+  font: 700 .68rem/1.4 var(--font-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.holiday-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .5rem; }
+.holiday-card {
+  display: grid;
+  gap: .2rem;
+  padding: .6rem .7rem;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.holiday-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+.holiday-card-head strong { color: var(--text); font-size: .9rem; }
+.holiday-card-head span { color: var(--accent); font: 700 .72rem/1.4 var(--font-mono); }
+.holiday-card-range { margin: 0; color: var(--body); font: .76rem/1.5 var(--font-mono); }
+.holiday-card-work { margin: .2rem 0 0; color: #e0a020; font-size: .72rem; line-height: 1.5; }
+
+/* ---- calendar ----------------------------------------------------------- */
+
+.holiday-legend { display: flex; align-items: center; gap: .35rem; color: var(--muted); font-size: .72rem; }
+.holiday-swatch { width: .7rem; height: .7rem; border-radius: 3px; }
+.holiday-swatch[data-kind="off"] { background: color-mix(in srgb, var(--accent) 70%, transparent); }
+.holiday-swatch[data-kind="work"] { background: color-mix(in srgb, #e0a020 70%, transparent); }
+
+.holiday-months { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .8rem; }
+.holiday-month {
+  padding: .55rem .6rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.holiday-month h3 {
+  margin: 0 0 .4rem;
+  color: var(--body);
+  font: 700 .72rem/1.4 var(--font-mono);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+/* Seven columns: Monday first, matching the labels from lib/holiday. */
+.holiday-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.holiday-weekday {
+  padding-bottom: .15rem;
+  color: var(--muted);
+  font: 700 .62rem/1.4 var(--font-mono);
+  text-align: center;
+}
+.holiday-day {
+  display: grid;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 4px;
+  color: var(--body);
+  font: .72rem/1 var(--font-mono);
+}
+.holiday-day[data-empty] { visibility: hidden; }
+.holiday-day[data-kind="off"] {
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+  color: var(--text);
+  font-weight: 700;
+}
+.holiday-day[data-kind="work"] {
+  background: color-mix(in srgb, #e0a020 26%, transparent);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.holiday-foot { margin: 0; color: var(--muted); font-size: .7rem; line-height: 1.6; overflow-wrap: anywhere; }

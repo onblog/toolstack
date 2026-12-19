@@ -1,0 +1,64 @@
+/* JSON 转代码：左进右出两栏。语言只保留选项卡一种表达。 */
+
+.cg { display: flex; min-height: 0; flex-direction: column; gap: .55rem; }
+.cg-grid { height: clamp(20rem, calc(100dvh - 14.5rem), 46rem); }
+.cg-hint { color: var(--muted); font-size: .76rem; }
+
+/* 引擎用的是 .tool-tab（原来的选项卡样式），这里把它收进分段控件的观感，
+   免得同一套「切语言」在别的页是分段、在这一页是胶囊。 */
+.cg .wk-segment .tool-tab {
+  min-height: 1.95rem;
+  padding: 0 .7rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--body);
+  font-size: .82rem;
+  font-weight: 600;
+}
+.cg .wk-segment .tool-tab[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.cg-root { gap: .4rem; }
+.cg-root-input {
+  width: 9rem;
+  min-height: 2.1rem;
+  padding: 0 .5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: .84rem;
+}
+.cg-root-input:focus { border-color: var(--accent); }
+
+.cg .code-editor textarea { white-space: pre; overflow-wrap: normal; }
+.cg .code-editor-highlight { white-space: pre; overflow-wrap: normal; }
+
+/* 输出是 <div> 而不是 textarea（引擎用 textContent 注入，要保留换行与可选中） */
+.cg-output {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: .7rem;
+  color: var(--text);
+  font: .82rem/1.65 var(--font-mono);
+  white-space: pre;
+  tab-size: 2;
+}
+.cg-output[data-tone="error"] { color: var(--danger); }
+.cg-output:empty::before {
+  content: attr(data-placeholder);
+  color: var(--muted);
+}
+
+@media (max-width: 860px) {
+  .cg-grid { grid-template-columns: 1fr; height: auto; }
+  .cg .code-editor,
+  .cg .code-editor textarea { min-height: 14rem; }
+  .cg-output { min-height: 14rem; }
+  .cg-hint { display: none; }
+}

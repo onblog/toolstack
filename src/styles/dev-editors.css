@@ -1,0 +1,112 @@
+/* 代码类工具（SQL 格式化 / 代码美化 / 代码压缩）：输入输出都是源码，双栏全高。 */
+
+.conv { display: flex; min-height: 0; flex-direction: column; gap: .5rem; }
+.ed-grid { height: clamp(19rem, calc(100dvh - 14.5rem), 44rem); }
+.ed-input {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: .7rem;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: .84rem/1.7 var(--font-mono);
+  resize: none;
+  white-space: pre;
+  overflow: auto;
+  tab-size: 2;
+}
+.ed-input:focus { outline: none; }
+.ed .code-editor { flex: 1 1 auto; min-height: 0; }
+.ed .code-editor textarea,
+.ed .code-editor-highlight { white-space: pre; overflow-wrap: normal; }
+
+/* ---- ISO 周 -------------------------------------------------------------- */
+.dx { display: flex; flex-direction: column; gap: .5rem; }
+.dx-label {
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 650;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.dx-note { color: var(--muted); font-size: .76rem; }
+.iw-top { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.iw-date {
+  height: 2.6rem;
+  padding: 0 .6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: .95rem var(--font-mono);
+}
+.iw-date:focus { border-color: var(--accent); outline: none; }
+.iw-error { margin: 0; color: var(--danger); font-size: .82rem; }
+.iw-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .5rem; }
+.iw-card { display: grid; gap: .25rem; padding: .7rem .85rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.iw-value { color: var(--text); font: 650 1.4rem/1.3 var(--font-mono); letter-spacing: -.01em; }
+.iw-foot { margin: 0; max-width: 46rem; color: var(--muted); font-size: .8rem; line-height: 1.7; }
+
+/* ---- HMAC ---------------------------------------------------------------- */
+/* 三个控件底部对齐：标签在上、控件在下，按钮高度跟着输入框走 */
+.hm-fields { display: grid; grid-template-columns: 14rem minmax(0, 1fr) auto; align-items: end; gap: .5rem; }
+.hm-fields > .wk-btn { min-height: 2.3rem; }
+.dx-label { white-space: nowrap; }
+.hm-secret-input {
+  width: 100%;
+  min-height: 2.3rem;
+  padding: 0 .5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font: .86rem var(--font-mono);
+}
+.hm-secret-input:focus { border-color: var(--accent); outline: none; }
+.hm-message { display: grid; gap: .3rem; }
+.hm-message-input {
+  width: 100%;
+  min-height: 2.3rem;
+  padding: .45rem .6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font: .86rem/1.6 var(--font-mono);
+  resize: vertical;
+}
+.hm-message-input:focus { border-color: var(--accent); outline: none; }
+.hm-result { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.hm-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .4rem .7rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 650;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.hm-signature {
+  display: block;
+  padding: .85rem .8rem 0;
+  color: var(--text);
+  font: 650 .95rem/1.8 var(--font-mono);
+  overflow-wrap: anywhere;
+  letter-spacing: .02em;
+}
+.hm-signature[data-tone="error"] { color: var(--muted); }
+.hm-state { margin: 0; padding: .2rem .8rem .7rem; color: var(--muted); font-size: .76rem; }
+.hm-note { margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.7; }
+.hm-engine-input, .hm-engine-output { display: none; }
+
+@media (max-width: 860px) {
+  .ed-grid { grid-template-columns: 1fr; height: auto; }
+  .ed-input { min-height: 12rem; }
+  .hm-fields { grid-template-columns: 1fr; }
+  .dx-note { display: none; }
+}

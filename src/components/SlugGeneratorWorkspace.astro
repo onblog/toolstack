@@ -1,0 +1,85 @@
+---
+/**
+ * Slug 生成。
+ *
+ * 输入最多一行标题，结果也只有一个词，所以这页是**表单形状**而不是双栏编辑器：
+ * 上面一条输入，中间一个大号结果（选中、复制都在这一个块上），下面是生成规则。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/text-forms.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+
+const sample = 'Toolstack — Free Online Developer Tools';
+const rules = zh
+  ? ['去掉变音符号：café → cafe', '统一小写，空白与标点折成单个连字符', '保留中文与数字，首尾连字符裁掉']
+  : ['Strip diacritics: café → cafe', 'Lowercase, runs of spaces and punctuation become one hyphen', 'Keep CJK and digits; trim leading and trailing hyphens'];
+---
+
+<section
+  class="sf sg wk"
+  data-tool-workspace
+  data-tool="slug-generator"
+  data-slug="slug-generator"
+  data-locale={locale}
+  aria-label={zh ? 'Slug 生成' : 'Slug generator'}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <button class="wk-btn wk-btn-active" type="button" data-action="0">{zh ? '生成' : 'Generate'}</button>
+    </div>
+    <div class="wk-actions">
+      <button class="wk-link sf-sample" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link clear-tool" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <label class="sf-label" for="sg-input">{zh ? '标题或句子' : 'Title or sentence'}</label>
+  <textarea id="sg-input" class="tool-input sf-input" rows="1" spellcheck="false" autocomplete="off" data-sample={sample}>{sample}</textarea>
+
+  <div class="sf-result-wrap">
+    <span class="sf-label">{t.result}</span>
+    <div class="sg-result" data-result></div>
+    <button class="wk-link copy-output sf-copy" type="button">{t.copy}</button>
+  </div>
+
+  <ul class="sf-rules">
+    {rules.map((rule) => <li>{rule}</li>)}
+  </ul>
+
+  <textarea class="tool-output sf-engine-output" aria-hidden="true" tabindex="-1" hidden></textarea>
+</section>
+
+<script>
+  import '../scripts/tool-workspace';
+</script>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('.sg');
+  const engineOut = root?.querySelector('.sf-engine-output');
+  const result = root?.querySelector('[data-result]');
+
+  const render = () => {
+    if (!result) return;
+    const value = (engineOut?.value ?? '').trim();
+    result.textContent = value || (zh ? '结果会显示在这里' : 'The slug appears here');
+    result.dataset.empty = value ? 'false' : 'true';
+  };
+
+  root?.querySelectorAll('[data-action]').forEach((button) => {
+    button.addEventListener('click', () => window.setTimeout(render, 60));
+  });
+  root?.querySelector('.sf-sample')?.addEventListener('click', () => {
+    const input = root?.querySelector('.tool-input');
+    if (!input) return;
+    input.value = input.dataset.sample ?? '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    root?.querySelector('[data-action]')?.click();
+  });
+  root?.querySelector('.clear-tool')?.addEventListener('click', () => window.setTimeout(render, 40));
+  window.setTimeout(render, 140);
+</script>

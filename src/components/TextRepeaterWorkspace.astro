@@ -1,0 +1,101 @@
+---
+/**
+ * 文本重复。
+ *
+ * 桌面左右两栏、窄屏上下：输入通常是一行，但结果可能立刻变长，左右并排能直接对照。
+ * 工具条上放次数与分隔符，结果旁给出「生成多少字符」，免得粘到别处才发现多了一位数。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/text-tools.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+
+const sample = 'Toolstack';
+---
+
+<section
+  class="conv tr wk"
+  data-tool-workspace
+  data-tool="text-repeater"
+  data-slug="text-repeater"
+  data-locale={locale}
+  aria-label={zh ? '文本重复' : 'Text repeater'}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <label class="wk-field">{zh ? '重复次数' : 'Repeat'}
+        <input class="repeat-count" type="number" min="1" max="1000" value="3" aria-label={zh ? '重复次数' : 'Repeat count'} />
+      </label>
+      <label class="wk-field">{zh ? '分隔符' : 'Separator'}
+        <select class="repeat-separator" aria-label={zh ? '分隔符' : 'Separator'}>
+          <option value="newline">{zh ? '换行' : 'Newline'}</option>
+          <option value="space">{zh ? '空格' : 'Space'}</option>
+          <option value="comma">{zh ? '逗号 + 空格' : 'Comma + space'}</option>
+          <option value="none">{zh ? '无' : 'None'}</option>
+        </select>
+      </label>
+      <button class="wk-btn wk-btn-active" type="button" data-action="0">{zh ? '生成' : 'Generate'}</button>
+    </div>
+    <div class="wk-actions">
+      <button class="wk-link tr-sample" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link clear-tool" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <div class="tr-grid">
+    <div class="tr-pane">
+      <label class="tt-label" for="tr-input">{t.source}</label>
+      <textarea id="tr-input" class="tool-input tr-input" spellcheck="false" autocomplete="off" data-sample={sample}>{sample}</textarea>
+    </div>
+    <div class="tr-pane">
+      <label class="tt-label" for="tr-output">{t.result}</label>
+      <div class="tr-output-wrap">
+        <textarea id="tr-output" class="tool-output tr-input tr-output" readonly spellcheck="false" aria-label={t.result}></textarea>
+        <button class="wk-link copy-output tr-copy" type="button">{t.copy}</button>
+      </div>
+    </div>
+  </div>
+  <p class="tr-state" data-status>{zh ? '等待生成' : 'Waiting'}</p>
+</section>
+
+<script>
+  import '../scripts/tool-workspace';
+</script>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('.tr');
+  const output = root?.querySelector('.tool-output');
+  const status = root?.querySelector('[data-status]');
+  const count = root?.querySelector('.repeat-count');
+
+  const refresh = () => {
+    if (!status) return;
+    const raw = output?.value ?? '';
+    status.textContent = raw === ''
+      ? (zh ? '等待生成' : 'Waiting')
+      : (zh
+        ? `${raw.split('\n').length} 行 · ${Array.from(raw).length} 字符 · ${count?.value ?? '?'} 次重复`
+        : `${raw.split('\n').length} lines · ${Array.from(raw).length} characters · ${count?.value ?? '?'} repeats`);
+  };
+
+  root?.querySelectorAll('[data-action]').forEach((button) => {
+    button.addEventListener('click', () => window.setTimeout(refresh, 60));
+  });
+  root?.querySelectorAll('.repeat-count, .repeat-separator').forEach((control) => {
+    control.addEventListener('change', () => window.setTimeout(refresh, 380));
+    control.addEventListener('input', () => window.setTimeout(refresh, 380));
+  });
+  root?.querySelector('.tr-sample')?.addEventListener('click', () => {
+    const input = root?.querySelector('.tool-input');
+    if (!input) return;
+    input.value = input.dataset.sample ?? '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    root?.querySelector('[data-action]')?.click();
+  });
+  root?.querySelector('.clear-tool')?.addEventListener('click', () => window.setTimeout(refresh, 40));
+  window.setTimeout(refresh, 140);
+</script>

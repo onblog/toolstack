@@ -1,0 +1,111 @@
+---
+/**
+ * 哈希生成。
+ *
+ * 引擎一次输出四行「算法: 值」，旧壳把四行塞进一个框里，想拿 SHA-256 得自己选行。
+ * 现在每个算法一行，各带复制按钮；顶部的下拉还能把范围收到单个算法。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/p3-small.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+
+const sample = 'Toolstack';
+const algorithms = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
+---
+
+<section
+  class="ps hs wk"
+  data-tool-workspace
+  data-tool="hash-generator"
+  data-slug="hash-generator"
+  data-locale={locale}
+  aria-label={zh ? '哈希生成' : 'Hash generator'}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <label class="wk-field">{zh ? '算法' : 'Algorithms'}
+        <select class="hash-algorithms" aria-label={zh ? '哈希算法' : 'Hash algorithms'}>
+          <option value="all">{zh ? '全部四种' : 'All four'}</option>
+          <option value="SHA-256">SHA-256</option>
+          <option value="SHA-512">SHA-512</option>
+        </select>
+      </label>
+      <button class="wk-btn wk-btn-active" type="button" data-action="0">{zh ? '计算哈希' : 'Hash it'}</button>
+    </div>
+    <div class="wk-actions">
+      <button class="wk-link ps-sample" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link clear-tool" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <label class="ps-label" for="hs-input">{t.source}</label>
+  <textarea id="hs-input" class="tool-input ps-input" rows="3" spellcheck="false" autocomplete="off" data-sample={sample}>{sample}</textarea>
+
+  <div class="hs-rows" data-rows>
+    {algorithms.map((name) => (
+      <div class="hs-row" data-row={name}>
+        <span class="hs-name">{name}</span>
+        <code class="hs-value" data-value>—</code>
+        <button class="hs-copy" type="button" data-copy-row>复制</button>
+      </div>
+    ))}
+  </div>
+
+  <textarea class="tool-output ps-engine-output" aria-hidden="true" tabindex="-1" hidden></textarea>
+</section>
+
+<script>
+  import '../scripts/tool-workspace';
+</script>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('.hs');
+  const engineOut = root?.querySelector('.ps-engine-output');
+  const rows = Array.from(root?.querySelectorAll('.hs-row') ?? []);
+
+  const render = () => {
+    const lines = (engineOut?.value ?? '').split('\n');
+    for (const row of rows) {
+      const name = row.dataset.row ?? '';
+      const line = lines.find((entry) => entry.startsWith(`${name}:`));
+      const value = row.querySelector('[data-value]');
+      if (!value) continue;
+      value.textContent = line ? line.slice(name.length + 1).trim() : '—';
+    }
+  };
+
+  root?.querySelectorAll('[data-copy-row]').forEach((button, index) => {
+    button.addEventListener('click', () => {
+      const value = rows[index]?.querySelector('[data-value]')?.textContent ?? '';
+      if (!value || value === '—') return;
+      void navigator.clipboard.writeText(value).then(() => {
+        button.textContent = zh ? '已复制' : 'Copied';
+        window.setTimeout(() => { button.textContent = zh ? '复制' : 'Copy'; }, 1200);
+      });
+    });
+  });
+
+  root?.querySelectorAll('[data-action]').forEach((button) => {
+    button.addEventListener('click', () => window.setTimeout(render, 120));
+  });
+  root?.querySelectorAll('.hash-algorithms').forEach((select) => {
+    select.addEventListener('change', () => {
+      root?.querySelector('[data-action]')?.click();
+      window.setTimeout(render, 220);
+    });
+  });
+  root?.querySelector('.ps-sample')?.addEventListener('click', () => {
+    const input = root?.querySelector('.tool-input');
+    if (!input) return;
+    input.value = input.dataset.sample ?? '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    root?.querySelector('[data-action]')?.click();
+  });
+  root?.querySelector('.clear-tool')?.addEventListener('click', () => window.setTimeout(render, 60));
+  window.setTimeout(render, 220);
+</script>

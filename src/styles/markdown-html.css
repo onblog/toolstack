@@ -1,0 +1,59 @@
+/* Markdown 转 HTML：左 Markdown，右栏上下分成源码与沙箱预览。 */
+
+.conv { display: flex; min-height: 0; flex-direction: column; gap: .5rem; }
+.md-note { color: var(--muted); font-size: .76rem; }
+
+.md-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1px;
+  height: clamp(22rem, calc(100dvh - 14.5rem), 46rem);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--line);
+}
+.md-right { display: flex; min-width: 0; min-height: 0; flex-direction: column; gap: 1px; background: var(--line); }
+
+.md-input {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: .7rem;
+  border: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: .84rem/1.75 var(--font-mono);
+  resize: none;
+  white-space: pre;
+  overflow: auto;
+}
+.md-input:focus { outline: none; }
+
+.md-html { flex: 1 1 50%; min-height: 0; }
+
+.md-preview { display: flex; min-height: 0; flex: 1 1 50%; flex-direction: column; background: var(--surface); }
+.md-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  min-height: 1.95rem;
+  padding: 0 .65rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 650;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.md-status { font-weight: 500; letter-spacing: 0; text-transform: none; }
+.md-frame { flex: 1 1 auto; min-height: 0; width: 100%; border: 0; background: #fff; }
+
+@media (max-width: 900px) {
+  .md-grid { grid-template-columns: 1fr; height: auto; }
+  .md-input { min-height: 13rem; }
+  .md-html { min-height: 13rem; }
+  .md-preview { min-height: 18rem; }
+  .md-note { display: none; }
+}

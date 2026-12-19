@@ -1,0 +1,54 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import { panels } from '../lib/percentage';
+import '../styles/percentage.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+
+const operators: Record<string, string> = { portion: zh ? '占' : 'of', percent: zh ? '的' : '% of', change: '→' };
+---
+
+<section class="pct" data-percentage data-locale={locale}>
+
+  {panels.map((panel) => (
+    <section class="pct-panel" data-panel={panel.key}>
+      <header class="pct-head">
+        <h2>{panel.title[locale]}</h2>
+        <p>{panel.description[locale]}</p>
+      </header>
+      <div class="pct-form">
+        <div class="pct-formula">
+          {panel.fields.map((field, index) => (
+            <>
+              {index > 0 && <span class="pct-op" aria-hidden="true">{operators[panel.key]}</span>}
+              <label class="pct-field">
+                <span>{field.label[locale]}</span>
+                <input
+                  class="pct-input"
+                  data-field={field.key}
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  value={field.initial}
+                />
+              </label>
+            </>
+          ))}
+        </div>
+        <div class="pct-outcome">
+          <span class="pct-equals" aria-hidden="true">=</span>
+          <output class="pct-result" data-result>—</output>
+          <button class="pct-copy" type="button" data-copy-result>{t.copy}</button>
+        </div>
+      </div>
+      <p class="pct-error" data-error hidden></p>
+    </section>
+  ))}
+</section>
+
+<script>
+  import '../scripts/percentage';
+</script>

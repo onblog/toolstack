@@ -1,0 +1,107 @@
+---
+/**
+ * 行号添加 / 移除。
+ *
+ * 两个方向共用一页（引擎 action 0 / 1），做成方向开关 + 一个执行按钮，
+ * 与其他「双向文本变换」页保持同一套操作语法。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/text-tools.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+
+const sample = '第一行内容\n第二行内容\n第三行内容';
+---
+
+<section
+  class="conv ln wk"
+  data-tool-workspace
+  data-tool="line-numberer"
+  data-slug="line-numberer"
+  data-locale={locale}
+  aria-label={zh ? '添加或移除行号' : 'Line numbers'}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <div class="wk-segment" role="group" aria-label={zh ? '操作' : 'Operation'}>
+        <button type="button" data-dir="0" aria-pressed="true">{zh ? '添加行号' : 'Add numbers'}</button>
+        <button type="button" data-dir="1" aria-pressed="false">{zh ? '移除行号' : 'Remove numbers'}</button>
+      </div>
+      <button class="wk-btn wk-btn-active" type="button" data-action="0" data-run>{zh ? '转换' : 'Convert'}</button>
+      <span class="tt-note">{zh ? '格式为「1. 内容」' : 'Numbered as "1. text"'}</span>
+    </div>
+    <div class="wk-actions">
+      <button class="wk-link ln-sample" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link clear-tool" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <div class="wk-grid ts-grid">
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <label class="wk-pane-label" for="ln-input">{t.source}</label>
+      </div>
+      <textarea id="ln-input" class="tool-input ts-input" spellcheck="false" autocomplete="off" data-sample={sample}>{sample}</textarea>
+      <div class="wk-pane-foot"><span data-stat="chars">0</span> {zh ? '字符' : 'chars'}</div>
+    </div>
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <label class="wk-pane-label" for="ln-output">{t.result}</label>
+        <button class="wk-link copy-output" type="button">{t.copy}</button>
+      </div>
+      <textarea id="ln-output" class="tool-output ts-input" readonly spellcheck="false" aria-label={t.result}></textarea>
+      <div class="wk-pane-foot"><span class="wk-status" data-status="idle">{zh ? '等待转换' : 'Waiting'}</span></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/tool-workspace';
+</script>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('.ln');
+  const input = root?.querySelector('.tool-input');
+  const output = root?.querySelector('.tool-output');
+  const status = root?.querySelector('[data-status]');
+  const chars = root?.querySelector('[data-stat="chars"]');
+  const dirs = Array.from(root?.querySelectorAll('[data-dir]') ?? []);
+  const runBtn = root?.querySelector('[data-run]');
+  let direction = 0;
+
+  const refresh = () => {
+    if (chars) chars.textContent = String((input?.value ?? '').length);
+    if (!status) return;
+    const raw = (output?.value ?? '').trim();
+    const failed = raw === '';
+    status.dataset.status = failed ? 'idle' : 'ok';
+    status.textContent = failed
+      ? (zh ? '等待转换' : 'Waiting')
+      : (zh ? `${raw.split('\n').length} 行` : `${raw.split('\n').length} rows`);
+  };
+
+  dirs.forEach((button, index) => {
+    button.addEventListener('click', () => {
+      direction = index;
+      dirs.forEach((other, position) => other.setAttribute('aria-pressed', String(position === index)));
+      if (runBtn) runBtn.dataset.action = String(index);
+      runBtn?.click();
+      window.setTimeout(refresh, 40);
+    });
+  });
+  root?.querySelector('.ln-sample')?.addEventListener('click', () => {
+    if (!input) return;
+    input.value = input.dataset.sample ?? '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    runBtn?.click();
+    window.setTimeout(refresh, 60);
+  });
+  root?.querySelector('.clear-tool')?.addEventListener('click', () => window.setTimeout(refresh, 40));
+  input?.addEventListener('input', refresh);
+  void direction;
+  window.setTimeout(refresh, 140);
+</script>

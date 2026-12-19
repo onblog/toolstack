@@ -1,0 +1,33 @@
+/* Token estimator workspace. */
+
+.token-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.token-pane { display: grid; gap: .6rem; min-width: 0; }
+.token-pane-head { display: flex; align-items: baseline; gap: .6rem; color: var(--muted); font: 700 .68rem/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.token-pane-head > span { margin-right: auto; }
+
+.token-input { width: 100%; min-height: 20rem; padding: .8rem .85rem; border: 1px solid var(--line); border-radius: 7px; background: var(--canvas); color: var(--text); font: .8rem/1.65 var(--font-mono); resize: vertical; }
+.token-input:focus { border-color: var(--accent); outline: none; }
+
+.token-stats { display: flex; flex-wrap: wrap; gap: .4rem .9rem; color: var(--muted); font: .72rem/1.6 var(--font-mono); }
+.token-stats b { color: var(--text); font-weight: 700; }
+
+.token-total { display: grid; gap: .15rem; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.token-total > span { color: var(--muted); font: 700 .68rem/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.token-total > strong { color: var(--accent); font: 800 2rem/1.1 var(--font-mono); }
+.token-total > em { color: var(--muted); font: .72rem/1.5 var(--font-mono); font-style: normal; }
+
+.token-disclaimer { margin: 0; color: var(--muted); font-size: .72rem; line-height: 1.6; }
+
+.token-window { display: grid; gap: .35rem; }
+.token-window-head { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; color: var(--muted); font: 700 .68rem/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.token-window-head code { color: var(--text); font: .74rem var(--font-mono); letter-spacing: 0; text-transform: none; }
+.token-bar { height: .45rem; overflow: hidden; border: 1px solid var(--line); border-radius: 999px; background: var(--canvas); }
+.token-bar i { display: block; height: 100%; background: var(--accent); transition: width .15s ease; }
+.token-bar[data-state="warn"] i { background: var(--danger); }
+
+.token-cost, .token-compare { display: grid; gap: .5rem; }
+
+@media (max-width: 860px) {
+  .token-split { grid-template-columns: minmax(0, 1fr); }
+  .token-input { min-height: 14rem; }
+}

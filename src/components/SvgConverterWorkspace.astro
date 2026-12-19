@@ -1,0 +1,137 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import { ICO_SIZES, SIZE_PRESETS } from '../lib/svg-converter';
+import ToolIcon from './ToolIcon.astro';
+import '../styles/image-tools.css';
+import '../styles/image-processing.css';
+import '../styles/special-tools.css';
+import '../styles/svg-converter.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+---
+
+<section class="img-tool" data-svg-converter data-locale={locale}>
+
+  <div class="svg-source-grid">
+    <label class="img-drop" data-drop>
+      <input type="file" accept=".svg,image/svg+xml" data-file hidden />
+      <ToolIcon name="image-down" />
+      <strong>{zh ? '点击选择 SVG 文件，或拖到这里' : 'Choose an SVG file, or drop it here'}</strong>
+      <span>{zh ? '.svg 矢量图，上限 8 MB' : '.svg vectors, up to 8 MB'}</span>
+    </label>
+
+    <label class="img-field">
+      <span>{zh ? '或直接粘贴 SVG 源码' : 'Or paste SVG source'}</span>
+      <textarea
+        class="img-textarea"
+        data-source
+        spellcheck="false"
+        autocomplete="off"
+        placeholder={'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">…</svg>'}
+      ></textarea>
+    </label>
+  </div>
+
+  <p class="img-error" data-error hidden></p>
+
+  <div class="img-split">
+    <div class="img-preview-pane">
+      <div class="img-canvas is-checkerboard" data-preview>
+        <span class="img-placeholder">
+          <ToolIcon name="image-down" />{zh ? '加载 SVG 后在这里预览' : 'Your SVG preview appears here'}
+        </span>
+      </div>
+      <p class="img-caption" data-caption></p>
+    </div>
+
+    <div class="img-config">
+      <div class="ip-controls">
+        <div class="ip-control">
+          <span>{zh ? '导出格式' : 'Output formats'}</span>
+          <div class="svg-formats" data-formats>
+            <label class="svg-check"><input type="checkbox" data-format value="png" checked /><span>PNG</span></label>
+            <label class="svg-check"><input type="checkbox" data-format value="jpg" checked /><span>JPG</span></label>
+            <label class="svg-check"><input type="checkbox" data-format value="ico" checked /><span>ICO</span></label>
+          </div>
+        </div>
+
+        <div class="svg-size-row">
+          <label class="ip-control">
+            <span>{zh ? '宽度（px）' : 'Width (px)'}</span>
+            <input class="sp-input" type="number" data-width min="1" max="4096" step="1" value="512" />
+          </label>
+          <label class="ip-control">
+            <span>{zh ? '高度（px）' : 'Height (px)'}</span>
+            <input class="sp-input" type="number" data-height min="1" max="4096" step="1" value="512" />
+          </label>
+        </div>
+
+        <div class="svg-size-row">
+          <label class="ip-control">
+            <span>{zh ? '尺寸预设' : 'Size preset'}</span>
+            <select class="sp-select" data-preset>
+              <option value="">{zh ? '自定义' : 'Custom'}</option>
+              {SIZE_PRESETS.map((size) => (
+                <option value={size}>{size} × {size}</option>
+              ))}
+            </select>
+          </label>
+          <label class="svg-lock">
+            <input type="checkbox" data-lock checked />{zh ? '锁定宽高比' : 'Lock aspect ratio'}
+          </label>
+        </div>
+
+        <fieldset class="svg-ico" data-ico-field>
+          <span class="svg-label">{zh ? 'ICO 内置尺寸（可多选）' : 'ICO sizes packed into the file'}</span>
+          <div class="svg-choices">
+            {ICO_SIZES.map((size) => (
+              <label class="svg-check">
+                <input type="checkbox" data-ico-size value={size} checked />
+                <span>{size}</span>
+              </label>
+            ))}
+          </div>
+          <small class="ip-note">
+            {zh
+              ? '一个 .ico 里装入多档尺寸，系统按场景自动挑用；ICO 上限 256，非正方形会等比居中留白。'
+              : 'One .ico carries several sizes and Windows picks the right one; 256 is the ceiling and non-square art is letterboxed.'}
+          </small>
+        </fieldset>
+
+        <div class="svg-size-row">
+          <label class="svg-check">
+            <input type="checkbox" data-transparent checked />
+            <span>{zh ? '保留透明背景' : 'Keep transparency'}</span>
+          </label>
+          <label class="ip-control">
+            <span>{zh ? '背景色（JPG 必用）' : 'Background (always used for JPG)'}</span>
+            <input class="sp-input" type="color" data-background value="#ffffff" />
+          </label>
+        </div>
+
+        <label class="ip-control">
+          <span>{zh ? 'JPG 质量' : 'JPG quality'} <em data-quality-value>92%</em></span>
+          <input type="range" data-quality min="10" max="100" step="2" value="92" />
+          <small class="ip-note">
+            {zh ? '仅 JPG 有损编码用到；PNG 与 ICO 无损，不消耗质量参数。' : 'Only JPG is lossy; PNG and ICO are lossless and ignore it.'}
+          </small>
+        </label>
+      </div>
+
+      <div class="img-actions">
+        <button class="button-primary" type="button" data-generate disabled>{zh ? '生成图片' : 'Convert'}</button>
+        <button class="button-secondary" type="button" data-download-all disabled>{zh ? '全部下载' : 'Download all'}</button>
+      </div>
+
+      <div class="ip-summary" data-summary></div>
+      <div class="svg-outputs" data-output></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/svg-converter';
+</script>

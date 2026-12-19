@@ -1,0 +1,106 @@
+---
+import type { Locale } from '../data/tools';
+import { CONTENT_MAX, DELETE_WINDOW_HOURS } from '../lib/comments-rules';
+import ToolIcon from './ToolIcon.astro';
+import '../styles/comments.css';
+
+const { locale, toolSlug, toolTitle } = Astro.props as { locale: Locale; toolSlug: string; toolTitle: string };
+const zh = locale === 'zh';
+---
+
+<!--
+  评论区。挂载在工具页上，页面键就是工具 slug —— 中英文共用同一条会话，
+  `/zh/json-diff` 与 `/en/json-diff` 看到的是同一批评论。
+  实际数据全部由 /api/client/ 提供；接口不可用（本地静态预览、Worker 未部署）时整块隐藏，
+  不留下半截坏的界面。
+  ⚠️ 会话 cookie 的 Path 就是 `/api/client`，所以后台接口（/api/admin/*）在协议层
+  拿不到这里的身份 —— 见 server/lib/admin-rules.ts。
+-->
+<section class="cmt" data-comments data-locale={locale} data-tool={toolSlug}>
+  <header class="cmt-head">
+    <h2>
+      <ToolIcon name="message-square" />
+      {zh ? '评论' : 'Comments'}
+      <span class="cmt-count" data-count></span>
+    </h2>
+    <span class="cmt-identity" data-identity hidden></span>
+  </header>
+
+  <!-- 未登录：一个 GitHub 登录入口。不再有自建用户名与密码，所以也没有注册/登录表单 -->
+  <div class="cmt-signin" data-signin hidden>
+    <a class="button-primary cmt-github" data-github-login href="/api/client/auth/github">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path></svg>
+      {zh ? '使用 GitHub 登录后评论' : 'Sign in with GitHub to comment'}
+    </a>
+    <p class="cmt-signin-note">
+      {zh
+        ? `只读取你的 GitHub 公开用户名与头像，不读取邮箱、不要任何写权限。评论最多 ${CONTENT_MAX} 个字、发表后不能修改，${DELETE_WINDOW_HOURS} 小时内可删除。`
+        : `We only read your public GitHub username and avatar — no email, no write access. Comments are limited to ${CONTENT_MAX} characters, cannot be edited, and can be deleted within ${DELETE_WINDOW_HOURS} hours.`}
+    </p>
+  </div>
+
+  <div class="cmt-composer" data-composer hidden>
+    <div class="cmt-reply-chip" data-reply-chip hidden>
+      <span data-reply-target></span>
+      <button class="text-button" type="button" data-reply-cancel aria-label={zh ? '取消回复' : 'Cancel reply'}>✕</button>
+    </div>
+    <textarea
+      class="cmt-input"
+      data-input
+      rows="2"
+      maxlength={CONTENT_MAX}
+      placeholder={zh ? `以 ${toolTitle} 为例说点什么…（最多 ${CONTENT_MAX} 个字）` : `Say something about ${toolTitle}… (up to ${CONTENT_MAX} characters)`}
+    ></textarea>
+    <div class="cmt-composer-foot">
+      <span class="cmt-counter" data-counter>0 / {CONTENT_MAX}</span>
+      <span class="cmt-notice" data-notice hidden></span>
+      <button class="button-primary" type="button" data-submit>{zh ? '发表' : 'Post'}</button>
+    </div>
+    <p class="cmt-rule">
+      {zh
+        ? `发表后 ${DELETE_WINDOW_HOURS} 小时内可以删除自己的评论；评论不能修改。`
+        : `You can delete your own comment within ${DELETE_WINDOW_HOURS} hours. Comments cannot be edited.`}
+    </p>
+  </div>
+
+  <p class="cmt-hint" data-hint hidden></p>
+  <p class="cmt-empty" data-empty hidden>{zh ? '还没有评论，来做第一个。' : 'No comments yet — be the first.'}</p>
+  <p class="cmt-failed" data-failed hidden></p>
+
+  <!-- 评论数据异步拉取；先给出圆形 loading，不留空白也不延迟整块渲染 -->
+  <p class="cmt-loading" data-loading>
+    <span class="cmt-spinner" aria-hidden="true"></span>
+    <span>{zh ? '正在加载评论…' : 'Loading comments…'}</span>
+  </p>
+
+  <ol class="cmt-list" data-list></ol>
+
+  <nav class="cmt-pager" data-pager hidden aria-label={zh ? '评论分页' : 'Comment pages'}>
+    <button class="button-secondary" type="button" data-prev>{zh ? '上一页' : 'Previous'}</button>
+    <span class="cmt-page-info" data-page-info></span>
+    <button class="button-secondary" type="button" data-next>{zh ? '下一页' : 'Next'}</button>
+  </nav>
+
+</section>
+
+<script>
+  // 评论区在页面底部，首屏用不到：只有它进入视口时才动态加载脚本（连带
+  // /api/client/auth/me 与 /api/client/comments 两个请求）。动态 import 让 Vite 把评论逻辑
+  // 拆成独立 chunk。rootMargin 必须是 0：给预取余量的话，视口下方的评论区
+  // 会在加载瞬间就落入预取范围，等于没延迟（实测 300px 余量在 693px 高的
+  // 视口下照样立刻拉取）。
+  const root = document.querySelector('[data-comments]');
+  if (root) {
+    const load = () => { void import('../scripts/comments'); };
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        load();
+      });
+      observer.observe(root);
+    } else {
+      load();
+    }
+  }
+</script>

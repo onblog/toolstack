@@ -1,0 +1,71 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import ToolIcon from './ToolIcon.astro';
+import '../styles/image-tools.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+
+const sizes = [128, 256, 512, 1024];
+const levels = [
+  { id: 'L', label: zh ? 'L · 约 7%' : 'L · about 7%' },
+  { id: 'M', label: zh ? 'M · 约 15%' : 'M · about 15%' },
+  { id: 'Q', label: zh ? 'Q · 约 25%' : 'Q · about 25%' },
+  { id: 'H', label: zh ? 'H · 约 30%' : 'H · about 30%' }
+];
+---
+
+<section class="img-tool" data-qr-generator data-locale={locale}>
+
+  <div class="img-split">
+    <div class="img-config">
+      <label class="img-field">
+        <span>{zh ? '内容' : 'Content'}</span>
+        <textarea class="img-textarea" data-content rows="4" spellcheck="false" placeholder="https://example.com">https://example.com</textarea>
+      </label>
+
+      <div class="img-options">
+        <label class="img-option">
+          <span>{zh ? '尺寸' : 'Size'}</span>
+          <select data-size>
+            {sizes.map((size) => <option value={size} selected={size === 512}>{size} px</option>)}
+          </select>
+        </label>
+        <label class="img-option">
+          <span>{zh ? '容错级别' : 'Error correction'}</span>
+          <select data-level>
+            {levels.map((level) => <option value={level.id} selected={level.id === 'M'}>{level.label}</option>)}
+          </select>
+        </label>
+        <label class="img-option">
+          <span>{zh ? '前景色' : 'Foreground'}</span>
+          <input type="color" data-fg value="#000000" />
+        </label>
+        <label class="img-option">
+          <span>{zh ? '背景色' : 'Background'}</span>
+          <input type="color" data-bg value="#ffffff" />
+        </label>
+      </div>
+
+      <div class="img-actions">
+        <button class="button-primary" type="button" data-generate>{zh ? '生成二维码' : 'Generate QR code'}</button>
+        <button class="button-secondary" type="button" data-download disabled>{zh ? '下载 PNG' : 'Download PNG'}</button>
+      </div>
+
+      <p class="img-error" data-error hidden></p>
+    </div>
+
+    <div class="img-preview-pane">
+      <div class="img-canvas" data-preview>
+        <span class="img-placeholder"><ToolIcon name="qr-code" />{zh ? '二维码会显示在这里' : 'The QR code appears here'}</span>
+      </div>
+      <p class="img-caption" data-caption></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/qr-generator';
+</script>

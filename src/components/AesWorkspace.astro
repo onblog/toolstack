@@ -1,0 +1,41 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/special-tools.css';
+import '../styles/crypto-tools.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+---
+
+<section class="sp" data-aes data-locale={locale}>
+  <div class="sp-panel">
+    <div class="sp-fields">
+      <label class="sp-field is-wide">
+        <span>{zh ? '文本或密文' : 'Text or ciphertext'}</span>
+        <textarea class="sp-textarea" data-text spellcheck="false">Toolstack secret message</textarea>
+      </label>
+      <label class="sp-field">
+        <span>{zh ? '口令' : 'Passphrase'}</span>
+        <input class="sp-input" data-passphrase type="text" value="toolstack" autocomplete="off" />
+      </label>
+    </div>
+    <div class="sp-actions">
+      <button class="button-primary" type="button" data-encrypt>{zh ? '加密' : 'Encrypt'}</button>
+      <button class="button-secondary" type="button" data-decrypt>{zh ? '解密' : 'Decrypt'}</button>
+      <button class="text-button" type="button" data-copy>{t.copy}</button>
+    </div>
+    <div class="sp-output is-scroll" data-output></div>
+    <p class="sp-hint">
+      {zh
+        ? 'AES-GCM 256 位，密钥由 PBKDF2-SHA256（100000 轮）从口令派生，随机盐与 IV 随密文一起输出。口令遗失后无法恢复。'
+        : 'AES-GCM 256-bit with a PBKDF2-SHA256 (100000 iterations) key derived from your passphrase. A random salt and IV travel with the ciphertext; a lost passphrase cannot be recovered.'}
+    </p>
+
+  </div>
+</section>
+
+<script>
+  import '../scripts/aes';
+</script>

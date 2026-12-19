@@ -1,0 +1,45 @@
+/* Percentage calculator: three formula panels, each with the same rhythm —
+   inputs on the left, the answer pinned to the right. */
+
+.pct { position: relative; display: grid; gap: 1rem; }
+
+.pct-panel { padding: .9rem 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.pct-head { margin-bottom: .8rem; }
+.pct-head h2 { margin: 0 0 .25rem; font-size: .95rem; }
+.pct-head p { margin: 0; color: var(--muted); font-size: .78rem; }
+
+.pct-form { display: grid; gap: .7rem; }
+.pct-formula { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem .65rem; min-width: 0; }
+.pct-outcome { display: flex; align-items: center; gap: .55rem; min-width: 0; }
+
+.pct-field { display: grid; flex: 1 1 9rem; gap: .25rem; min-width: 0; }
+.pct-field > span { color: var(--muted); font: 700 .68rem/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.pct-input { width: 100%; min-height: 2.4rem; padding: .3rem .6rem; border: 1px solid var(--line); border-radius: 6px; background: var(--canvas); color: var(--text); font: .9rem var(--font-mono); }
+.pct-input:focus { border-color: var(--accent); }
+.pct-input[aria-invalid="true"] { border-color: var(--danger); }
+
+.pct-op { display: grid; flex-shrink: 0; height: 2.4rem; min-width: 1.6rem; place-items: center; color: var(--muted); font: 700 .82rem var(--font-mono); }
+.pct-equals { flex-shrink: 0; color: var(--muted); font: 700 .9rem var(--font-mono); }
+
+.pct-result { display: grid; flex: 1 1 auto; min-width: 7.5rem; height: 2.4rem; align-items: center; padding: .3rem .8rem; border: 1px solid var(--accent); border-radius: 6px; background: color-mix(in srgb, var(--accent) 10%, var(--canvas)); color: var(--text); font: 700 .95rem var(--font-mono); text-align: center; }
+.pct-result[data-tone="increase"] { color: var(--accent); }
+.pct-result[data-tone="decrease"] { border-color: var(--danger); color: var(--danger); }
+.pct-result[data-tone="same"] { border-color: var(--line-strong); color: var(--body); }
+
+.pct-copy { flex-shrink: 0; height: 2.4rem; padding: 0 .7rem; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--accent); font-size: .74rem; font-weight: 700; }
+.pct-copy:hover { border-color: var(--accent); background: var(--surface-soft); }
+
+.pct-error { margin: .7rem 0 0; color: var(--danger); font-size: .78rem; }
+
+/* Wide screens: keep the answer column the same width across all three panels
+   so the inputs line up and nothing wraps. */
+@media (min-width: 1000px) {
+  .pct-form { grid-template-columns: minmax(0, 1fr) 15rem; align-items: end; }
+  .pct-outcome { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+  .pct-result { min-width: 0; }
+}
+
+@media (max-width: 700px) {
+  .pct-field { flex: 1 1 100%; }
+  .pct-op { height: auto; }
+}

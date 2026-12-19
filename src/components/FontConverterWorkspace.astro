@@ -1,0 +1,186 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import ToolIcon from './ToolIcon.astro';
+import '../styles/font-converter.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+
+const targets = [
+  {
+    id: 'woff2',
+    label: 'WOFF2',
+    note: zh ? '现代浏览器首选 · 体积最小' : 'Best for modern browsers · smallest',
+    tag: zh ? '推荐' : 'Recommended'
+  },
+  {
+    id: 'ttf',
+    label: 'TTF',
+    note: zh ? '桌面与旧系统通用 · 可继续编辑' : 'Desktop and legacy friendly · editable',
+    tag: ''
+  },
+  {
+    id: 'woff',
+    label: 'WOFF',
+    note: zh ? '老式 Web 字体容器 · 兼容 IE9+' : 'Older web container · IE9+',
+    tag: ''
+  },
+  {
+    id: 'eot',
+    label: 'EOT',
+    note: zh ? '仅 IE 6–8 需要 · 现代项目基本不用' : 'Only for IE 6–8 · rarely needed today',
+    tag: ''
+  },
+  {
+    id: 'otf',
+    label: 'OTF',
+    note: zh ? 'CFF 轮廓 · 桌面设计软件常用' : 'CFF outlines · common in design tools',
+    tag: zh ? '有上限' : 'Limited'
+  }
+] as const;
+---
+
+<section class="fc" data-font-converter data-locale={locale} data-category="encoding">
+
+  <div class="fc-layout">
+    <div class="fc-column">
+      <section class="fc-panel">
+        <div class="fc-panel-head">
+          <span class="fc-step">01</span>
+          <h2>{zh ? '选择源字体' : 'Choose a source font'}</h2>
+        </div>
+
+        <label class="fc-drop" data-drop>
+          <input
+            type="file"
+            accept=".ttf,.otf,.woff,.woff2,.eot,font/ttf,font/otf,font/woff,font/woff2,application/vnd.ms-fontobject"
+            data-file
+            hidden
+          />
+          <ToolIcon name="file-type" />
+          <strong>{zh ? '点击选择，或把字体拖到这里' : 'Choose a font, or drop it here'}</strong>
+          <span>{zh ? '支持 TTF / OTF / WOFF / WOFF2 / EOT，单文件' : 'TTF / OTF / WOFF / WOFF2 / EOT, one file'}</span>
+        </label>
+
+        <div class="fc-file" data-file-card hidden>
+          <div class="fc-file-main">
+            <strong data-file-name>—</strong>
+            <span data-file-meta>—</span>
+          </div>
+          <button class="text-button" type="button" data-clear-file>{zh ? '移除' : 'Remove'}</button>
+        </div>
+
+        <div class="fc-samples">
+          <button class="fc-sample" type="button" data-sample="otf">{zh ? '试试 OTF 示例' : 'Try the OTF sample'}</button>
+          <button class="fc-sample" type="button" data-sample="ttf">{zh ? '试试 TTF 示例' : 'Try the TTF sample'}</button>
+        </div>
+
+        <div class="fc-preview" data-preview hidden>
+          <span class="fc-label">{zh ? '字形预览' : 'Glyph preview'}</span>
+          <p class="fc-preview-text" data-preview-text>永和九年，岁在癸丑</p>
+        </div>
+      </section>
+
+      <section class="fc-panel">
+        <div class="fc-panel-head">
+          <span class="fc-step">02</span>
+          <h2>{zh ? '选择目标格式' : 'Choose a target format'}</h2>
+        </div>
+
+        <div class="fc-targets" role="radiogroup" aria-label={zh ? '目标格式' : 'Target format'}>
+          {targets.map((target, index) => (
+            <button
+              class="fc-target"
+              type="button"
+              role="radio"
+              aria-checked={index === 0}
+              data-target={target.id}
+            >
+              <span class="fc-target-head">
+                <strong>{target.label}</strong>
+                {target.tag && <em>{target.tag}</em>}
+              </span>
+              <span class="fc-target-note">{target.note}</span>
+            </button>
+          ))}
+        </div>
+
+        <p class="fc-target-status" data-target-status></p>
+        <button class="button-primary fc-run" type="button" data-run disabled>{zh ? '开始转换' : 'Convert'}</button>
+        <p class="fc-hint" data-run-hint>{zh ? '请先选择源字体' : 'Choose a source font first'}</p>
+        <p class="fc-hint">
+          {zh
+            ? '首次转换会按需下载对应的转换库与 WOFF2 编解码器（约 0.7–1.5 MB），之后由浏览器缓存。'
+            : 'The first conversion downloads only the codec it needs (about 0.7–1.5 MB) and the browser caches it.'}
+        </p>
+      </section>
+    </div>
+
+    <div class="fc-column fc-column--result">
+      <section class="fc-panel fc-result">
+        {/* 结果不是第 3 步，是左边两步的产出，所以不带编号 */}
+        <div class="fc-panel-head">
+          <h2>{zh ? '转换结果' : 'Result'}</h2>
+        </div>
+
+        <div class="fc-empty" data-empty>
+          <span class="fc-empty-glyph" aria-hidden="true">⇄</span>
+          <p>{zh ? '结果会显示在这里' : 'Your converted font appears here'}</p>
+          <small>{zh ? '选择源字体与目标格式，然后点「开始转换」' : 'Choose a source font and a target format, then convert'}</small>
+        </div>
+
+        <div class="fc-result-body" data-result hidden aria-live="polite">
+          <div class="fc-summary">
+            <div class="fc-change">
+              <strong data-change>—</strong>
+              <span>{zh ? '体积变化' : 'size change'}</span>
+            </div>
+            <div class="fc-meta">
+              <b data-result-format>—</b> · <span data-result-size>—</span>
+            </div>
+          </div>
+
+          <div class="fc-bars" data-bars></div>
+          <div class="fc-download">
+            <button class="button-primary" type="button" data-download>{zh ? '下载转换结果' : 'Download'}</button>
+          </div>
+          <p class="fc-route" data-route></p>
+          <p class="fc-warning" data-warning hidden></p>
+        </div>
+
+        <p class="fc-error" data-error hidden></p>
+      </section>
+
+      <section class="fc-notes">
+        <h2>{zh ? '转换规则' : 'How it converts'}</h2>
+        <ul>
+          <li>
+            <b>TTF / OTF ↔ WOFF / WOFF2</b>：
+            {zh ? '只做容器包装或解包，字形与度量保留；WOFF2 会按规范重新编码，文件字节不保证完全一致，个别表（如 DSIG）可能被丢弃。' : 'wrap or unwrap the sfnt; glyphs and metrics are kept. WOFF2 is re-encoded to spec, so bytes are not guaranteed identical and a few tables (such as DSIG) may be dropped.'}
+          </li>
+          <li>
+            <b>EOT</b>：
+            {zh ? '本质是 TTF 的 IE 包装，现代项目基本不需要；OTF 转 EOT 会先把 CFF 轮廓转成 TrueType。' : 'an IE wrapper around TrueType. OTF → EOT first converts CFF outlines to TrueType.'}
+          </li>
+          <li>
+            <b>TTF ↔ OTF</b>：
+            {zh ? '真正的轮廓转换（glyf ↔ CFF），可能丢失 hinting、kerning 与部分 OpenType 排版表。' : 'a real outline conversion (glyf ↔ CFF); hinting, kerning and some OpenType layout tables may be lost.'}
+          </li>
+          <li>
+            <b>{zh ? 'OTF 输出上限' : 'OTF output limit'}</b>：
+            {zh ? '需要把 glyf 轮廓重建为 CFF 时，源字体超过 4000 字形或解包后 4 MB 会禁用 OTF 输出，避免浏览器内存耗尽；源本来就是 CFF 时只重新包装，不受此限。可先用「字体按需压缩」裁剪。' : 'When glyf outlines have to be rebuilt as CFF, OTF output is disabled above 4000 glyphs or 4 MB (after unpacking) to avoid exhausting browser memory. A CFF source is only re-wrapped and is not subject to the limit. Subset first if you need a large CJK font as OTF.'}
+          </li>
+        </ul>
+        <p class="fc-notes-foot">
+          {zh ? '转换引擎：fonteditor-core（MIT）、opentype.js（MIT）、Google woff2（Apache-2.0）。所有转换都在浏览器内存中完成，字体不会上传。示例字体 FontAwesome 4（SIL OFL 1.1 / MIT）。' : 'Engine: fonteditor-core (MIT), opentype.js (MIT), Google woff2 (Apache-2.0). Everything happens in browser memory; the font is never uploaded. Sample font: FontAwesome 4 (SIL OFL 1.1 / MIT).'}
+        </p>
+      </section>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/font-converter';
+</script>

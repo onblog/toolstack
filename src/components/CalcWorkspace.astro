@@ -1,0 +1,60 @@
+---
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import { CALC_ERRORS, HISTORY_LIMIT, KEYPAD, MAX_INPUT_LENGTH, MEMORY_KEYS } from '../lib/calc';
+import ToolIcon from './ToolIcon.astro';
+import '../styles/calc.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const t = copy[locale];
+const zh = locale === 'zh';
+void tool;
+void CALC_ERRORS;
+---
+
+<section class="calc" data-calc data-locale={locale}>
+
+  <div class="calc-panel">
+    <div class="calc-screen">
+      <span class="calc-memory" data-memory hidden></span>
+      <input
+        class="calc-expression"
+        data-expression
+        type="text"
+        inputmode="text"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label={zh ? '表达式' : 'Expression'}
+        maxlength={MAX_INPUT_LENGTH}
+        placeholder={zh ? '输入表达式，例如 1+2*(3-4)' : 'Type an expression, e.g. 1+2*(3-4)'}
+      />
+      <output class="calc-result" data-result data-official="false">0</output>
+    </div>
+
+    <p class="calc-error" data-error hidden></p>
+
+    <div class="calc-memory-pad" data-memory-pad aria-label={zh ? '记忆键' : 'Memory'}></div>
+    <div class="calc-keypad" data-keypad aria-label={zh ? '数字键盘' : 'Keypad'}></div>
+  </div>
+
+  <section class="calc-history">
+    <div class="calc-history-head">
+      <h2>{zh ? '计算历史' : 'History'} <span>({zh ? `最多 ${HISTORY_LIMIT} 条` : `up to ${HISTORY_LIMIT}`})</span></h2>
+      <button class="text-button" type="button" data-history-clear>{zh ? '清空历史' : 'Clear history'}</button>
+    </div>
+    <p class="calc-history-empty" data-history-empty>
+      {zh ? '按等号后会记录在这里；点一条记录可以把结果填回表达式继续算。' : 'Press equals to record a calculation here; click a row to put its result back into the expression.'}
+    </p>
+    <ol class="calc-history-list" data-history></ol>
+  </section>
+
+  <p class="calc-foot">
+    {zh
+      ? '求值是自己实现的分词 + 调度场算法 + 逆波兰求值，没有用 eval，也不依赖任何库。百分号按物理计算器的语义处理：加减法里它是「左操作数的百分之几」（100+10% = 110），乘除法里才是纯数值（100×10% = 10）。结果按 12 位有效数字收敛后再显示，所以 0.1+0.2 会老老实实显示 0.3。键盘可直接使用：数字、四则运算符、括号、百分号、回车求值、退格删除、Esc 清空。'
+      : 'Evaluation is a hand-written tokeniser, shunting-yard pass and RPN walk — no eval and no dependency. Percent follows physical-calculator semantics: inside + and − it means “that share of the left operand” (100+10% = 110), while inside × and ÷ it is a plain value (100×10% = 10). Results are rounded to 12 significant digits before display, so 0.1+0.2 honestly reads 0.3. The keyboard works directly: digits, operators, brackets, percent, Enter to evaluate, Backspace to delete, Esc to clear.'}
+  </p>
+</section>
+
+<script>
+  import '../scripts/calc';
+</script>

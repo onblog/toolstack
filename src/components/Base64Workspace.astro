@@ -1,0 +1,172 @@
+---
+/**
+ * Base64 编码 / 解码 —— P0 编码家族里流量最大的一页。
+ *
+ * 布局与 json-formatter 有意不同：这里没有「格式化」这种多动作，
+ * 所以方向切换做成左上角的分段开关，并且**输入即结果**（去掉「点一下才算」的那一步）。
+ * 两个窗格等高铺满，输出允许折行 —— Base64 是一整条无空格长串，不折行根本读不了。
+ */
+import type { Locale, Tool } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/base64.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+const t = copy[locale];
+void tool;
+
+const sample = 'Toolstack — Free developer tools';
+---
+
+<section
+  class="b64 wk"
+  data-tool-workspace
+  data-tool="base64"
+  data-slug="base64"
+  data-locale={locale}
+  aria-label={zh ? 'Base64 编码解码' : 'Base64 encoder and decoder'}
+>
+  <div class="wk-bar">
+    <div class="wk-actions">
+      <div class="wk-segment" role="group" aria-label={zh ? '转换方向' : 'Direction'}>
+        <button type="button" data-action="0" data-mode="encode" aria-pressed="true">{zh ? '编码' : 'Encode'}</button>
+        <button type="button" data-action="1" data-mode="decode" aria-pressed="false">{zh ? '解码' : 'Decode'}</button>
+      </div>
+      <span class="b64-hint" data-hint>{zh ? '把文本转成 Base64' : 'Text to Base64'}</span>
+    </div>
+    <div class="wk-actions">
+      <button class="wk-link b64-sample" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      <button class="wk-link clear-tool" type="button">{t.clear}</button>
+    </div>
+  </div>
+
+  <div class="wk-grid b64-grid">
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <label class="wk-pane-label" for="b64-input">{t.source}</label>
+        <span class="editor-language" data-editor-language="input" hidden></span>
+      </div>
+      <div class="code-editor">
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea id="b64-input" class="tool-input" spellcheck="false" autocapitalize="off" autocomplete="off" data-sample={sample}>{sample}</textarea>
+        </div>
+      </div>
+      <div class="wk-pane-foot">
+        <span data-stat="chars">0</span> {zh ? '字符' : 'chars'}
+        <span class="wk-dot" aria-hidden="true">·</span>
+        <span data-stat="bytes">0</span> {zh ? '字节' : 'bytes'}
+      </div>
+    </div>
+
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <label class="wk-pane-label" for="b64-output">{t.result}</label>
+        <span class="editor-language" data-editor-language="output" hidden></span>
+        <button class="wk-link copy-output" type="button">{t.copy}</button>
+      </div>
+      <div class="code-editor">
+        <div class="code-editor-surface">
+          <pre class="code-editor-highlight" aria-hidden="true"><code></code></pre>
+          <textarea id="b64-output" class="tool-output" readonly spellcheck="false" aria-label={t.result}></textarea>
+        </div>
+      </div>
+      <div class="wk-pane-foot">
+        <span class="wk-status" data-status="ok">{zh ? '输入即转换' : 'Converts as you type'}</span>
+        <span class="wk-dot" aria-hidden="true">·</span>
+        <span data-stat="out">0</span> {zh ? '字符' : 'chars'}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/tool-workspace';
+</script>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('.b64');
+  const input = root?.querySelector('#b64-input');
+  const output = root?.querySelector('#b64-output');
+  const hint = root?.querySelector('[data-hint]');
+  const status = root?.querySelector('[data-status]');
+  const stats = {
+    chars: root?.querySelector('[data-stat="chars"]'),
+    bytes: root?.querySelector('[data-stat="bytes"]'),
+    out: root?.querySelector('[data-stat="out"]')
+  };
+  const buttons = Array.from(root?.querySelectorAll('[data-action]') ?? []);
+  let mode = 0;
+  let timer = 0;
+
+  const setStatus = (state, message) => {
+    if (!status) return;
+    status.dataset.status = state;
+    status.textContent = message;
+  };
+
+  const refreshStats = () => {
+    const value = input?.value ?? '';
+    if (stats.chars) stats.chars.textContent = String(value.length);
+    if (stats.bytes) stats.bytes.textContent = String(new TextEncoder().encode(value).length);
+    if (stats.out) stats.out.textContent = String((output?.value ?? '').length);
+  };
+
+  const selectMode = (next) => {
+    mode = next;
+    for (const button of buttons) button.setAttribute('aria-pressed', String(Number(button.dataset.action) === next));
+    if (hint) hint.textContent = next === 0 ? (zh ? '把文本转成 Base64' : 'Text to Base64') : (zh ? '把 Base64 还原成文本' : 'Base64 back to text');
+    setStatus('ok', zh ? '输入即转换' : 'Converts as you type');
+  };
+
+  /** 让引擎跑当前方向；引擎的入口就是按钮的 click。 */
+  const run = () => {
+    if (!input?.value.trim()) {
+      setStatus('idle', zh ? '等待输入' : 'Waiting for input');
+      refreshStats();
+      return;
+    }
+    buttons[mode]?.click();
+    window.setTimeout(() => {
+      refreshStats();
+      const failed = !output?.value;
+      setStatus(failed ? 'error' : 'ok', failed
+        ? (zh ? '无法转换，请检查输入' : 'Could not convert — check the input')
+        : (zh ? '已转换' : 'Done'));
+    }, 20);
+  };
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      selectMode(Number(button.dataset.action));
+      run();
+    });
+  });
+
+  const schedule = () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(run, 180);
+  };
+
+  input?.addEventListener('input', () => {
+    refreshStats();
+    schedule();
+  });
+  root?.querySelector('.b64-sample')?.addEventListener('click', () => {
+    if (!input) return;
+    input.value = input.dataset.sample ?? '';
+    selectMode(0);
+    refreshStats();
+    run();
+  });
+  root?.querySelector('.clear-tool')?.addEventListener('click', () => {
+    window.setTimeout(() => {
+      refreshStats();
+      setStatus('idle', zh ? '等待输入' : 'Waiting for input');
+    }, 20);
+  });
+
+  refreshStats();
+  // 模块脚本（引擎）是 defer 的，会晚于这段内联脚本执行；直接 run() 会读到还没写入的输出。
+  window.setTimeout(run, 60);
+</script>

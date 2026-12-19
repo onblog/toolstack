@@ -1,0 +1,200 @@
+/* Markdown resume workspace — the tool chrome around the paper.
+   Everything that belongs to the document itself lives in resume-document.css,
+   which is imported here for the page and inlined verbatim by "Export HTML". */
+
+@import './resume-document.css';
+
+.rs-tool { display: grid; gap: .9rem; }
+
+/* ------------------------------------------------------------- config band */
+
+.rs-config {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: .6rem .8rem;
+  padding: .85rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.rs-field { display: grid; gap: .25rem; }
+.rs-field > span {
+  color: var(--muted);
+  font: 700 .68rem/1.4 var(--font-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.rs-field select {
+  width: 100%;
+  padding: .4rem .5rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: .8rem;
+}
+.rs-note { margin: 0; color: var(--muted); font-size: .72rem; line-height: 1.5; }
+/* ------------------------------------------------------------ photo picker */
+
+.rs-photo-row { grid-column: 1 / -1; display: grid; gap: .4rem; padding-top: .7rem; border-top: 1px dashed var(--line); }
+.rs-field-label { color: var(--muted); font: 700 .68rem/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.rs-photo-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .7rem; }
+.rs-inline { display: inline-flex; align-items: center; gap: .35rem; color: var(--muted); font-size: .74rem; white-space: nowrap; }
+.rs-inline select,
+.rs-inline input[type="number"] { padding: .35rem .45rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-soft); color: var(--text); font-size: .76rem; }
+.rs-inline input[type="number"] { width: 4.6rem; }
+.rs-inline select { max-width: 12rem; }
+.rs-inline input[type="range"] { width: 7rem; accent-color: var(--accent); }
+.rs-inline output { min-width: 1.6rem; color: var(--accent); font: 700 .74rem/1 var(--font-mono); }
+
+
+
+/* ---------------------------------------------------------------- toolbar */
+
+/* Actions sit above both panes so the two columns start and end on the same
+   line — the buttons used to stack under the editor and pull it out of step. */
+.rs-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.rs-stats { margin-left: auto; color: var(--muted); font: 600 .72rem/1.4 var(--font-mono); }
+.rs-tip { margin: 0; color: var(--muted); font-size: .72rem; line-height: 1.6; }
+
+.rs-hint {
+  margin: 0;
+  padding: .5rem .65rem;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  color: var(--body);
+  font-size: .74rem;
+  line-height: 1.5;
+}
+
+/* ------------------------------------------------------------------ panes */
+
+/* Both panes share one height and scroll internally, so a long resume never
+   stretches the editor next to it. */
+.rs-split {
+  --rs-pane-height: clamp(26rem, 72vh, 48rem);
+  display: grid;
+  grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.rs-pane {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: .4rem;
+  height: var(--rs-pane-height);
+  min-height: 0;
+}
+
+.rs-pane-label {
+  display: flex;
+  align-items: baseline;
+  gap: .5rem;
+  margin: 0;
+  color: var(--muted);
+  font: 700 .68rem/1.4 var(--font-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.rs-pane-label span { color: var(--line-strong); font-weight: 600; letter-spacing: 0; text-transform: none; }
+
+.rs-editor-panel textarea {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: .7rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: .78rem/1.6 var(--font-mono);
+  resize: none;
+}
+
+/* The paper is wider than this column on most screens; the scroll box keeps it
+   at true A4 metrics rather than scaling it. */
+.rs-scroll {
+  overflow: auto;
+  padding: .75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+
+@media (max-width: 1180px) {
+  .rs-split { grid-template-columns: minmax(0, 1fr); --rs-pane-height: clamp(20rem, 60vh, 34rem); }
+}
+
+/* --------------------------------------------------------------- printing */
+
+/* Only the paper survives; its own print rules come from resume-document.css. */
+@media print {
+  /*
+   * 白名单：**任何不包含 `.rs-preview` 的元素都不打印**。
+   *
+   * 这里必须是白名单而不是逐个列要隐藏的元素 —— 黑名单版本的漏项是必然的：
+   * 工具页在工作区下面还挂着 `<CommentSection>`（`.cmt`，里面还有登录弹窗 dialog），
+   * 它不在名单里，于是整段评论区和输入框被一起打进 PDF。以后任何新加的浮层（搜索面板、
+   * 提示条、固定定位的按钮）都会以同样的方式漏进去，白名单则一次解决：只有简历预览
+   * 那一支的祖先链 + `.rs-preview` 子树留下。
+   *
+   * `body:has(.rs-preview)` 是防御性作用域：本文件只在简历页加载，但万一哪天被打进
+   * 公共样式，别的页面打印时的 `:has()` 不匹配 → 这条规则完全不生效，不会印出白纸。
+   * `:has()` 在旧浏览器上不被支持，所以下面那份黑名单继续保留作为回退。
+   */
+  body:has(.rs-preview) *:not(.rs-preview, .rs-preview *):not(:has(.rs-preview)) {
+    display: none !important;
+  }
+
+  /* 下面这份黑名单服务于不支持 `:has()` 的浏览器 */
+  header,
+  footer,
+  nav,
+  aside,
+  .cmt,
+  .toast,
+  .site-header,
+  .site-footer,
+  .tool-sidebar,
+  .sidebar-all-tools,
+  .tool-page-intro,
+  .privacy-note,
+  .rs-config,
+  .rs-note,
+  .rs-toolbar,
+  .rs-tip,
+  .rs-hint,
+  .rs-pane-label,
+  .rs-editor-panel {
+    display: none !important;
+  }
+
+  html,
+  body { background: #fff !important; }
+
+  /* The fixed pane height and the scroll box would clip the printed pages, so
+     the whole chain is flattened back into normal flow. `.rs-editor-panel` must
+     NOT appear here: it also carries `.rs-pane`, and an equal-specificity
+     `display: block` later in the sheet would beat its `display: none` and
+     print the editor on top of the first page. */
+  .tool-page-shell,
+  .tool-page,
+  .rs-tool,
+  .rs-split,
+  .rs-scroll,
+  .rs-preview-panel {
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+}

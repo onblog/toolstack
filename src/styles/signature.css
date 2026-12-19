@@ -1,0 +1,29 @@
+/* Signature pad. */
+
+.sig-split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.sig-pane { display: grid; gap: .55rem; min-width: 0; }
+.sig-head { display: flex; align-items: center; gap: .45rem; color: var(--muted); font: 700 .68rem/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.sig-head .tool-icon { width: 1.05rem; height: 1.05rem; }
+
+/* A ruled line hints where to sign; the canvas itself stays transparent. */
+/* A signature is written on paper, so the pad is white in both themes. Using the
+   themed canvas colour put dark default ink on a dark background: the strokes were
+   recorded correctly but invisible. */
+.sig-pad { display: block; width: 100%; height: 20rem; border: 1px solid var(--line-strong); border-radius: 7px; background: #ffffff; touch-action: none; cursor: crosshair; }
+.sig-hint { margin: 0; color: var(--muted); font-size: .72rem; line-height: 1.6; }
+
+.sig-check { display: flex; align-items: flex-start; gap: .45rem; color: var(--muted); font-size: .74rem; line-height: 1.5; }
+.sig-check input { margin-top: .15rem; accent-color: var(--accent); }
+
+.sig-preview { display: grid; gap: .35rem; }
+.sig-preview > span { color: var(--muted); font: 700 .68rem/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+/* Checkerboard so a transparent export is visibly transparent. */
+/* Checkerboard so a transparent export is visibly transparent. */
+.sig-preview-frame { display: grid; place-items: center; min-height: 6rem; padding: .4rem; border: 1px solid var(--line); border-radius: 6px; background-color: var(--canvas); background-image: linear-gradient(45deg, var(--surface-soft) 25%, transparent 25%, transparent 75%, var(--surface-soft) 75%), linear-gradient(45deg, var(--surface-soft) 25%, transparent 25%, transparent 75%, var(--surface-soft) 75%); background-position: 0 0, 8px 8px; background-size: 16px 16px; }
+.sig-preview-frame img { display: block; max-width: 100%; max-height: 5.2rem; }
+.sig-preview-frame em { color: var(--muted); font-size: .72rem; font-style: normal; }
+
+@media (max-width: 860px) {
+  .sig-split { grid-template-columns: minmax(0, 1fr); }
+  .sig-pad { height: 14rem; }
+}

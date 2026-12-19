@@ -1,0 +1,85 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import ToolIcon from './ToolIcon.astro';
+import '../styles/image-tools.css';
+import '../styles/image-processing.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+
+const positions = [
+  { id: 'top-left', label: zh ? '左上' : 'Top left' },
+  { id: 'top-center', label: zh ? '上中' : 'Top centre' },
+  { id: 'top-right', label: zh ? '右上' : 'Top right' },
+  { id: 'middle-left', label: zh ? '左中' : 'Middle left' },
+  { id: 'center', label: zh ? '居中' : 'Centre' },
+  { id: 'middle-right', label: zh ? '右中' : 'Middle right' },
+  { id: 'bottom-left', label: zh ? '左下' : 'Bottom left' },
+  { id: 'bottom-center', label: zh ? '下中' : 'Bottom centre' },
+  { id: 'bottom-right', label: zh ? '右下' : 'Bottom right' },
+  // Tiled across the whole image on a diagonal, rather than placed in one spot.
+  { id: 'tile', label: zh ? '满屏（斜向平铺）' : 'Full screen (tiled)' }
+];
+---
+
+<section class="img-tool" data-image-watermark data-locale={locale}>
+
+  <label class="img-drop" data-drop>
+    <input type="file" accept="image/*" data-file hidden />
+    <ToolIcon name="droplet" />
+    <strong>{zh ? '点击选择底图，或把图片拖到这里' : 'Choose the base image, or drop it here'}</strong>
+    <span>JPG · PNG · WebP</span>
+  </label>
+
+  <p class="img-error" data-error hidden></p>
+
+  <div class="img-split" data-result>
+    <div class="img-preview-pane">
+      <div class="img-canvas" data-preview>
+        <span class="img-placeholder"><ToolIcon name="droplet" />{zh ? '上传图片后在这里预览' : 'Your preview appears here'}</span>
+      </div>
+      <p class="img-caption" data-source-caption></p>
+    </div>
+
+    <div class="img-config">
+      <div class="ip-controls">
+        <label class="ip-control">
+          <span>{zh ? '水印内容' : 'Watermark text'}</span>
+          <input class="sp-input" type="text" data-text value="example.com" autocomplete="off" />
+        </label>
+        <label class="ip-control">
+          <span>{zh ? '位置' : 'Position'}</span>
+          <select class="sp-select" data-position>
+            {positions.map((position) => <option value={position.id} selected={position.id === 'bottom-right'}>{position.label}</option>)}
+          </select>
+        </label>
+        <label class="ip-control">
+          <span>{zh ? '字号（占宽度百分比）' : 'Size (% of width)'} <em data-size-value>5%</em></span>
+          <input type="range" data-size min="2" max="20" step="1" value="5" />
+        </label>
+        <label class="ip-control">
+          <span>{zh ? '不透明度' : 'Opacity'} <em data-opacity-value>60%</em></span>
+          <input type="range" data-opacity min="10" max="100" step="5" value="60" />
+        </label>
+        <label class="ip-control">
+          <span>{zh ? '颜色' : 'Colour'}</span>
+          <input class="sp-input" type="color" data-color value="#ffffff" />
+        </label>
+        <label class="ip-control">
+          <span>{zh ? '旋转' : 'Rotation'} <em data-rotation-value>0°</em></span>
+          <input type="range" data-rotation min="-45" max="45" step="5" value="0" />
+        </label>
+      </div>
+
+      <div class="img-actions">
+        <button class="button-primary" type="button" data-download disabled>{zh ? '下载加水印图片' : 'Download result'}</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/image-watermark';
+</script>

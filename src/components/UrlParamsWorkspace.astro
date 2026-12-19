@@ -1,0 +1,40 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/special-tools.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+---
+
+<section class="sp" data-url-params data-locale={locale}>
+  <div class="sp-panel">
+    <div class="sp-fields">
+      <label class="sp-field is-wide">
+        <span>{zh ? 'URL' : 'URL'}</span>
+        <input class="sp-input" data-url type="text" spellcheck="false" value="https://example.com/zh/json-formatter?format=pretty&theme=dark#examples" />
+      </label>
+    </div>
+
+    <div class="sp-rows" data-rows></div>
+
+    <div class="sp-actions">
+      <button class="button-secondary" type="button" data-add>{zh ? '添加参数' : 'Add parameter'}</button>
+      <button class="button-secondary" type="button" data-sort>{zh ? '按键名排序' : 'Sort by key'}</button>
+      <button class="button-secondary" type="button" data-strip>{zh ? '去掉追踪参数' : 'Strip trackers'}</button>
+      <button class="text-button" type="button" data-copy>{t.copy}</button>
+    </div>
+
+    <p class="sp-hint">
+      {zh
+        ? '直接修改表格中的键值即可重建 URL；「去掉追踪参数」会移除 utm_*、fbclid、gclid 等常见跟踪字段。'
+        : 'Edit the table to rebuild the URL. “Strip trackers” removes common campaign parameters such as utm_*, fbclid and gclid.'}
+    </p>
+    <div class="sp-output is-scroll" data-output></div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/url-params';
+</script>

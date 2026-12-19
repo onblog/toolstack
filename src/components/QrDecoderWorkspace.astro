@@ -1,0 +1,43 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import ToolIcon from './ToolIcon.astro';
+import '../styles/image-tools.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+---
+
+<section class="img-tool" data-qr-decoder data-locale={locale}>
+
+  <label class="img-drop" data-drop>
+    <input type="file" accept="image/*" data-file hidden />
+    <ToolIcon name="scan-line" />
+    <strong>{zh ? '点击选择，或把二维码图片拖到这里' : 'Click to choose, or drop a QR code image here'}</strong>
+    <span>PNG · JPG · WebP · GIF</span>
+  </label>
+
+  <p class="img-error" data-error hidden></p>
+
+  <div class="img-split" data-result>
+    <div class="img-preview-pane">
+      <div class="img-canvas" data-preview>
+        <span class="img-placeholder"><ToolIcon name="scan-line" />{zh ? '二维码图片会显示在这里' : 'Your QR image appears here'}</span>
+      </div>
+      <p class="img-caption" data-caption></p>
+    </div>
+    <div class="img-output">
+      <div class="img-output-head">
+        <span>{zh ? '解码结果' : 'Decoded content'}</span>
+        <button class="text-button" type="button" data-copy>{t.copy}</button>
+      </div>
+      <textarea class="img-output-text" data-output readonly spellcheck="false" aria-label={zh ? '解码结果' : 'Decoded content'} placeholder={zh ? '解码结果会显示在这里' : 'The decoded content appears here'}></textarea>
+      <a class="img-output-link" data-link hidden target="_blank" rel="noopener noreferrer"></a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/qr-decoder';
+</script>

@@ -1,0 +1,43 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import '../styles/special-tools.css';
+import '../styles/date-diff.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+const today = new Date().toISOString().slice(0, 10);
+---
+
+<section class="sp" data-date-diff data-locale={locale}>
+  <div class="sp-panel">
+    <div class="sp-fields">
+      <label class="sp-field">
+        <span>{zh ? '开始日期' : 'Start date'}</span>
+        <input class="sp-input" data-start type="date" value="2026-01-01" />
+      </label>
+      <label class="sp-field">
+        <span>{zh ? '结束日期' : 'End date'}</span>
+        <input class="sp-input" data-end type="date" value={today} />
+      </label>
+      <label class="sp-field">
+        <span>{zh ? '包含起始日' : 'Include start day'}</span>
+        <select class="sp-select" data-inclusive>
+          <option value="0" selected>{zh ? '不包含' : 'No'}</option>
+          <option value="1">{zh ? '包含' : 'Yes'}</option>
+        </select>
+      </label>
+    </div>
+    <div class="sp-actions">
+      <button class="button-secondary" type="button" data-swap>{zh ? '交换起止' : 'Swap'}</button>
+      <button class="button-secondary" type="button" data-today>{zh ? '结束设为今天' : 'End = today'}</button>
+      <button class="text-button" type="button" data-copy>{t.copy}</button>
+    </div>
+    <div class="sp-output" data-output></div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/date-diff';
+</script>

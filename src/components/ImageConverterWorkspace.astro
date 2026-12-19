@@ -1,0 +1,66 @@
+---
+import type { Locale } from '../data/tools';
+import { copy } from '../lib/i18n';
+import ToolIcon from './ToolIcon.astro';
+import '../styles/image-tools.css';
+import '../styles/image-processing.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = copy[locale];
+const zh = locale === 'zh';
+---
+
+<section class="img-tool" data-image-converter data-locale={locale}>
+
+  <label class="img-drop" data-drop>
+    <input type="file" accept="image/*" data-file hidden />
+    <ToolIcon name="refresh-cw" />
+    <strong>{zh ? '点击选择，或把图片拖到这里' : 'Click to choose, or drop an image here'}</strong>
+    <span>JPG · PNG · WebP · GIF · BMP</span>
+  </label>
+
+  <p class="img-error" data-error hidden></p>
+
+  <div class="img-split" data-result>
+    <div class="img-preview-pane">
+      <div class="img-canvas is-checkerboard" data-preview>
+        <span class="img-placeholder"><ToolIcon name="refresh-cw" />{zh ? '上传图片后在这里预览' : 'Your preview appears here'}</span>
+      </div>
+      <p class="img-caption" data-source-caption></p>
+    </div>
+
+    <div class="img-config">
+      <div class="ip-controls">
+        <label class="ip-control">
+          <span>{zh ? '目标格式' : 'Target format'}</span>
+          <select class="sp-select" data-format>
+            <option value="image/png">PNG</option>
+            <option value="image/jpeg">JPEG</option>
+            <option value="image/webp" selected>WebP</option>
+          </select>
+        </label>
+        <label class="ip-control">
+          <span>{zh ? '质量' : 'Quality'} <em data-quality-value>92%</em></span>
+          <input type="range" data-quality min="10" max="100" step="2" value="92" />
+          <small class="ip-note" data-quality-note hidden></small>
+        </label>
+        <label class="ip-control">
+          <span>{zh ? '透明区域填充色' : 'Fill colour for transparency'}</span>
+          <input class="sp-input" type="color" data-background value="#ffffff" />
+        </label>
+      </div>
+
+      <div class="ip-summary" data-summary>
+        <div class="ip-summary-row"><span>{zh ? '状态' : 'Status'}</span><code>{zh ? '等待上传图片' : 'Waiting for an image'}</code></div>
+      </div>
+
+      <div class="img-actions">
+        <button class="button-primary" type="button" data-download disabled>{zh ? '下载转换结果' : 'Download result'}</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/image-converter';
+</script>

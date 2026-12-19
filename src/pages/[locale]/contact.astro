@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import type { Locale } from '../../data/tools';
+import { brands, supportedLocales } from '../../lib/i18n';
+import { site } from '../../data/site';
+
+export function getStaticPaths() { return supportedLocales.map((locale) => ({ params: { locale } })); }
+const locale = Astro.params.locale as Locale;
+const chinese = locale === 'zh';
+const brand = brands[locale].brand;
+---
+
+<BaseLayout locale={locale} title={chinese ? `联系${brand}｜免费在线工具箱` : `Contact ${brand} | Free Online Toolbox`} description={chinese ? `联系${brand}，提交工具建议、问题反馈或隐私相关请求。` : `Contact ${brand} for tool requests, bug reports, and privacy enquiries.`} pathname={`/${locale}/contact`}>
+  <article class="legal-page contact-page">
+    <p class="eyebrow">{chinese ? '工具栈' : 'TOOLSTACK'}</p>
+    <h1>{chinese ? '联系' : 'Contact'}</h1>
+    <p>{chinese ? `请通过电子邮件联系${brand}。我们欢迎工具建议、使用问题和站点反馈。` : `Contact ${brand} by email for tool requests, usage questions, and site feedback.`}</p>
+    <section class="contact-address">
+      <h2>{chinese ? '电子邮件' : 'Email'}</h2>
+      <p><a class="text-link" href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a></p>
+    </section>
+    <h2>{chinese ? '邮件中可包含' : 'Helpful details to include'}</h2>
+    <ul>
+      <li>{chinese ? '相关工具的页面链接。' : 'The link to the relevant tool page.'}</li>
+      <li>{chinese ? '您期望的结果与实际结果。' : 'What you expected and what happened instead.'}</li>
+      <li>{chinese ? '浏览器和设备信息，方便定位兼容性问题。' : 'Browser and device details for compatibility issues.'}</li>
+    </ul>
+    <p>{chinese ? '请勿在邮件中发送密码、访问令牌或其他敏感内容。' : 'Do not include passwords, access tokens, or other sensitive content in email.'}</p>
+  </article>
+</BaseLayout>

@@ -1,0 +1,84 @@
+---
+/**
+ * ISO 周查询。
+ *
+ * 引擎输出的四行「标签: 值」要靠字符串匹配才能拆开，换个语言标签就散架。这页直接在前端
+ * 算：一个日期输入（原生 date 控件，自带日历），下面四张结果卡。
+ */
+import type { Locale, Tool } from '../data/tools';
+import '../styles/dev-editors.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+void tool;
+
+const today = new Date().toISOString().slice(0, 10);
+const weekdaysZh = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+const weekdaysEn = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+---
+
+<section class="dx iw" data-iso-week data-locale={locale} aria-label={zh ? 'ISO 周查询' : 'ISO week'}>
+  <div class="iw-top">
+    <label class="dx-label" for="iw-date">{zh ? '日期' : 'Date'}</label>
+    <input id="iw-date" class="iw-date" type="date" value={today} />
+    <button class="wk-link iw-today" type="button">{zh ? '今天' : 'Today'}</button>
+  </div>
+  <p class="iw-error" data-error hidden></p>
+
+  <div class="iw-cards">
+    <section class="iw-card"><span class="dx-label">{zh ? 'ISO 周' : 'ISO week'}</span><code class="iw-value" data-week>—</code></section>
+    <section class="iw-card"><span class="dx-label">{zh ? '星期' : 'Weekday'}</span><code class="iw-value" data-weekday>—</code></section>
+    <section class="iw-card"><span class="dx-label">{zh ? '当年第几天' : 'Day of year'}</span><code class="iw-value" data-doy>—</code></section>
+    <section class="iw-card"><span class="dx-label">{zh ? '当年剩余' : 'Days left'}</span><code class="iw-value" data-left>—</code></section>
+  </div>
+
+  <p class="iw-foot">{zh
+    ? 'ISO 周从周一开始，含 1 月 4 日的那一周是第 1 周 —— 所以 12 月底可能已经属于下一年的第 1 周。'
+    : 'ISO weeks start on Monday, and the week containing January 4 is week 1 — so late December can already belong to the next year.'}</p>
+</section>
+
+<script define:vars={{ zh, weekdaysZh, weekdaysEn }}>
+  const root = document.querySelector('[data-iso-week]');
+  const input = root?.querySelector('.iw-date');
+  const error = root?.querySelector('[data-error]');
+  const nodes = {
+    week: root?.querySelector('[data-week]'),
+    weekday: root?.querySelector('[data-weekday]'),
+    doy: root?.querySelector('[data-doy]'),
+    left: root?.querySelector('[data-left]')
+  };
+
+  const render = () => {
+    const raw = input?.value ?? '';
+    const date = new Date(`${raw}T00:00:00Z`);
+    if (!raw || Number.isNaN(date.getTime())) {
+      if (error) { error.hidden = false; error.textContent = zh ? '请选择有效日期' : 'Pick a valid date'; }
+      Object.values(nodes).forEach((node) => { if (node) node.textContent = '—'; });
+      return;
+    }
+    if (error) error.hidden = true;
+
+    const weekday = date.getUTCDay();
+    // ISO 周：把周四所在的那一周算作该年的第 1 周
+    const thursday = new Date(date);
+    thursday.setUTCDate(date.getUTCDate() + 4 - (weekday || 7));
+    const yearStart = Date.UTC(thursday.getUTCFullYear(), 0, 1);
+    const week = Math.ceil(((thursday.getTime() - yearStart) / 86400000 + 1) / 7);
+    const dayOfYear = Math.floor((date.getTime() - Date.UTC(date.getUTCFullYear(), 0, 1)) / 86400000) + 1;
+    const leap = (date.getUTCFullYear() % 4 === 0 && date.getUTCFullYear() % 100 !== 0) || date.getUTCFullYear() % 400 === 0;
+    const total = leap ? 366 : 365;
+
+    if (nodes.week) nodes.week.textContent = `${thursday.getUTCFullYear()}-W${String(week).padStart(2, '0')}`;
+    if (nodes.weekday) nodes.weekday.textContent = zh ? weekdaysZh[weekday] : weekdaysEn[weekday];
+    if (nodes.doy) nodes.doy.textContent = String(dayOfYear);
+    if (nodes.left) nodes.left.textContent = String(total - dayOfYear);
+  };
+
+  input?.addEventListener('input', render);
+  root?.querySelector('.iw-today')?.addEventListener('click', () => {
+    if (!input) return;
+    input.value = new Date().toISOString().slice(0, 10);
+    render();
+  });
+  render();
+</script>

@@ -1,0 +1,139 @@
+---
+/**
+ * 正则测试器。
+ *
+ * 引擎返回的是「1. "text" @ 0」这种文本，用户还得自己在原文里找位置。这页改成：
+ * 上面一条正则 + 四个 flag 开关，左边测试文本，右边**带上下文片段的匹配列表**，
+ * 片段里的命中部分用 <mark> 标出来。全部在前端实时跑，正则写错就当场报错。
+ */
+import type { Locale, Tool } from '../data/tools';
+import '../styles/dev-tools.css';
+
+const { locale, tool } = Astro.props as { locale: Locale; tool: Tool };
+const zh = locale === 'zh';
+void tool;
+
+const sampleText = 'Order #A-1042 shipped 2026-03-04; order #B-2201 shipped 2026-04-18.';
+const samplePattern = '#[A-Z]-\\d{4}';
+---
+
+<section class="dx rx" data-regex data-locale={locale} aria-label={zh ? '正则测试器' : 'Regex tester'}>
+  <div class="rx-bar">
+    <div class="rx-pattern">
+      <span class="rx-slash" aria-hidden="true">/</span>
+      <label class="sr-only" for="rx-pattern">{zh ? '正则表达式' : 'Regular expression'}</label>
+      <input id="rx-pattern" class="rx-pattern-input" value={samplePattern} spellcheck="false" autocomplete="off" />
+      <span class="rx-slash" aria-hidden="true">/</span>
+    </div>
+    <div class="rx-flags" role="group" aria-label="flags">
+      {['g', 'i', 'm', 's'].map((flag, index) => (
+        <button type="button" class="rx-flag" data-flag={flag} aria-pressed={index === 0 ? 'true' : 'false'}>{flag}</button>
+      ))}
+    </div>
+    <span class="dx-note">{zh ? '输入即匹配，不需要按钮' : 'Matches as you type'}</span>
+  </div>
+  <p class="rx-error" data-error hidden></p>
+
+  <div class="wk-grid rx-grid">
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <label class="wk-pane-label" for="rx-text">{zh ? '测试文本' : 'Test text'}</label>
+        <button class="wk-link rx-sample" type="button">{zh ? '载入示例' : 'Load sample'}</button>
+      </div>
+      <textarea id="rx-text" class="rx-text" spellcheck="false" autocomplete="off" data-sample={sampleText}>{sampleText}</textarea>
+      <div class="wk-pane-foot"><span data-stat="chars">0</span> {zh ? '字符' : 'chars'}</div>
+    </div>
+
+    <div class="wk-pane">
+      <div class="wk-pane-head">
+        <span class="wk-pane-label">{zh ? '匹配结果' : 'Matches'}</span>
+        <span class="rx-count" data-count>0</span>
+      </div>
+      <div class="rx-list" data-list></div>
+    </div>
+  </div>
+</section>
+
+<script define:vars={{ zh }}>
+  const root = document.querySelector('[data-regex]');
+  const pattern = root?.querySelector('.rx-pattern-input');
+  const text = root?.querySelector('.rx-text');
+  const list = root?.querySelector('[data-list]');
+  const count = root?.querySelector('[data-count]');
+  const chars = root?.querySelector('[data-stat="chars"]');
+  const error = root?.querySelector('[data-error]');
+  const flags = new Set(['g']);
+
+  const escapeHtml = (value) => String(value).replace(/[&<>'"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[c]);
+
+  const run = () => {
+    if (!text || !list) return;
+    const source = text.value;
+    if (chars) chars.textContent = String(Array.from(source).length);
+    const showError = (message) => {
+      if (error) { error.hidden = message === ''; error.textContent = message; }
+      list.innerHTML = '';
+      if (count) count.textContent = '0';
+    };
+
+    let regex;
+    try {
+      regex = new RegExp(pattern?.value ?? '', Array.from(flags).join(''));
+    } catch (problem) {
+      showError(zh ? `正则语法错误：${problem.message}` : `Invalid pattern: ${problem.message}`);
+      return;
+    }
+    if (error) error.hidden = true;
+
+    const matches = [];
+    if (regex.global) {
+      for (const match of source.matchAll(regex)) {
+        matches.push(match);
+        if (matches.length > 500) break;
+      }
+    } else {
+      const single = regex.exec(source);
+      if (single) matches.push(single);
+    }
+
+    if (count) count.textContent = String(matches.length);
+    if (matches.length === 0) {
+      list.innerHTML = `<p class="dx-empty">${zh ? '没有匹配' : 'No matches'}</p>`;
+      return;
+    }
+
+    list.innerHTML = matches
+      .map((match, index) => {
+        const start = match.index ?? 0;
+        const before = source.slice(Math.max(0, start - 18), start);
+        const after = source.slice(start + match[0].length, start + match[0].length + 18);
+        const groups = match.length > 1
+          ? `<span class="rx-groups">${match.slice(1).map((group, groupIndex) => `<em>$${groupIndex + 1}</em>${escapeHtml(group ?? '')}`).join(' ')}</span>`
+          : '';
+        return `<div class="rx-hit">
+          <div class="rx-hit-head"><span class="rx-index">${index + 1}</span><code class="rx-match">${escapeHtml(match[0])}</code><span class="rx-pos">@${start}</span></div>
+          <div class="rx-context">…${escapeHtml(before)}<mark>${escapeHtml(match[0])}</mark>${escapeHtml(after)}…</div>
+          ${groups}
+        </div>`;
+      })
+      .join('');
+  };
+
+  root?.querySelectorAll('[data-flag]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const flag = button.dataset.flag ?? '';
+      if (flags.has(flag)) flags.delete(flag);
+      else flags.add(flag);
+      button.setAttribute('aria-pressed', String(flags.has(flag)));
+      run();
+    });
+  });
+  pattern?.addEventListener('input', run);
+  text?.addEventListener('input', run);
+  root?.querySelector('.rx-sample')?.addEventListener('click', () => {
+    if (!text) return;
+    text.value = text.dataset.sample ?? '';
+    run();
+  });
+  run();
+</script>
