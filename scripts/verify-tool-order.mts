@@ -11,7 +11,7 @@ import {
 /**
  * Guards the within-category display order.
  *
- * The rule is: Chinese-initial titles first, Chinese ones in pinyin order (which
+ * After the pinned resume builder, the rule is: Chinese-initial titles first, Chinese ones in pinyin order (which
  * also groups identical first characters together), everything else afterwards in
  * case-insensitive alphabetical order.
  *
@@ -105,9 +105,7 @@ check('sorting does not mutate the input', (() => {
 section('the whole catalogue');
 check('nothing is lost', orderedTools.length, tools.length);
 check('nothing is duplicated', new Set(orderedTools.map((tool) => tool.slug)).size, tools.length);
-// orderedTools 是「全站一份」的有序表，分类只是它的子序列 —— 它并不按分类成块，
-// 所以这里检查的是全表本身有序，以及每个分类都保序（filter 天然保序，写出来是为了
-// 让这条不变量显式存在）。
+check('the resume builder leads text tools', toolsInCategory('text')[0]?.slug, 'markdown-resume');
 check(
   'the global table is sorted by the rule',
   (() => {
@@ -121,18 +119,16 @@ check(
   })(),
   true
 );
-check(
-  'each category keeps the global relative order',
-  Object.keys(categories).every((category) => {
-    const global = orderedTools.filter((tool) => tool.category === category).map((tool) => tool.slug);
-    return JSON.stringify(toolsInCategory(category as keyof typeof categories).map((tool) => tool.slug)) === JSON.stringify(global);
-  }),
-  true
-);
-
 // 这条是核心守卫：以后往 tools.ts 里随手插一个新工具，只要它破坏了排序规则就会红。
 for (const category of Object.keys(categories) as Array<keyof typeof categories>) {
-  const list = toolsInCategory(category);
+  const entries = toolsInCategory(category);
+  const list = category === 'text' ? entries.slice(1) : entries;
+  const expected = orderedTools.filter((tool) => tool.category === category && tool.slug !== 'markdown-resume');
+  check(
+    `${category}: unpinned tools keep global order`,
+    list.map((tool) => tool.slug),
+    expected.map((tool) => tool.slug)
+  );
 
   check(
     `${category}: chinese-initial tools come first`,

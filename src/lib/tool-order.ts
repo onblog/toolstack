@@ -70,8 +70,14 @@ export const sortTools = (input: Tool[] = tools): Tool[] =>
 /** 全局有序的工具表，模块加载时算一次。 */
 export const orderedTools: Tool[] = sortTools(tools);
 
-export const toolsInCategory = (category: ToolCategory): Tool[] =>
-  orderedTools.filter((tool) => tool.category === category);
+export const toolsInCategory = (category: ToolCategory): Tool[] => {
+  const list = orderedTools.filter((tool) => tool.category === category);
+  if (category === 'text') {
+    const index = list.findIndex((tool) => tool.slug === 'markdown-resume');
+    if (index > 0) list.unshift(...list.splice(index, 1));
+  }
+  return list;
+};
 
 /**
  * 分类表的有序条目。
