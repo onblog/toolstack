@@ -152,7 +152,7 @@ const sizeOptions = fontSizes.map((size) => ({ value: size, label: `${size}px` }
   <p class="rs-note" data-note></p>
 
   <div class="rs-toolbar">
-    <button class="button-primary" type="button" data-print>{zh ? '导出 PDF' : 'Export PDF'}</button>
+    <button class="button-primary" type="button" data-export-pdf>{zh ? '导出 PDF' : 'Export PDF'}</button>
     <button class="button-secondary" type="button" data-export-html>{zh ? '导出 HTML' : 'Export HTML'}</button>
     <button class="button-secondary" type="button" data-reset>{zh ? '恢复示例' : 'Reset to sample'}</button>
     <span class="rs-stats" data-stats></span>
@@ -181,8 +181,8 @@ const sizeOptions = fontSizes.map((size) => ({ value: size, label: `${size}px` }
   {/* 导出说明放在工作区**之后**：它是「点了之后要做什么」，挡在编辑器前面只是噪音 */}
   <p class="rs-tip">
     {zh
-      ? '点「导出 PDF」后在打印对话框里把目标选成「另存为 PDF」即可：纸张、15mm 边距与分页规则都已设好。如果导出的 PDF 每页出现日期、网址或右下角的页码，请在打印对话框的「更多设置」里取消勾选「页眉和页脚」—— 那是浏览器自带的，页面关不掉，但取消一次就会被浏览器记住。点「导出 HTML」会下载一个自带样式的单文件，方便存档或转发。'
-      : 'After clicking Export PDF, choose “Save as PDF” as the destination: paper size, the 15 mm margin and the page-break rules are already set. If the exported PDF shows the date, the URL or a page number in the corner, untick “Headers and footers” under “More settings” — that line belongs to the browser, not the page, and unticking it once is remembered. Export HTML downloads a single self-contained file you can archive or send on.'}
+      ? '按预览样式直接下载 A4 PDF，每页保留 15 mm 边距，不添加日期、网址或页码。导出 HTML 可保存含样式和照片的单文件。'
+      : 'Download an A4 PDF styled like the preview, with 15 mm margins and no added dates, URLs or page numbers. Export HTML saves a single file with styles and photo included.'}
   </p>
 </section>
 

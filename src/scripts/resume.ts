@@ -28,12 +28,6 @@ import {
  *
  * Differences from the original `markdown-resume-html` worth naming:
  *
- * - Config no longer regenerates a `@media print` block on every keystroke.
- *   Values become CSS custom properties on the preview element, which the print
- *   rules read as well, so preview and PDF cannot drift apart.
- * - The print file name comes from the resume's own heading, and the title is
- *   restored on `afterprint` instead of a 3-second timer — the original put the
- *   title back while the print dialog was often still open.
  * - Fonts are pulled on demand from the jsDelivr @fontsource mirrors rather
  *   than from 23 MB of bundled commercial woff2 files.
  */
@@ -47,7 +41,7 @@ if (root && editor && preview) {
   const stats = root.querySelector<HTMLElement>('[data-stats]');
   const hint = root.querySelector<HTMLElement>('[data-hint]');
   const note = root.querySelector<HTMLElement>('[data-note]');
-  const printButton = root.querySelector<HTMLButtonElement>('[data-print]');
+  const pdfButton = root.querySelector<HTMLButtonElement>('[data-export-pdf]');
   const exportHtmlButton = root.querySelector<HTMLButtonElement>('[data-export-html]');
   const photoFile = root.querySelector<HTMLInputElement>('[data-photo-file]');
   const photoPick = root.querySelector<HTMLButtonElement>('[data-photo-pick]');
@@ -143,18 +137,12 @@ if (root && editor && preview) {
 
   /* ------------------------------------------------------------------ stats */
 
-  /**
-   * Print geometry: with `@page { margin: 0 15mm }` a page is a full A4 tall,
-   * and the 15 mm top and bottom gutters come from the preview's own padding —
-   * so the padding has to be counted once, not once per page.
-   */
-  const PAGE_HEIGHT_PX = A4.heightPx;
   const PAGE_PADDING_PX = (A4.marginMm / 25.4) * 96 * 2;
 
   const updateStats = () => {
     if (!stats) return;
     const chars = (editor.value ?? '').replace(/\s/g, '').length;
-    const pages = Math.max(1, Math.ceil((preview.scrollHeight + PAGE_PADDING_PX) / PAGE_HEIGHT_PX));
+    const pages = Math.max(1, Math.ceil(preview.scrollHeight / (A4.heightPx - PAGE_PADDING_PX)));
     stats.textContent = text(
       `${chars} characters · about ${pages} page${pages === 1 ? '' : 's'}`,
       `${chars} 字 · 约 ${pages} 页`
@@ -191,11 +179,6 @@ if (root && editor && preview) {
 
   const fontSpecs = (font: ResumeFont): string[] => [`400 16px "${font.family}"`, `700 24px "${font.family}"`];
 
-  /**
-   * Both the regular and the bold face are requested for the whole document, so
-   * the slices covering the printed text are in place before `print()` runs — a
-   * missing slice would silently print in a fallback font.
-   */
   const ensureFont = async (font: ResumeFont, source: string): Promise<boolean> => {
     if (font.kind === 'system' || !font.family || !font.stylesheets) return true;
 
@@ -214,11 +197,6 @@ if (root && editor && preview) {
     );
     return specs.some((spec) => document.fonts.check(spec, probe));
   };
-
-  const fontIsReady = (font: ResumeFont, source: string): boolean =>
-    font.kind === 'system' ||
-    !font.family ||
-    fontSpecs(font).every((spec) => document.fonts.check(spec, probeFor(source)));
 
   let fontToken = 0;
 
@@ -413,24 +391,36 @@ if (root && editor && preview) {
     }
   });
 
-  printButton?.addEventListener('click', () => {
-    const original = document.title;
-    // Chrome names the exported PDF after the document title.
-    document.title = resumeFileName(editor.value, new Date());
-
-    const restoreTitle = () => {
-      document.title = original;
-      window.removeEventListener('afterprint', restoreTitle);
-    };
-    window.addEventListener('afterprint', restoreTitle);
-    // Safari does not always fire afterprint.
-    window.setTimeout(restoreTitle, 60000);
-
-    const font = findResumeFont(readConfig().fontId);
-    // `print()` has to stay inside the click handler or Safari refuses to open
-    // the dialog, so the blocking wait only happens when a face is missing.
-    if (fontIsReady(font, editor.value)) window.print();
-    else void ensureFont(font, editor.value).then(() => window.print());
+  pdfButton?.addEventListener('click', async () => {
+    if (!editor.value.trim()) {
+      setHint(text('Enter your resume first.', '请先输入简历内容。'));
+      return;
+    }
+    pdfButton.disabled = true;
+    const label = pdfButton.textContent;
+    pdfButton.textContent = text('Generating…', '正在生成…');
+    try {
+      window.clearTimeout(renderTimer);
+      render();
+      const source = editor.value;
+      const name = resumeFileName(source, new Date());
+      const [{ resumePdf }] = await Promise.all([
+        import('../lib/resume-pdf'),
+        ensureFont(findResumeFont(readConfig().fontId), source)
+      ]);
+      if (source !== editor.value) {
+        setHint(text('Your resume changed. Export again.', '简历内容已更改，请重新导出。'));
+        return;
+      }
+      downloadBlob(await resumePdf(preview, name), name + '.pdf');
+      setHint(text('PDF generated.', 'PDF 已生成。'));
+    } catch (error) {
+      console.error('Resume PDF export failed', error);
+      setHint(text('PDF export failed. Check the images and retry.', 'PDF 导出失败，请检查图片是否加载成功后重试。'));
+    } finally {
+      pdfButton.disabled = false;
+      pdfButton.textContent = label;
+    }
   });
 
   photoPick?.addEventListener('click', () => photoFile?.click());
