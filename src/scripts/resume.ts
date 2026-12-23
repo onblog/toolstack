@@ -90,6 +90,19 @@ if (root && editor && preview) {
       }
     }
 
+    // Canvas renderers place native markers outside the list. Preserve the
+    // Markdown start number and reserve enough space for the widest label.
+    for (const list of doc.body.querySelectorAll<HTMLOListElement>(':scope > ol')) {
+      let number = list.reversed && !list.hasAttribute('start') ? list.children.length : list.start;
+      let digits = 1;
+      for (const item of list.querySelectorAll<HTMLLIElement>(':scope > li')) {
+        if (item.hasAttribute('value')) number = item.value;
+        item.dataset.number = String(number);
+        number += list.reversed ? -1 : 1;
+        digits = Math.max(digits, item.dataset.number.length);
+      }
+      list.style.setProperty('--rs-marker-width', `calc(${digits}ch + .75em)`);
+    }
     return doc.body.innerHTML;
   };
 

@@ -149,8 +149,8 @@
 .rs-preview.theme-minimal h2 { padding-bottom: 0; border-bottom: none; }
 .rs-preview.theme-minimal hr { height: 2px; margin: 1.5em 0; background: #f0f0f0; }
 .rs-preview.theme-minimal ul { padding-left: 1em; list-style-type: none; }
-.rs-preview.theme-minimal ul li { position: relative; }
-.rs-preview.theme-minimal ul li::before { content: "–"; position: absolute; margin-left: -1em; }
+.rs-preview.theme-minimal ul > li { position: relative; }
+.rs-preview.theme-minimal ul > li::before { content: "–"; position: absolute; margin-left: -1em; }
 .rs-preview.theme-minimal blockquote { padding-left: 1em; border-left: none; color: #666; font-style: normal; }
 
 .rs-preview.theme-elegant { color: #333; }
@@ -171,6 +171,25 @@
 .rs-preview.theme-professional table { border: 1px solid #ddd; }
 .rs-preview.theme-professional th { background: #f5f5f5; font-weight: 700; }
 .rs-preview.theme-professional blockquote { border-left-color: #ccc; background: #f9f9f9; color: #555; }
+
+/* Keep top-level markers inside the text column, including in canvas exports. */
+.rs-preview.theme-minimal > ul,
+.rs-preview > :is(ul, ol) { padding-left: 0; }
+.rs-preview > :is(ul, ol) > li {
+  position: relative;
+  list-style: none;
+  padding-left: var(--rs-marker-width, 1em);
+}
+.rs-preview > :is(ul, ol) > li::before {
+  position: absolute;
+  left: 0;
+  margin-left: 0;
+  content: "•";
+}
+.rs-preview.theme-modern > ul > li::before { content: "◦"; }
+.rs-preview:is(.theme-classic, .theme-professional) > ul > li::before { content: "▪"; }
+.rs-preview.theme-minimal > ul > li::before { content: "–"; margin-left: 0; }
+.rs-preview > ol > li::before { content: attr(data-number) "."; }
 
 /* ------------------------------------------------------------------- print */
 
