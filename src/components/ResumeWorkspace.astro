@@ -1,6 +1,9 @@
 ---
 import type { Locale } from '../data/tools';
-import { copy } from '../lib/i18n';
+import { resumeIcons } from '../lib/resume-icons';
+import sparkles from 'lucide-static/icons/sparkles.svg?raw';
+import shapes from 'lucide-static/icons/shapes.svg?raw';
+import palette from 'lucide-static/icons/palette.svg?raw';
 import {
   DEFAULT_RESUME_CONFIG,
   SAMPLE_RESUME,
@@ -16,7 +19,6 @@ import {
 import '../styles/resume.css';
 
 const { locale } = Astro.props as { locale: Locale };
-const t = copy[locale];
 const zh = locale === 'zh';
 
 const config = DEFAULT_RESUME_CONFIG;
@@ -104,14 +106,7 @@ const sizeOptions = fontSizes.map((size) => ({ value: size, label: `${size}px` }
       </select>
     </label>
 
-    <label class="rs-field">
-      <span>{zh ? '排版主题' : 'Theme'}</span>
-      <select data-config="themeId">
-        {resumeThemes.map((theme) => (
-          <option value={theme.id} selected={theme.id === config.themeId}>{theme.label[locale]}</option>
-        ))}
-      </select>
-    </label>
+    <input type="hidden" data-config="themeId" value={config.themeId} />
 
     <div class="rs-photo-row">
       <span class="rs-field-label">{zh ? '个人照片' : 'Photo'}</span>
@@ -152,6 +147,15 @@ const sizeOptions = fontSizes.map((size) => ({ value: size, label: `${size}px` }
   <p class="rs-note" data-note></p>
 
   <div class="rs-toolbar">
+    <button class="button-secondary" type="button" data-open="themes" aria-haspopup="dialog">
+      <Fragment set:html={palette} />{zh ? '选择主题' : 'Themes'}<span data-theme-name></span>
+    </button>
+    <button class="button-secondary" type="button" data-open="icons" aria-haspopup="dialog">
+      <Fragment set:html={shapes} />{zh ? '图标库' : 'Icons'}
+    </button>
+    <button class="button-secondary" type="button" data-prompt title={zh ? '复制 Markdown 简历写作提示词' : 'Copy the resume writing prompt'}>
+      <Fragment set:html={sparkles} />{zh ? 'AI 写简历' : 'AI resume prompt'}
+    </button>
     <button class="button-primary" type="button" data-export-pdf>{zh ? '导出 PDF' : 'Export PDF'}</button>
     <button class="button-secondary" type="button" data-export-html>{zh ? '导出 HTML' : 'Export HTML'}</button>
     <button class="button-secondary" type="button" data-reset>{zh ? '恢复示例' : 'Reset to sample'}</button>
@@ -159,7 +163,49 @@ const sizeOptions = fontSizes.map((size) => ({ value: size, label: `${size}px` }
   </div>
 
 
-  <p class="rs-hint" data-hint hidden></p>
+  <dialog class="rs-picker" data-picker="themes" aria-labelledby="rs-theme-label">
+    <div class="rs-picker-head">
+      <h3 id="rs-theme-label">{zh ? '选择主题' : 'Choose a theme'}</h3>
+      <button type="button" data-close aria-label={zh ? '关闭' : 'Close'}>×</button>
+    </div>
+    <div class="rs-themes">
+      {resumeThemes.map(theme => (
+        <button type="button" data-theme={theme.id} title={theme.note[locale]}>
+          <span class={`rs-preview theme-${theme.id} rs-mini`} style={`--rs-title-color:${theme.accent};--rs-line-color:${theme.accent}`} aria-hidden="true">
+            <span class="rs-mini-name">{zh ? '林溪' : 'Alex Lee'}</span>
+            <small>{zh ? '产品设计师　·　上海' : 'Product designer'}</small>
+            <span class="rs-mini-section">{zh ? '工作经历' : 'Experience'}</span>
+            <strong>{zh ? '设计工作室' : 'Design Studio'}</strong>
+            <i></i><i></i><i></i>
+            <span class="rs-mini-section">{zh ? '教育背景' : 'Education'}</span>
+            <i></i><i></i>
+          </span>
+          <span>{theme.label[locale]}</span>
+        </button>
+      ))}
+    </div>
+  </dialog>
+
+  <dialog class="rs-picker" data-picker="icons" aria-labelledby="rs-icons-label">
+    <div class="rs-picker-head">
+      <h3 id="rs-icons-label">{zh ? '图标库' : 'Resume icons'}</h3>
+      <button type="button" data-close aria-label={zh ? '关闭' : 'Close'}>×</button>
+    </div>
+    <p>{zh ? '点击复制图标代码，粘贴到正文或标题中，例如「## icon:work 工作经历」。' : 'Click to copy a code, then paste it into your resume, e.g. “## icon:work Experience”.'}</p>
+    <input type="search" data-icon-search autofocus aria-label={zh ? '搜索图标' : 'Search icons'} placeholder={zh ? '搜索图标名称或代码' : 'Search by name or code'} />
+    <div class="rs-icons">
+      {resumeIcons.map(icon => (
+        <button type="button" data-icon-id={icon.id} data-search={`${icon.zh} ${icon.en} icon:${icon.id}`} title={`icon:${icon.id}`}>
+          <Fragment set:html={icon.svg} />
+          {icon[locale]}
+          <code>icon:{icon.id}</code>
+        </button>
+      ))}
+    </div>
+    <p data-no-icons hidden>{zh ? '未找到匹配的图标' : 'No matching icons'}</p>
+  </dialog>
+  <p class="rs-hint" role="status" data-hint hidden></p>
+  <textarea readonly hidden data-manual-copy aria-label={zh ? '请手动复制' : 'Copy manually'}></textarea>
 
   <div class="rs-split">
     <div class="rs-pane rs-editor-panel">

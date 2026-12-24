@@ -26,6 +26,7 @@ import {
   resumeFonts,
   resumeName,
   resumeThemes,
+  resumePrompt,
   resumeVariables,
   snapTo,
   stampFor,
@@ -120,7 +121,7 @@ section('catalogue');
 check('font ids are unique', new Set(resumeFonts.map((font) => font.id)).size, resumeFonts.length);
 check('theme ids are unique', new Set(resumeThemes.map((theme) => theme.id)).size, resumeThemes.length);
 check('colour ids are unique', new Set(titleColors.map((color) => color.id)).size, titleColors.length);
-check('six typography themes', resumeThemes.length, 6);
+check('ten typography themes', resumeThemes.length, 10);
 check('six heading colours', titleColors.length, 6);
 check('webfont count', resumeFonts.filter((font) => font.kind === 'webfont').length, 5);
 check('system font count', resumeFonts.filter((font) => font.kind === 'system').length, 7);
@@ -226,9 +227,18 @@ check('height', A4.heightPx, 1123);
 check('usable width accounts for both 15 mm margins', A4.widthPx - Math.round((A4.marginMm / 25.4) * 96) * 2, A4.contentPx);
 
 section('sample document');
-check('sample starts with the name heading', SAMPLE_RESUME.startsWith('## 张三'), true);
+check('sample starts with the name heading', SAMPLE_RESUME.startsWith('# 张三'), true);
 check('sample name is extracted', resumeName(SAMPLE_RESUME), '张三');
-check('sample has no level-one heading', /^#\s/m.test(SAMPLE_RESUME), false);
+check('one name heading', SAMPLE_RESUME.match(/^#\s/gm)?.length, 1);
+for (const prompt of Object.values(resumePrompt)) {
+  check('prompt explains headings and icons', ['# ', '## icon:work', '### ', 'icon:phone', 'icon:email'].every(part => prompt.includes(part)), true);
+}
+check('sample demonstrates icons', SAMPLE_RESUME.includes('## icon:work '), true);
+check('icon does not enter the filename', resumeName('# icon:user 张三'), '张三');
+for (const theme of resumeThemes) {
+  check(theme.id + ' accent', resumeVariables(normalizeResumeConfig({ themeId: theme.id }))['--rs-title-color'], theme.accent);
+  check(theme.id + ' colour override', resumeVariables(normalizeResumeConfig({ themeId: theme.id, titleColorId: 'blue' }))['--rs-title-color'], '#2980b9');
+}
 check('sample has no horizontal rule', /^-{3,}\s*$/m.test(SAMPLE_RESUME), false);
 
 section('escaping');

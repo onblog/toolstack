@@ -17,6 +17,7 @@ import {
   photoPresets,
   resumeFileName,
   resumeThemes,
+  resumePrompt,
   resumeVariables,
   type ResumeConfig,
   type ResumeFont,
@@ -52,7 +53,7 @@ if (root && editor && preview) {
   const photoRadius = root.querySelector<HTMLInputElement>('[data-photo-radius]');
   const photoRadiusOut = root.querySelector<HTMLOutputElement>('[data-photo-radius-out]');
   const resetButton = root.querySelector<HTMLButtonElement>('[data-reset]');
-  const fields = [...root.querySelectorAll<HTMLSelectElement>('[data-config]')];
+  const fields = [...root.querySelectorAll<HTMLSelectElement | HTMLInputElement>('[data-config]')];
 
   const STORAGE_KEY = 'toolstack-resume-draft';
   const text = (en: string, cn: string) => (zh ? cn : en);
@@ -61,6 +62,89 @@ if (root && editor && preview) {
     if (!hint) return;
     hint.textContent = message;
     hint.hidden = message === '';
+  };
+
+  const themeField = root.querySelector<HTMLInputElement>('[data-config="themeId"]')!;
+  const themeChoices = [...root.querySelectorAll<HTMLButtonElement>('[data-theme]')];
+  const icons = [...root.querySelectorAll<HTMLButtonElement>('[data-icon-id]')];
+  const iconMap = new Map(icons.map(button => [button.dataset.iconId, button.querySelector('svg')!]));
+  const search = root.querySelector<HTMLInputElement>('[data-icon-search]')!;
+  const manual = root.querySelector<HTMLTextAreaElement>('[data-manual-copy]')!;
+
+  const copySnippet = async (snippet: string, message: string) => {
+    manual.hidden = true;
+    try {
+      await navigator.clipboard.writeText(snippet);
+      setHint(message);
+    } catch {
+      manual.value = snippet;
+      manual.hidden = false;
+      manual.select();
+      setHint(text('Copy the selected text manually.', '无法访问剪贴板，请手动复制下方已选文字。'));
+    }
+  };
+
+  root.querySelector('[data-prompt]')?.addEventListener('click', () => {
+    void copySnippet(resumePrompt[zh ? 'zh' : 'en'], text(
+      'Prompt copied. Paste it into your AI chat with your experience and target role.',
+      '提示词已复制。粘贴到 AI 对话中，再补充你的经历和目标岗位。'
+    ));
+  });
+
+  const filterIcons = () => {
+    const term = search.value.trim().toLowerCase();
+    for (const button of icons) button.hidden = !button.dataset.search!.toLowerCase().includes(term);
+    root.querySelector<HTMLElement>('[data-no-icons]')!.hidden = icons.some(button => !button.hidden);
+  };
+  search.addEventListener('input', filterIcons);
+  for (const dialog of root.querySelectorAll<HTMLDialogElement>('[data-picker]')) {
+    root.querySelector(`[data-open="${dialog.dataset.picker}"]`)?.addEventListener('click', () => {
+      search.value = '';
+      filterIcons();
+      dialog.showModal();
+      dialog.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
+    });
+    dialog.querySelector('[data-close]')?.addEventListener('click', () => dialog.close());
+  }
+  for (const button of themeChoices) {
+    button.addEventListener('click', () => {
+      themeField.value = button.dataset.theme!;
+      themeField.dispatchEvent(new Event('change'));
+      button.closest('dialog')!.close();
+    });
+  }
+  for (const button of icons) {
+    button.addEventListener('click', () => {
+      const code = 'icon:' + button.dataset.iconId;
+      button.closest('dialog')!.close();
+      editor.focus({ preventScroll: true });
+      void copySnippet(code + ' ', text(`Copied ${code}. Paste it into Markdown.`, `已复制 ${code}，可粘贴到 Markdown 中。`));
+    });
+  }
+
+  // Replace only known tokens in visible text. Keep code, URLs and attributes intact.
+  const renderIcons = (body: HTMLElement) => {
+    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+    const nodes: Text[] = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+    for (const node of nodes) {
+      if (node.parentElement?.closest('pre,code,svg,textarea')) continue;
+      const fragment = document.createDocumentFragment();
+      let start = 0;
+      for (const match of node.data.matchAll(/(?<![\w/:.-])icon:([a-z][a-z0-9-]*)(?![\w-])/g)) {
+        const svg = iconMap.get(match[1]);
+        if (!svg) continue;
+        const icon = svg.cloneNode(true) as SVGElement;
+        icon.setAttribute('class', 'rs-icon');
+        icon.setAttribute('aria-hidden', 'true');
+        fragment.append(node.data.slice(start, match.index), icon);
+        start = match.index! + match[0].length;
+      }
+      if (start) {
+        fragment.append(node.data.slice(start));
+        node.replaceWith(fragment);
+      }
+    }
   };
 
   /* --------------------------------------------------------------- markdown */
@@ -103,6 +187,7 @@ if (root && editor && preview) {
       }
       list.style.setProperty('--rs-marker-width', `calc(${digits}ch + .75em)`);
     }
+    renderIcons(doc.body);
     return doc.body.innerHTML;
   };
 
@@ -137,6 +222,10 @@ if (root && editor && preview) {
     for (const theme of resumeThemes) preview.classList.remove(`theme-${theme.id}`);
     preview.classList.add('rs-preview', `theme-${config.themeId}`);
 
+    for (const choice of themeChoices) {
+      choice.setAttribute('aria-pressed', String(choice.dataset.theme === config.themeId));
+    }
+    root.querySelector('[data-theme-name]')!.textContent = findResumeTheme(config.themeId).label[zh ? 'zh' : 'en'];
     if (note) {
       const font = findResumeFont(config.fontId);
       const theme = findResumeTheme(config.themeId);
@@ -379,6 +468,7 @@ if (root && editor && preview) {
   exportHtmlButton?.addEventListener('click', () => {
     const config = readConfig();
     const name = resumeFileName(editor.value, new Date());
+    render();
     const html = buildStandaloneHtml({
       title: name,
       bodyHtml: preview.innerHTML,

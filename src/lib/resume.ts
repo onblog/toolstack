@@ -211,42 +211,52 @@ export const findResumeFont = (id: string): ResumeFont =>
   resumeFonts.find((font) => font.id === id) ?? resumeFonts.find((font) => font.id === DEFAULT_RESUME_FONT_ID)!;
 
 export interface ResumeTheme {
+  accent: string;
   id: string;
   label: { en: string; zh: string };
   note: { en: string; zh: string };
 }
 
-/** The six typography themes of the original, minus its hard-coded font stacks. */
 export const resumeThemes: ResumeTheme[] = [
   {
-    id: 'default',
-    label: { en: 'Default', zh: '默认' },
-    note: { en: 'Neutral and clean.', zh: '简洁中性。' }
+    id: 'default', accent: '#2c3e50', label: { en: 'Default', zh: '默认' },
+    note: { en: 'Clean headings with a fine rule.', zh: '简洁中性，标题下方为细横线。' }
   },
   {
-    id: 'modern',
-    label: { en: 'Modern', zh: '现代' },
-    note: { en: 'Flat, wide tracking, dashed rule under H2.', zh: '扁平、字距略宽，H2 下方虚线。' }
+    id: 'modern', accent: '#175d94', label: { en: 'Bay', zh: '海湾蓝' },
+    note: { en: 'Solid name banner and vertical section accents.', zh: '蓝色姓名栏，章节以短竖线标记。' }
   },
   {
-    id: 'classic',
-    label: { en: 'Classic', zh: '经典' },
-    note: { en: 'Print-like: bold headings, double rule.', zh: '印刷风：加粗标题，H2 双线。' }
+    id: 'classic', accent: '#25282e', label: { en: 'Press', zh: '墨印' },
+    note: { en: 'Centred name and double rules.', zh: '姓名居中，双线分隔章节。' }
   },
   {
-    id: 'minimal',
-    label: { en: 'Minimal', zh: '极简' },
-    note: { en: 'No rules, dash bullets, light headings.', zh: '无装饰线，短横列表，细标题。' }
+    id: 'minimal', accent: '#12685d', label: { en: 'Mint', zh: '薄荷' },
+    note: { en: 'Light headings and dash bullets.', zh: '轻量标题、细线与短横列表。' }
   },
   {
-    id: 'elegant',
-    label: { en: 'Elegant', zh: '优雅' },
-    note: { en: 'Italic headings, dotted link underline.', zh: '斜体标题，链接点线下划线。' }
+    id: 'elegant', accent: '#92425d', label: { en: 'Rose', zh: '蔷薇' },
+    note: { en: 'Centred sections with delicate rules.', zh: '章节居中，细线衬托小标题。' }
   },
   {
-    id: 'professional',
-    label: { en: 'Professional', zh: '专业' },
-    note: { en: 'Business tone, heavy rules, boxed tables.', zh: '商务风，粗横线，表格带框。' }
+    id: 'professional', accent: '#213c61', label: { en: 'Navy', zh: '深海' },
+    note: { en: 'High-contrast section bands.', zh: '深色章节栏，突出工作与项目经历。' }
+  },
+  {
+    id: 'plum', accent: '#62429b', label: { en: 'Wisteria', zh: '紫藤' },
+    note: { en: 'Tinted section panels with a side rule.', zh: '淡色标题底纹与侧边线。' }
+  },
+  {
+    id: 'amber', accent: '#99500c', label: { en: 'Amber', zh: '琥珀' },
+    note: { en: 'Diamond markers and dashed rules.', zh: '菱形章节标记与虚线。' }
+  },
+  {
+    id: 'forest', accent: '#215440', label: { en: 'Pine', zh: '松林' },
+    note: { en: 'Bold name accent and strong dividers.', zh: '姓名左侧色块与加粗章节线。' }
+  },
+  {
+    id: 'slate', accent: '#475569', label: { en: 'Type', zh: '铅字' },
+    note: { en: 'Bracketed headings with dotted rules.', zh: '方括号标题与点线分隔。' }
   }
 ];
 
@@ -348,6 +358,7 @@ export const normalizeResumeConfig = (input: Partial<ResumeConfig>): ResumeConfi
  */
 export const resumeVariables = (config: ResumeConfig): Record<string, string> => {
   const color = findTitleColor(config.titleColorId);
+  const accent = config.titleColorId === DEFAULT_TITLE_COLOR_ID ? findResumeTheme(config.themeId).accent : null;
   const font = findResumeFont(config.fontId);
   return {
     '--rs-font-family': font.stack,
@@ -357,8 +368,8 @@ export const resumeVariables = (config: ResumeConfig): Record<string, string> =>
     '--rs-h3-size': `${config.h3FontSize}px`,
     '--rs-line-height': String(config.lineHeight),
     '--rs-paragraph': `${config.paragraphSpacing}em`,
-    '--rs-title-color': color.title,
-    '--rs-line-color': color.line
+    '--rs-title-color': accent ?? color.title,
+    '--rs-line-color': accent ?? color.line
   };
 };
 
@@ -381,6 +392,7 @@ export const A4 = {
 
 const stripInlineMarkup = (value: string): string =>
   value
+    .replace(/\bicon:[a-z-]+\s+/g, '')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/[*_`~]+/g, '')
@@ -442,17 +454,17 @@ export const resumeFileName = (markdown: string, now: Date): string => {
 
 /* --------------------------------------------------------------- sample doc */
 
-export const SAMPLE_RESUME = `## 张三 (San Zhang)
+export const SAMPLE_RESUME = `# 张三 (San Zhang)
 
-**联系方式**：13800000000 | 邮箱：zhangsan@example.com | 工作年限：5 年
+icon:phone 13800000000　 icon:email zhangsan@example.com　 icon:location 上海
 
 **求职意向**：后端工程师（架构设计 / 工程研发方向）
 
-## 个人总结
+## icon:user 个人总结
 
 5 年后端系统设计与开发经验，熟悉 Java 技术栈、微服务架构与分布式系统。负责过日订单量百万级的交易链路，擅长定位性能瓶颈与推进工程规范落地。
 
-## 专业技能
+## icon:skills 专业技能
 
 - **编程语言**：Java（精通）、Python（熟练）、SQL（熟练）
 - **核心框架**：Spring Boot、Spring Cloud、MyBatis
@@ -460,7 +472,7 @@ export const SAMPLE_RESUME = `## 张三 (San Zhang)
 - **基础设施**：Docker、Kubernetes、Nginx、Jenkins
 - **数据库**：MySQL（精通）、PostgreSQL、MongoDB
 
-## 工作经历
+## icon:work 工作经历
 
 **高级后端工程师** | 某某科技有限公司 | 上海
 *2021 年 3 月 - 至今*
@@ -477,7 +489,7 @@ export const SAMPLE_RESUME = `## 张三 (San Zhang)
 - 设计并实现跨系统数据同步模块，保证多源数据一致性。
 - 编写单元测试与集成测试，保障代码质量。
 
-## 项目经验
+## icon:project 项目经验
 
 **智能推荐引擎**
 
@@ -488,7 +500,7 @@ export const SAMPLE_RESUME = `## 张三 (San Zhang)
 - **我的职责**：负责用户行为数据的实时处理，设计并实现混合推荐算法。
 - **项目成果**：点击转化率提升 15%，平均停留时长增加 10%。
 
-## 教育背景
+## icon:school 教育背景
 
 **计算机科学与技术 硕士** | 某某邮电大学 | 北京
 *2016 年 9 月 - 2019 年 6 月*
@@ -500,7 +512,7 @@ export const SAMPLE_RESUME = `## 张三 (San Zhang)
 
 - 荣誉：国家奖学金、省级优秀学生干部
 
-## 开源贡献
+## icon:code 开源贡献
 
 - **GitHub**：[github.com/example](https://github.com/example)（某开源项目的贡献者）
 - **技术博客**：[blog.example.com](https://blog.example.com)（后端与微服务方向）
@@ -649,4 +661,15 @@ export const buildPhotoMarkup = (photo: ResumePhoto | null): string => {
     `<img src="${escapeHtml(photo.src)}" alt="" decoding="async" />` +
     '</figure>'
   );
+};
+
+export const resumePrompt = {
+  zh: `请根据我提供的真实经历和目标岗位，写一份简洁的中文 Markdown 简历。信息不足时先向我提问，不编造经历或数据。定稿只输出 Markdown 正文，不要代码围栏。
+- 第一行写「# 姓名」，只用一次。下一行写联系方式，例如「icon:phone 电话 | icon:email 邮箱 | icon:location 城市」。
+- 用「## icon:work 工作经历」这样的二级标题分区，标题下方自动加横线，无需再写 ---。可选图标有 icon:user 个人简介、icon:skills 专业技能、icon:project 项目经验、icon:school 教育背景、icon:award 荣誉。图标代码后留一个空格。
+- 用「### 公司或项目名称」写小标题。经历按时间倒序，用「- 」列出行动和成果，关键词用 **加粗**。段落间空一行，不用 HTML。`,
+  en: `Write a concise Markdown resume based on my experience and target role. Ask for missing details first. Never invent facts or metrics. Return only the finished Markdown without code fences.
+- Use one # Name heading, then contact details such as icon:phone Phone | icon:email Email | icon:location City.
+- Use ## icon:work Experience for sections. A rule appears automatically below each section, so omit ---. Other icons include icon:user Profile, icon:skills Skills, icon:project Projects, icon:school Education and icon:award Awards. Leave a space after each icon code.
+- Use ### Company or project for subheadings. List recent roles first. Use - bullets for actions and results, **bold** for key terms and blank lines between paragraphs. Avoid HTML.`
 };

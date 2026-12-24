@@ -1,4 +1,4 @@
-/* Resume document styles — paper, body type, the six themes and the print rules.
+/* Resume document styles — paper, body type, the themes and the print rules.
  *
  * This file is deliberately free of any site-level styling and of any selector
  * outside `.rs-paper` / `.rs-preview`, because the "Export HTML" action inlines
@@ -9,6 +9,7 @@
 /* 794px is 210mm at 96 dpi, and the padding is the 15mm print margin, so the
    text column measures the same here as it will on the exported page. */
 .rs-paper {
+  box-sizing: border-box;
   width: 794px;
   margin: 0 auto;
   padding: 56.7px;
@@ -28,8 +29,8 @@
   word-wrap: break-word;
 }
 
-.rs-preview h1,
-.rs-preview h2,
+.rs-preview :is(h1, :where(.rs-mini-name)),
+.rs-preview :is(h2, :where(.rs-mini-section)),
 .rs-preview h3,
 .rs-preview h4,
 .rs-preview h5,
@@ -39,8 +40,8 @@
   line-height: 1.25;
 }
 
-.rs-preview h1 { font-size: var(--rs-h1-size, 24px); }
-.rs-preview h2 {
+.rs-preview :is(h1, :where(.rs-mini-name)) { font-size: var(--rs-h1-size, 24px); }
+.rs-preview :is(h2, :where(.rs-mini-section)) {
   font-size: var(--rs-h2-size, 22px);
   padding-bottom: .3em;
   border-bottom: 1px solid var(--rs-line-color, #2c3e50);
@@ -115,62 +116,86 @@
 /* ------------------------------------------------------------------ themes */
 
 .rs-preview.theme-default { color: #333; }
-.rs-preview.theme-default h1,
-.rs-preview.theme-default h2,
+.rs-preview.theme-default :is(h1, :where(.rs-mini-name)),
+.rs-preview.theme-default :is(h2, :where(.rs-mini-section)),
 .rs-preview.theme-default h3 { font-weight: 600; }
 .rs-preview.theme-default ul { list-style-type: disc; }
 
-.rs-preview.theme-modern { color: #444; }
-.rs-preview.theme-modern h1,
-.rs-preview.theme-modern h2,
-.rs-preview.theme-modern h3 { font-weight: 500; letter-spacing: -.02em; }
-.rs-preview.theme-modern h2 { border-bottom-style: dashed; border-bottom-width: 1px; }
-.rs-preview.theme-modern ul { list-style-type: circle; }
-.rs-preview.theme-modern blockquote {
-  padding: 10px 15px;
-  border-left-color: #ddd;
-  border-radius: 0 4px 4px 0;
-  background: #f9f9f9;
-  color: #666;
+.rs-preview .rs-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -.13em;
+  stroke: currentColor;
+  stroke-width: 1.85;
 }
 
-.rs-preview.theme-classic { color: #222; }
-.rs-preview.theme-classic h1,
-.rs-preview.theme-classic h2,
-.rs-preview.theme-classic h3 { font-weight: 700; }
-.rs-preview.theme-classic h2 { padding-bottom: .4em; border-bottom-style: double; border-bottom-width: 3px; }
-.rs-preview.theme-classic ul { list-style-type: square; }
-.rs-preview.theme-classic blockquote { border-left-color: #555; color: #555; font-style: italic; }
+.rs-preview.theme-modern :is(h1, :where(.rs-mini-name)) {
+  padding: .55em .7em;
+  background: var(--rs-title-color);
+  color: white;
+  letter-spacing: .04em;
+}
+.rs-preview.theme-modern :is(h2, :where(.rs-mini-section)) {
+  padding: .08em 0 .12em .44em;
+  border-left: .22em solid var(--rs-title-color);
+}
+.rs-preview.theme-modern ul { list-style-type: circle; }
 
-.rs-preview.theme-minimal { color: #333; letter-spacing: .01em; }
-.rs-preview.theme-minimal h1,
-.rs-preview.theme-minimal h2,
-.rs-preview.theme-minimal h3 { font-weight: 400; letter-spacing: .02em; }
-.rs-preview.theme-minimal h2 { padding-bottom: 0; border-bottom: none; }
-.rs-preview.theme-minimal hr { height: 2px; margin: 1.5em 0; background: #f0f0f0; }
+.rs-preview.theme-classic :is(h1, :where(.rs-mini-name)),
+.rs-preview.theme-classic :is(h1, :where(.rs-mini-name)) + :is(p, small) { text-align: center; }
+.rs-preview.theme-classic :is(h1, :where(.rs-mini-name)) { letter-spacing: .12em; }
+.rs-preview.theme-classic :is(h2, :where(.rs-mini-section)) {
+  border-bottom: 3px double var(--rs-line-color);
+  padding-bottom: .18em;
+  letter-spacing: .06em;
+}
+.rs-preview.theme-classic ul { list-style-type: square; }
+
+.rs-preview.theme-minimal :is(h1, :where(.rs-mini-name)),
+.rs-preview.theme-minimal :is(h2, :where(.rs-mini-section)),
+.rs-preview.theme-minimal h3 { font-weight: 500; letter-spacing: .04em; }
+.rs-preview.theme-minimal :is(h2, :where(.rs-mini-section)) { padding-bottom: .16em; border-bottom-color: color-mix(in srgb, var(--rs-line-color) 50%, white); }
 .rs-preview.theme-minimal ul { padding-left: 1em; list-style-type: none; }
 .rs-preview.theme-minimal ul > li { position: relative; }
 .rs-preview.theme-minimal ul > li::before { content: "–"; position: absolute; margin-left: -1em; }
-.rs-preview.theme-minimal blockquote { padding-left: 1em; border-left: none; color: #666; font-style: normal; }
 
-.rs-preview.theme-elegant { color: #333; }
-.rs-preview.theme-elegant h1,
-.rs-preview.theme-elegant h2,
-.rs-preview.theme-elegant h3 { font-weight: 400; font-style: italic; }
-.rs-preview.theme-elegant h2 { padding-bottom: .5em; border-bottom-style: solid; border-bottom-width: 1px; }
-.rs-preview.theme-elegant ul { list-style-type: disc; }
-.rs-preview.theme-elegant blockquote { border-left-width: 2px; color: #666; font-style: italic; }
-.rs-preview.theme-elegant a { text-decoration: none; border-bottom: 1px dotted; }
+.rs-preview.theme-elegant :is(h1, :where(.rs-mini-name)),
+.rs-preview.theme-elegant :is(h1, :where(.rs-mini-name)) + :is(p, small),
+.rs-preview.theme-elegant :is(h2, :where(.rs-mini-section)) { text-align: center; }
+.rs-preview.theme-elegant :is(h1, :where(.rs-mini-name)) { letter-spacing: .14em; font-weight: 500; }
+.rs-preview.theme-elegant :is(h2, :where(.rs-mini-section)) {
+  border-top: 1px solid var(--rs-line-color);
+  padding: .24em 0;
+  letter-spacing: .08em;
+}
+.rs-preview.theme-elegant h3 { font-style: italic; }
 
-.rs-preview.theme-professional { color: #222; }
-.rs-preview.theme-professional h1,
-.rs-preview.theme-professional h2,
-.rs-preview.theme-professional h3 { margin-top: 1.2em; margin-bottom: .6em; font-weight: 600; }
-.rs-preview.theme-professional h2 { padding-bottom: .4em; border-bottom-style: solid; border-bottom-width: 2px; }
+.rs-preview.theme-professional :is(h2, :where(.rs-mini-section)) {
+  color: white;
+  background: var(--rs-title-color);
+  padding: .2em .55em;
+  border-bottom: 2px solid var(--rs-line-color);
+}
 .rs-preview.theme-professional ul { list-style-type: square; }
-.rs-preview.theme-professional table { border: 1px solid #ddd; }
-.rs-preview.theme-professional th { background: #f5f5f5; font-weight: 700; }
-.rs-preview.theme-professional blockquote { border-left-color: #ccc; background: #f9f9f9; color: #555; }
+
+.rs-preview.theme-plum :is(h2, :where(.rs-mini-section)) {
+  padding: .2em .48em;
+  border-left: .18em solid var(--rs-title-color);
+  background: color-mix(in srgb, var(--rs-title-color) 9%, white);
+}
+.rs-preview.theme-plum :is(h1, :where(.rs-mini-name)) { padding-bottom: .25em; border-bottom: .12em solid var(--rs-line-color); }
+
+.rs-preview.theme-amber :is(h2, :where(.rs-mini-section)) { border-bottom-style: dashed; padding-bottom: .2em; }
+.rs-preview.theme-amber :is(h2, :where(.rs-mini-section)):not(:has(.rs-icon))::before { content: '◆'; font-size: .7em; vertical-align: .12em; margin-right: .56em; }
+
+.rs-preview.theme-forest :is(h1, :where(.rs-mini-name)) { padding-left: .45em; border-left: .34em solid var(--rs-title-color); }
+.rs-preview.theme-forest :is(h2, :where(.rs-mini-section)) { border-bottom-width: .14em; padding-bottom: .16em; }
+
+.rs-preview.theme-slate :is(h1, :where(.rs-mini-name)) { border-top: .15em solid; padding-top: .36em; }
+.rs-preview.theme-slate :is(h2, :where(.rs-mini-section)) { border-bottom: 2px dotted var(--rs-line-color); }
+.rs-preview.theme-slate :is(h2, :where(.rs-mini-section))::before { content: '[ '; }
+.rs-preview.theme-slate :is(h2, :where(.rs-mini-section))::after { content: ' ]'; }
 
 /* Keep top-level markers inside the text column, including in canvas exports. */
 .rs-preview.theme-minimal > ul,
