@@ -3,6 +3,7 @@ import {
   PDFDocument, PDFHexString, PDFString, beginText, endText, setFontAndSize,
   setTextMatrix, showText, type PDFPage, type PDFRef
 } from 'pdf-lib';
+import { resumePages, type Span } from './resume-pagination';
 import { A4 } from './resume';
 
 const pt = 72 / 25.4;
@@ -10,11 +11,10 @@ const margin = A4.marginMm * pt;
 const width = A4.widthMm * pt;
 const height = A4.heightMm * pt;
 
-type Span = { top: number; bottom: number };
 type Run = Span & { left: number; right: number; text: string };
 
 // Measure actual browser line wraps, including inline formatting and CJK text.
-function measure(root: HTMLElement) {
+function measureText(root: HTMLElement) {
   const origin = root.getBoundingClientRect();
   const runs: Run[] = [];
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -38,51 +38,7 @@ function measure(root: HTMLElement) {
       line.right = rect.right - origin.left;
     }
   }
-  const scale = (width - 2 * margin) / origin.width;
-  const capacity = Math.floor((height - 2 * margin) / scale);
-  const blocks: Span[] = [...runs];
-  // A short pair of columns should travel together. Leave long sections
-  // splittable at line boundaries instead of pushing a full column forward.
-  for (const section of root.querySelectorAll('.layout-columns .rs-section')) {
-    const box = section.getBoundingClientRect();
-    if (box.width < origin.width * .8 && box.height <= capacity * .4) {
-      blocks.push({ top: box.top - origin.top, bottom: box.bottom - origin.top });
-    }
-  }
-  for (const el of root.querySelectorAll('img, tr, hr, h1, h2, h3, h4, h5, h6')) {
-    const box = el.getBoundingClientRect();
-    const top = box.top - origin.top;
-    let bottom = box.bottom - origin.top;
-    if (el.matches('h1,h2,h3,h4,h5,h6')) {
-      // A side label may stretch to the height of its entire grid row.
-      // Only keep its actual lines together, not the whole adjacent column.
-      if (el.parentElement?.classList.contains('rs-section') && getComputedStyle(el.parentElement).display === 'grid') {
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        bottom = Math.min(bottom, range.getBoundingClientRect().bottom - origin.top);
-      }
-      const next = runs.find(run => run.top >= bottom);
-      if (next && next.top - bottom < 60) bottom = next.bottom;
-    }
-    blocks.push({ top, bottom });
-  }
-  const total = Math.ceil(Math.max(origin.height, ...blocks.map(b => b.bottom)));
-  const pages: Span[] = [];
-  for (let top = 0; top < total;) {
-    let bottom = Math.min(total, top + capacity);
-    if (bottom < total) {
-      // Back up through overlapping lines, table cells and heading groups.
-      for (;;) {
-        const split = blocks.find(b => b.top > top && b.top < bottom && b.bottom > bottom);
-        if (!split) break;
-        bottom = Math.floor(split.top);
-        if (bottom <= top) { bottom = top + capacity; break; }
-      }
-    }
-    pages.push({ top, bottom });
-    top = bottom;
-  }
-  return { pages, runs, scale };
+  return runs;
 }
 
 // The pixels carry the typography. Empty Type 3 glyphs with a Unicode map
@@ -145,7 +101,9 @@ export async function resumePdf(preview: HTMLElement, title: string) {
     const root = paper.querySelector<HTMLElement>('.rs-preview')!;
     await Promise.all([...root.querySelectorAll('img')].map(image => image.decode()));
     await document.fonts.ready;
-    const { pages, runs, scale } = measure(root);
+    const pages = resumePages(root);
+    const runs = measureText(root);
+    const scale = (width - 2 * margin) / root.getBoundingClientRect().width;
     const pdf = await PDFDocument.create();
     pdf.setTitle(title);
     const addText = textLayer(pdf, runs);

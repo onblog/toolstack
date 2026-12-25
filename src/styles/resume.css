@@ -316,3 +316,26 @@
 .rs-template-info { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .8rem; }
 .rs-template-info button { font-size: .75rem; color: var(--accent); }
 .rs-themes button { scroll-margin-block: 3px; }
+
+/* Keep an unscaled, continuous source for layout, print and exports. */
+@media screen {
+  .rs-scroll > [data-measure] {
+    position: fixed;
+    left: -10000px;
+    top: 0;
+    pointer-events: none;
+  }
+}
+.rs-pages { width: max-content; margin: 0 auto; }
+.rs-pages .rs-paper { box-shadow: 0 2px 8px rgba(0,0,0,.16); }
+.rs-page-crop { overflow: clip; }
+.rs-page-label {
+  padding: .45rem 0;
+  text-align: center;
+  font-size: .75rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+@media print {
+  .rs-pages { display: none !important; }
+}

@@ -1,3 +1,4 @@
+import { pageCapacity, splitPages } from '../src/lib/resume-pagination.ts';
 import { layouts, templateClasses, templateOutline } from '../src/lib/resume-templates.ts';
 import {
   A4,
@@ -17,6 +18,7 @@ import {
   fontSizes,
   lineHeights,
   normalizeResumeConfig,
+  onePageCandidates,
   paragraphSpacings,
   buildPhotoMarkup,
   resumeFileName,
@@ -55,6 +57,29 @@ const check = (label: string, actual: unknown, expected: unknown) => {
 };
 
 const section = (title: string) => console.log(`\n${title}`);
+
+section('A4 pagination and fitting');
+check('A4 content aspect ratio', pageCapacity(680.625), 1009);
+check('empty draft has a sheet', splitPages(0, 100, []), [{ top: 0, bottom: 0 }]);
+check('exact fit has no trailing sheet', splitPages(100, 100, []), [{ top: 0, bottom: 100 }]);
+check('move overlapping heading and first line together', splitPages(180, 100, [
+  { top: 80, bottom: 96 }, { top: 95, bottom: 108 }
+]), [{ top: 0, bottom: 80 }, { top: 80, bottom: 180 }]);
+check('oversize block still advances', splitPages(125, 100, [{ top: 0, bottom: 125 }]),
+  [{ top: 0, bottom: 100 }, { top: 100, bottom: 125 }]);
+check('fit uses valid decreasing controls across all themes', resumeThemes.every(theme => {
+  const original = Object.freeze(templateDefaults(theme.id));
+  let prev = original;
+  for (const step of onePageCandidates(original)) {
+    const normalized = normalizeResumeConfig(step);
+    const keys = Object.keys(step) as (keyof typeof step)[];
+    if (!keys.every(key => normalized[key] === step[key] &&
+      (typeof step[key] === 'number' ? step[key] <= prev[key] : step[key] === prev[key]))) return false;
+    if (keys.every(key => step[key] === prev[key])) return false;
+    prev = step;
+  }
+  return prev !== original;
+}), true);
 
 section('clamp and snap');
 check('string coerces', clamp('20', 10, 30), 20);

@@ -1,3 +1,4 @@
+import { pageCapacity, resumePages } from '../lib/resume-pagination';
 import { marked } from 'marked';
 import { templateClasses, templateOutline } from '../lib/resume-templates';
 import { downloadBlob, loadImageElement, readAsDataUrl } from '../lib/image';
@@ -13,6 +14,7 @@ import {
   findResumeFont,
   findResumeTheme,
   normalizeResumeConfig,
+  onePageCandidates,
   resumeFileName,
   prepareResumeMarkdown,
   resumeVariables,
@@ -268,10 +270,14 @@ if (root && editor && preview) {
     }
   };
 
-  const apply = (config: ResumeConfig) => {
+  const applyTypography = (config: ResumeConfig) => {
     for (const [property, value] of Object.entries(resumeVariables(config))) {
       preview.style.setProperty(property, value);
     }
+  };
+
+  const apply = (config: ResumeConfig) => {
+    applyTypography(config);
     const theme = findResumeTheme(config.themeId);
     preview.className = `rs-preview ${templateClasses(theme)}`;
 
@@ -291,17 +297,57 @@ if (root && editor && preview) {
 
   /* ------------------------------------------------------------------ stats */
 
-  const PAGE_PADDING_PX = (A4.marginMm / 25.4) * 96 * 2;
-
-  const updateStats = () => {
-    if (!stats) return;
-    const chars = (editor.value ?? '').replace(/\s/g, '').length;
-    const pages = Math.max(1, Math.ceil(preview.scrollHeight / (A4.heightPx - PAGE_PADDING_PX)));
-    stats.textContent = text(
-      `${chars} characters · about ${pages} page${pages === 1 ? '' : 's'}`,
-      `${chars} 字 · 约 ${pages} 页`
-    );
+  const stack = root.querySelector<HTMLElement>('[data-pages]')!;
+  // Keep the original readable once for assistive technology. Only the
+  // visual copies are clipped, with page numbers outside the print area.
+  stack.setAttribute('aria-hidden', 'true');
+  const populatePage = (crop: HTMLElement) => {
+    const copy = preview.cloneNode(true) as HTMLElement;
+    copy.removeAttribute('data-preview');
+    for (const node of copy.querySelectorAll('[id]')) node.removeAttribute('id');
+    for (const link of copy.querySelectorAll('a')) link.tabIndex = -1;
+    copy.style.transform = `translateY(-${crop.dataset.top}px)`;
+    crop.replaceChildren(copy);
   };
+  const nearby = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (!stack.contains(target)) continue;
+      if (isIntersecting) populatePage(target as HTMLElement);
+      else target.replaceChildren();
+    }
+  }, { root: stack.parentElement, rootMargin: '1200px' });
+
+  const paginate = () => {
+    const pages = resumePages(preview);
+    const fragment = document.createDocumentFragment();
+    nearby.disconnect();
+    pages.forEach(({ top, bottom }, index) => {
+      const paper = document.createElement('div');
+      paper.className = 'rs-paper';
+      paper.style.height = A4.heightPx + 'px';
+      const crop = document.createElement('div');
+      crop.className = 'rs-page-crop';
+      crop.style.height = (bottom - top) + 'px';
+      crop.dataset.top = String(top);
+      paper.append(crop);
+      fragment.append(paper);
+      if (pages.length > 5) nearby.observe(crop);
+      else populatePage(crop);
+      const label = document.createElement('div');
+      label.className = 'rs-page-label';
+      label.textContent = `${index + 1} / ${pages.length}`;
+      fragment.append(label);
+    });
+    stack.replaceChildren(fragment);
+    const chars = editor.value.replace(/\s/g, '').length;
+    if (stats) stats.textContent = text(
+      `${chars} characters · ${pages.length} page${pages.length === 1 ? '' : 's'}`,
+      `${chars} 字 · ${pages.length} 页`
+    );
+    return pages.length;
+  };
+  new ResizeObserver(paginate).observe(preview);
+  document.fonts.addEventListener('loadingdone', paginate);
 
   /* ------------------------------------------------------------------ fonts */
 
@@ -527,7 +573,7 @@ if (root && editor && preview) {
   const render = () => {
     typeset(preview, editor.value);
     apply(readConfig());
-    updateStats();
+    paginate();
     save();
   };
 
@@ -541,7 +587,7 @@ if (root && editor && preview) {
   for (const field of fields) {
     field.addEventListener('change', () => {
       apply(readConfig());
-      updateStats();
+      paginate();
       save();
       void loadFontFor(readConfig());
     });
@@ -580,6 +626,45 @@ if (root && editor && preview) {
       );
     } else {
       setHint(text('Exported as a single self-contained HTML file — the photo is embedded in it.', '已导出为单文件 HTML，样式与照片都已内联。'));
+    }
+  });
+
+  const fitButton = root.querySelector<HTMLButtonElement>('[data-fit-page]')!;
+  fitButton.addEventListener('click', async () => {
+    window.clearTimeout(renderTimer);
+    render();
+    const config = readConfig();
+    const source = editor.value;
+    const portrait = photo;
+    fitButton.disabled = true;
+    try {
+      await ensureFont(findResumeFont(config.fontId), source);
+      await Promise.all([...preview.querySelectorAll('img')].map(image => image.decode()));
+      await document.fonts.ready;
+      if (source !== editor.value || portrait !== photo || JSON.stringify(readConfig()) !== JSON.stringify(config)) {
+        setHint(text('Resume changed. Try again.', '简历已更改，请重新点击智能一页。'));
+        return;
+      }
+      if (paginate() === 1) {
+        setHint(text('Already on one page. Settings unchanged.', '当前简历已是 1 页，无需调整。'));
+        return;
+      }
+      const capacity = pageCapacity(preview.getBoundingClientRect().width);
+      for (const candidate of onePageCandidates(config)) {
+        applyTypography(candidate);
+        if (preview.getBoundingClientRect().height > capacity || resumePages(preview).length !== 1) continue;
+        writeConfig(candidate);
+        paginate();
+        save();
+        setHint(text('Fitted to one page. You can still adjust the settings.', '已调整为 1 页，可继续手动微调排版。'));
+        return;
+      }
+      setHint(text('Cannot fit on one page. Settings unchanged. Try shortening the text.', '内容较多，无法压缩为 1 页。已保留原设置，建议精简内容。'));
+    } catch {
+      setHint(text('Could not measure the resume. Check images and try again.', '无法测量简历，请检查图片后重试。'));
+    } finally {
+      applyTypography(readConfig());
+      fitButton.disabled = false;
     }
   });
 

@@ -660,3 +660,31 @@ export function prepareResumeMarkdown(source: string): string {
     return line.replace(/^ {2,}(?=[^\s`~|<>])/, indent => spaces(indent.length));
   }).join('\n');
 }
+
+// Try mild spacing changes before reducing type, then use the remaining
+// spacing range only as a last resort. Never enlarge a manual setting.
+export function* onePageCandidates(original: ResumeConfig): Generator<ResumeConfig> {
+  const current = { ...original };
+  function* tighten(line: number, gap: number) {
+    while (current.lineHeight > line || current.paragraphSpacing > gap) {
+      if (current.paragraphSpacing > gap) {
+        current.paragraphSpacing = paragraphSpacings[paragraphSpacings.indexOf(current.paragraphSpacing) - 1];
+        yield { ...current };
+      }
+      if (current.lineHeight > line) {
+        current.lineHeight = lineHeights[lineHeights.indexOf(current.lineHeight) - 1];
+        yield { ...current };
+      }
+    }
+  }
+  yield* tighten(1.3, .25);
+  const sizes = ['globalFontSize', 'h1FontSize', 'h2FontSize', 'h3FontSize'] as const;
+  const floors = [10, 18, 14, 12];
+  while (sizes.some((key, i) => current[key] > floors[i])) {
+    sizes.forEach((key, i) => {
+      if (current[key] > floors[i]) current[key] = Math.max(floors[i], Math.round(current[key] * .93));
+    });
+    yield { ...current };
+  }
+  yield* tighten(1.1, 0);
+}

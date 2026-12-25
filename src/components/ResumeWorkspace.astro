@@ -139,6 +139,7 @@ const sizeOptions = fontSizes.map((size) => ({ value: size, label: `${size}px` }
     <button class="button-secondary" type="button" data-prompt={resumePrompt(locale, resumeIcons)} title={zh ? '复制 Markdown 简历写作提示词' : 'Copy the resume writing prompt'}>
       <Fragment set:html={sparkles} />{zh ? 'AI 写简历' : 'AI resume prompt'}
     </button>
+    <button class="button-secondary" type="button" data-fit-page>{zh ? '智能一页' : 'Fit to one page'}</button>
     <button class="button-primary" type="button" data-export-pdf>{zh ? '导出 PDF' : 'Export PDF'}</button>
     <button class="button-secondary" type="button" data-export-html>{zh ? '导出 HTML' : 'Export HTML'}</button>
     <button class="button-secondary" type="button" data-reset>{zh ? '恢复示例' : 'Reset to sample'}</button>
@@ -217,9 +218,10 @@ const sizeOptions = fontSizes.map((size) => ({ value: size, label: `${size}px` }
     <div class="rs-pane rs-preview-panel">
       <p class="rs-pane-label">{zh ? '预览' : 'Preview'} <span>A4 · 210 × 297 mm</span></p>
       <div class="rs-scroll">
-        <div class="rs-paper">
+        <div class="rs-paper" data-measure>
           <article class="rs-preview theme-default layout-paper" data-preview></article>
         </div>
+        <div class="rs-pages" data-pages></div>
       </div>
     </div>
   </div>
