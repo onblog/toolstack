@@ -65,7 +65,7 @@
 /* Both panes share one height and scroll internally, so a long resume never
    stretches the editor next to it. */
 .rs-split {
-  --rs-pane-height: clamp(26rem, 72vh, 48rem);
+  --rs-pane-height: clamp(30rem, 88vh, 72rem);
   display: grid;
   grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
   gap: 1rem;
@@ -115,7 +115,7 @@
 }
 
 @media (max-width: 1180px) {
-  .rs-split { grid-template-columns: minmax(0, 1fr); --rs-pane-height: clamp(20rem, 60vh, 34rem); }
+  .rs-split { grid-template-columns: minmax(0, 1fr); --rs-pane-height: clamp(24rem, 74vh, 52rem); }
 }
 
 /* --------------------------------------------------------------- printing */
