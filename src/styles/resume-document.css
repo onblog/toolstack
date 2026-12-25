@@ -146,7 +146,6 @@
 .rs-preview.theme-classic :is(h1, :where(.rs-mini-name)) + :is(p, small) { text-align: center; }
 .rs-preview.theme-classic :is(h1, :where(.rs-mini-name)) { letter-spacing: .12em; }
 .rs-preview.theme-classic :is(h2, :where(.rs-mini-section)) {
-  border-bottom: 3px double var(--rs-line-color);
   padding-bottom: .18em;
   letter-spacing: .06em;
 }

@@ -228,7 +228,7 @@ export const resumeThemes: ResumeTheme[] = [
   },
   {
     id: 'classic', accent: '#25282e', label: { en: 'Press', zh: '墨印' },
-    note: { en: 'Centred name and double rules.', zh: '姓名居中，双线分隔章节。' }
+    note: { en: 'Centred name and single rules.', zh: '姓名居中，单线分隔章节。' }
   },
   {
     id: 'minimal', accent: '#12685d', label: { en: 'Mint', zh: '薄荷' },
