@@ -1,6 +1,6 @@
 ---
 import type { Locale } from '../data/tools';
-import { templateClasses, templateGroups, templateSections } from '../lib/resume-templates';
+import { layouts, templateGroups } from '../lib/resume-templates';
 import { resumeIcons } from '../lib/resume-icons';
 import sparkles from 'lucide-static/icons/sparkles.svg?raw';
 import shapes from 'lucide-static/icons/shapes.svg?raw';
@@ -23,7 +23,7 @@ const { locale } = Astro.props as { locale: Locale };
 const zh = locale === 'zh';
 
 const config = DEFAULT_RESUME_CONFIG;
-const featured = ['default', 'backend', 'graduate', 'ux', 'invest', 'clinical', 'brand', 'mechanical', 'legal', 'classic'];
+const featured = ['default', 'modern', 'backend', 'audit', 'graduate', 'brand', 'amber', 'forest', 'trial', 'social'];
 const rank = (id: string) => featured.includes(id) ? featured.indexOf(id) : featured.length;
 const gallery = [...resumeThemes].sort((a, b) => rank(a.id) - rank(b.id));
 const sizeOptions = fontSizes.map((size) => ({ value: size, label: `${size}px` }));
@@ -153,39 +153,34 @@ const sizeOptions = fontSizes.map((size) => ({ value: size, label: `${size}px` }
     </div>
     <div class="rs-filters">
       <input type="search" data-template-search placeholder={zh ? '搜索岗位、行业或技能，如 Java、实习、设计' : 'Search roles, industries or skills'} aria-label={zh ? '搜索模板' : 'Search templates'} />
-      <div class="rs-groups">
-        <button type="button" data-group="" aria-pressed="true">{zh ? '全部' : 'All'} {resumeThemes.length}</button>
+      <div class="rs-groups" role="group" aria-label={zh ? '按布局' : 'Layout'}>
+        <button type="button" data-layout="" aria-pressed="true">{zh ? '全部布局' : 'All layouts'}</button>
+        {Object.entries(layouts).map(([id, label]) => (
+          <button type="button" data-layout={id} aria-pressed="false">{label[locale]}</button>
+        ))}
+      </div>
+      <div class="rs-groups" role="group" aria-label={zh ? '按行业' : 'Industry'}>
+        <button type="button" data-group="" aria-pressed="true">{zh ? '全部行业' : 'All industries'}</button>
         {Object.entries(templateGroups).map(([id, group]) => (
           <button type="button" data-group={id} aria-pressed="false">{group[locale]}</button>
         ))}
       </div>
-      <p class="rs-results"><span data-count aria-live="polite"></span>{zh ? '保留简历原文和照片，AI 提示词随岗位更新' : 'Your content stays intact. The AI prompt follows the role.'}</p>
+      <p class="rs-results"><span data-count aria-live="polite"></span><span data-preview-source></span></p>
     </div>
     <div class="rs-themes">
       {gallery.map(theme => {
         const group = theme.group ?? 'general';
-        const sections = templateSections(theme, locale);
+        const layout = layouts[theme.layout];
         return (
-          <button type="button" data-theme={theme.id} data-category={group}
-            data-terms={[theme.label.zh, theme.label.en, templateGroups[group].zh, templateGroups[group].en, theme.keywords, theme.outline?.zh, theme.outline?.en].join(' ')}
-            title={theme.note[locale]}>
-            <span class={`rs-preview ${templateClasses(theme)} rs-mini`} style={`--rs-title-color:${theme.accent};--rs-line-color:${theme.accent}`} aria-hidden="true">
-              <span class="rs-identity">
-                <span class="rs-photo" hidden><img alt="" /></span>
-                <span class="rs-details">
-                  <span class="rs-mini-name">{zh ? '林溪' : 'Alex Lee'}</span>
-                  <small>{theme.group ? theme.label[locale] : (zh ? '产品设计师' : 'Product designer')}</small>
-                </span>
-              </span>
-              {sections.slice(0, 3).map((section, index) => (
-                <Fragment>
-                  <span class="rs-mini-section" data-section={String(index + 1).padStart(2, '0')}>{section}</span>
-                  <i></i><i></i>{index === 0 && <i></i>}
-                </Fragment>
-              ))}
-            </span>
-            <span class="rs-template-label">{theme.label[locale]}</span>
-          </button>
+          <div class="rs-choice">
+            <div class="rs-thumb" inert aria-hidden="true"></div>
+            <button type="button" data-theme={theme.id} data-category={group} data-kind={theme.layout}
+              data-terms={[layout.zh, layout.en, theme.label.zh, theme.label.en, templateGroups[group].zh, templateGroups[group].en, theme.keywords, theme.outline?.zh, theme.outline?.en].join(' ')}
+              title={theme.note[locale]}>
+              <strong>{theme.label[locale]}</strong>
+              <span>{layout[locale]}</span>
+            </button>
+          </div>
         );
       })}
     </div>
@@ -223,7 +218,7 @@ const sizeOptions = fontSizes.map((size) => ({ value: size, label: `${size}px` }
       <p class="rs-pane-label">{zh ? '预览' : 'Preview'} <span>A4 · 210 × 297 mm</span></p>
       <div class="rs-scroll">
         <div class="rs-paper">
-          <article class="rs-preview theme-default" data-preview></article>
+          <article class="rs-preview theme-default layout-paper" data-preview></article>
         </div>
       </div>
     </div>

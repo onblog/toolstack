@@ -215,44 +215,44 @@ export const findResumeFont = (id: string): ResumeFont =>
 
 export const resumeThemes: ResumeTheme[] = [
   {
-    id: 'default', accent: '#2c3e50', label: { en: 'Default', zh: '默认' },
-    note: { en: 'Clean headings with a fine rule.', zh: '简洁中性，标题下方为细横线。' }
+    id: 'default', layout: 'paper', accent: '#2c3e50', label: { en: 'Default', zh: '默认' },
+    note: { en: 'Left-aligned name and fine dividers.', zh: '左对齐姓名与细分隔线。' }
   },
   {
-    id: 'modern', accent: '#175d94', label: { en: 'Bay', zh: '海湾蓝' },
-    note: { en: 'Solid name banner and vertical section accents.', zh: '蓝色姓名栏，章节以短竖线标记。' }
+    id: 'modern', layout: 'aside', accent: '#175d94', label: { en: 'Bay', zh: '海湾蓝' },
+    note: { en: 'Full-height blue profile rail.', zh: '深蓝信息侧栏。' }
   },
   {
-    id: 'classic', accent: '#25282e', label: { en: 'Press', zh: '墨印' },
-    note: { en: 'Centred name and single rules.', zh: '姓名居中，单线分隔章节。' }
+    id: 'classic', layout: 'paper', accent: '#25282e', label: { en: 'Press', zh: '墨印' },
+    note: { en: 'Centred name and fine rules.', zh: '姓名居中，单线分隔章节。' }
   },
   {
-    id: 'minimal', accent: '#12685d', label: { en: 'Mint', zh: '薄荷' },
-    note: { en: 'Light headings and dash bullets.', zh: '轻量标题、细线与短横列表。' }
+    id: 'minimal', layout: 'path', accent: '#12685d', label: { en: 'Mint', zh: '薄荷' },
+    note: { en: 'Connected milestone dots.', zh: '圆点串联各段经历。' }
   },
   {
-    id: 'elegant', accent: '#92425d', label: { en: 'Rose', zh: '蔷薇' },
-    note: { en: 'Centred sections with delicate rules.', zh: '章节居中，细线衬托小标题。' }
+    id: 'elegant', layout: 'studio', accent: '#92425d', label: { en: 'Rose', zh: '蔷薇' },
+    note: { en: 'Centred portrait and editorial headings.', zh: '居中肖像与杂志式章节。' }
   },
   {
-    id: 'professional', accent: '#213c61', label: { en: 'Navy', zh: '深海' },
-    note: { en: 'High-contrast section bands.', zh: '深色章节栏，突出工作与项目经历。' }
+    id: 'professional', layout: 'panel', accent: '#213c61', label: { en: 'Navy', zh: '深海' },
+    note: { en: 'Dark masthead and framed sections.', zh: '深色页首与独立章节。' }
   },
   {
-    id: 'plum', accent: '#62429b', label: { en: 'Wisteria', zh: '紫藤' },
-    note: { en: 'Tinted section panels with a side rule.', zh: '淡色标题底纹与侧边线。' }
+    id: 'plum', layout: 'columns', accent: '#62429b', label: { en: 'Wisteria', zh: '紫藤' },
+    note: { en: 'Paired summaries above full-width experience.', zh: '双栏摘要与通栏经历。' }
   },
   {
-    id: 'amber', accent: '#99500c', label: { en: 'Amber', zh: '琥珀' },
-    note: { en: 'Diamond markers and dashed rules.', zh: '菱形章节标记与虚线。' }
+    id: 'amber', layout: 'number', accent: '#99500c', label: { en: 'Amber', zh: '琥珀' },
+    note: { en: 'Large chapter numbers.', zh: '左侧大号章节索引。' }
   },
   {
-    id: 'forest', accent: '#215440', label: { en: 'Pine', zh: '松林' },
-    note: { en: 'Bold name accent and strong dividers.', zh: '姓名左侧色块与加粗章节线。' }
+    id: 'forest', layout: 'record', accent: '#215440', label: { en: 'Pine', zh: '松林' },
+    note: { en: 'Profile table with row labels.', zh: '标准履历表与侧边表头。' }
   },
   {
-    id: 'slate', accent: '#475569', label: { en: 'Type', zh: '铅字' },
-    note: { en: 'Bracketed headings with dotted rules.', zh: '方括号标题与点线分隔。' }
+    id: 'slate', layout: 'margin', accent: '#475569', label: { en: 'Type', zh: '铅字' },
+    note: { en: 'Right margin labels.', zh: '右侧标题与左侧正文。' }
   },
   ...industryTemplates
 ];
@@ -615,11 +615,11 @@ export const buildPhotoMarkup = (photo: ResumePhoto | null): string => {
 const promptInstructions = {
   zh: `请根据我提供的真实经历和目标岗位，写一份简洁的中文 Markdown 简历。信息不足时先向我提问，不编造经历或数据。定稿只输出 Markdown 正文，不要代码围栏。
 - 第一行写「# 姓名」，只用一次。下一行写联系方式，例如「icon:phone 电话 | icon:email 邮箱 | icon:location 城市」。
-- 用「## icon:work 工作经历」这样的二级标题分区，标题下方自动加横线，无需再写 ---。图标代码后留一个空格。
+- 用「## icon:work 工作经历」这样的二级标题分区，模板自动设置标题样式和分隔线，无需再写 ---。图标代码后留一个空格。
 - 用「### 公司或项目名称」写小标题。经历按时间倒序，用「- 」列出行动和成果，关键词用 **加粗**。段落间空一行，不用 HTML。`,
   en: `Write a concise Markdown resume based on my experience and target role. Ask for missing details first. Never invent facts or metrics. Return only the finished Markdown without code fences.
 - Use one # Name heading, then contact details such as icon:phone Phone | icon:email Email | icon:location City.
-- Use ## icon:work Experience for sections. A rule appears automatically below each section, so omit ---. Leave a space after each icon code.
+- Use ## icon:work Experience for sections. The template styles section dividers automatically, so omit ---. Leave a space after each icon code.
 - Use ### Company or project for subheadings. List recent roles first. Use - bullets for actions and results, **bold** for key terms and blank lines between paragraphs. Avoid HTML.`
 };
 

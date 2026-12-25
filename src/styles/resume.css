@@ -40,9 +40,6 @@
 .rs-photo-row { grid-column: 1 / -1; display: grid; gap: .4rem; padding-top: .7rem; border-top: 1px dashed var(--line); }
 .rs-field-label { color: var(--muted); font: 700 .68rem/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
 .rs-photo-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .7rem; }
-.rs-mini { --rs-photo-scale: .17; }
-.rs-mini .rs-identity { gap: .6em; }
-.rs-mini .rs-identity:has(.rs-photo[hidden]) { display: block; }
 
 /* ---------------------------------------------------------------- toolbar */
 
@@ -225,35 +222,52 @@
   border: 0; background: var(--surface-soft); color: var(--text); border-radius: .4rem;
   width: 2rem; height: 2rem; font-size: 1.25rem; cursor: pointer;
 }
-.rs-picker p { color: var(--muted); font-size: .86rem; margin: .75rem 0; }
+.rs-picker > p { color: var(--muted); font-size: .86rem; margin: .75rem 0; }
 .rs-picker input, .rs-tool [data-manual-copy] {
   width: 100%; padding: .65rem .8rem; background: var(--surface-soft);
   color: var(--text); border: 1px solid var(--line); border-radius: .5rem; margin-bottom: 1rem;
 }
 .rs-tool [data-manual-copy] { min-height: 9rem; }
-.rs-themes, .rs-icons { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .7rem; }
-.rs-icons { grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); }
-.rs-picker :is(.rs-themes, .rs-icons) button:not([hidden]) {
+.rs-themes { display: grid; grid-auto-rows: max-content; align-content: start; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem .8rem; }
+.rs-icons { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); }
+.rs-icons button:not([hidden]) {
   display: grid; justify-items: center; align-content: start; gap: .45rem;
   min-width: 0; padding: .55rem; border: 1px solid var(--line); border-radius: .6rem;
   background: var(--surface-soft); color: var(--text); font-size: .8rem; font-weight: 600; line-height: 1.4; cursor: pointer;
 }
-.rs-picker :is(.rs-themes, .rs-icons) button:not([hidden]):is(:hover, [aria-pressed="true"]) {
-  border-color: var(--accent); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent);
-}
+.rs-icons button:hover { border-color: var(--accent); color: var(--accent); }
 .rs-icons svg { width: 1.4rem; height: 1.4rem; stroke-width: 1.7; }
 .rs-icons code { font-size: .68rem; color: var(--muted); }
-.rs-mini {
-  --rs-h1-size: 1.6em; --rs-h2-size: 1.22em; --rs-paragraph: .5em;
-  width: 100%; aspect-ratio: 210 / 297; background: white; text-align: left;
-  padding: 9%; font-size: clamp(6px, .8vw, 9px); line-height: 1.35; font-weight: 400;
-  box-shadow: 0 2px 6px #0001; overflow: hidden;
+.rs-choice {
+  position: relative;
+  min-width: 0;
+  min-height: max-content; padding-bottom: 3.2rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  overflow: hidden;
+  background: var(--surface-soft);
 }
-.rs-mini-name, .rs-mini-section, .rs-mini small { display: block; }
-.rs-mini-name, .rs-mini-section { font-weight: 700; }
-.rs-mini-name { margin: 0 0 .3em; }
-.rs-mini-section { margin: .92em 0 .45em; }
-.rs-mini i { display: block; height: .32em; margin: .54em 0; background: #cbd1d8; }
+.rs-thumb {
+  width: 100%; aspect-ratio: 210 / 297; overflow: hidden;
+  position: relative; background: white; contain: layout paint;
+}
+.rs-thumb .rs-preview {
+  box-sizing: content-box; width: 680.6px; padding: 56.7px;
+  position: absolute; top: 0; left: 0;
+  pointer-events: none; transform-origin: top left; transform: scale(var(--rs-scale));
+}
+.rs-choice button {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+  justify-content: end; gap: .15rem; padding: 0 .15rem .38rem;
+  background: transparent; border: none; color: var(--text); cursor: pointer;
+  font-size: .81rem; line-height: 1.3;
+}
+.rs-choice button strong { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rs-choice button span { color: var(--muted); font-size: .7rem; }
+.rs-choice:is(:hover, :focus-within, :has([aria-pressed="true"])) {
+  border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent);
+}
+.rs-choice button[aria-pressed="true"] { color: var(--accent); }
 @media (max-width: 740px) {
   .rs-themes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .rs-picker { --picker-padding: .8rem; }
@@ -264,12 +278,12 @@
 
 /* Template search remains accessible while the results scroll independently. */
 .rs-picker[data-picker="themes"][open] {
-  display: flex; flex-direction: column; width: min(66rem, 96vw);
+  display: flex; flex-direction: column; width: min(73rem, 96vw);
   max-height: min(56rem, 90dvh); overflow: hidden;
 }
-.rs-filters .rs-groups { display: flex; gap: .3rem; overflow-x: auto; padding: .12rem; }
+.rs-filters .rs-groups { display: flex; gap: .2rem; overflow-x: auto; padding: .12rem; }
 .rs-groups button {
-  flex: none; padding: .4rem .65rem; border: 1px solid transparent; border-radius: 5px;
+  flex: none; padding: .38rem .52rem; border: 1px solid transparent; border-radius: 5px;
   color: var(--muted); background: transparent; font-size: .8rem; cursor: pointer;
 }
 .rs-groups button:hover { background: var(--surface-soft); color: var(--text); }
@@ -284,24 +298,18 @@
 }
 .rs-results [data-count] { color: var(--text); font-weight: 600; white-space: nowrap; }
 .rs-themes { overflow-y: auto; min-height: 0; padding: 3px .45rem 3px 3px; overscroll-behavior: contain; }
-.rs-themes button { position: relative; }
 .rs-themes [aria-pressed="true"]::after {
-  content: '✓'; position: absolute; top: .22rem; right: .22rem; border-radius: 50%;
+  content: '✓'; position: absolute; bottom: .9rem; right: .35rem; border-radius: 50%;
   background: var(--accent); color: var(--surface); line-height: 1.45rem; width: 1.45rem;
 }
-.rs-mini i + i { width: 85%; }
-.rs-mini i + i + i { width: 61%; }
-.rs-mini-section { overflow-wrap: anywhere; }
 @media (max-width: 950px) and (min-width: 741px) {
   .rs-themes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (max-width: 740px) {
-  .rs-mini { font-size: clamp(6px, 1.26vw, 8px); }
   .rs-filters .rs-results { font-size: .68rem; }
   .rs-picker[data-picker="themes"][open] { max-height: 94dvh; }
 }
 @media (max-width: 500px) {
-  .rs-mini { font-size: 1.72vw; }
   .rs-themes { padding-right: 3px; }
 }
 

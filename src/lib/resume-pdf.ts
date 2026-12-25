@@ -41,11 +41,26 @@ function measure(root: HTMLElement) {
   const scale = (width - 2 * margin) / origin.width;
   const capacity = Math.floor((height - 2 * margin) / scale);
   const blocks: Span[] = [...runs];
+  // A short pair of columns should travel together. Leave long sections
+  // splittable at line boundaries instead of pushing a full column forward.
+  for (const section of root.querySelectorAll('.layout-columns .rs-section')) {
+    const box = section.getBoundingClientRect();
+    if (box.width < origin.width * .8 && box.height <= capacity * .4) {
+      blocks.push({ top: box.top - origin.top, bottom: box.bottom - origin.top });
+    }
+  }
   for (const el of root.querySelectorAll('img, tr, hr, h1, h2, h3, h4, h5, h6')) {
     const box = el.getBoundingClientRect();
     const top = box.top - origin.top;
     let bottom = box.bottom - origin.top;
     if (el.matches('h1,h2,h3,h4,h5,h6')) {
+      // A side label may stretch to the height of its entire grid row.
+      // Only keep its actual lines together, not the whole adjacent column.
+      if (el.parentElement?.classList.contains('rs-section') && getComputedStyle(el.parentElement).display === 'grid') {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        bottom = Math.min(bottom, range.getBoundingClientRect().bottom - origin.top);
+      }
       const next = runs.find(run => run.top >= bottom);
       if (next && next.top - bottom < 60) bottom = next.bottom;
     }

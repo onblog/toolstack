@@ -57,7 +57,7 @@ if (root && editor && preview) {
   };
 
   const themeField = root.querySelector<HTMLInputElement>('[data-config="themeId"]')!;
-  const themeChoices = [...root.querySelectorAll<HTMLButtonElement>('[data-theme]')];
+  const themeChoices = [...root.querySelectorAll<HTMLButtonElement>('.rs-choice [data-theme]')];
   const icons = [...root.querySelectorAll<HTMLButtonElement>('[data-icon-id]')];
   const iconMap = new Map(icons.map(button => [button.dataset.iconId, button.querySelector('svg')!]));
   const search = root.querySelector<HTMLInputElement>('[data-icon-search]')!;
@@ -95,17 +95,20 @@ if (root && editor && preview) {
   });
 
   const templateSearch = root.querySelector<HTMLInputElement>('[data-template-search]')!;
+  const layoutButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-layout]')];
+  let layout = '';
   const groups = [...root.querySelectorAll<HTMLButtonElement>('[data-group]')];
   let category = '';
   const filterTemplates = (group: string) => {
     category = group;
     const terms = templateSearch.value.toLowerCase().trim().split(/\s+/);
     for (const button of groups) button.setAttribute('aria-pressed', String(button.dataset.group === group));
+    for (const button of layoutButtons) button.setAttribute('aria-pressed', String(button.dataset.layout === layout));
     let count = 0;
     for (const choice of themeChoices) {
       const haystack = choice.dataset.terms!.toLowerCase();
-      choice.hidden = (!!group && choice.dataset.category !== group) || !terms.every(term => haystack.includes(term));
-      if (!choice.hidden) count++;
+      choice.parentElement!.hidden = (!!layout && choice.dataset.kind !== layout) || (!!group && choice.dataset.category !== group) || !terms.every(term => haystack.includes(term));
+      if (!choice.parentElement!.hidden) count++;
     }
     root.querySelector('[data-count]')!.textContent = text(`${count} templates`, `${count} 套模板`);
     root.querySelector<HTMLElement>('[data-empty]')!.hidden = count > 0;
@@ -114,6 +117,13 @@ if (root && editor && preview) {
   templateSearch.addEventListener('input', () => filterTemplates(category));
   for (const button of groups) {
     button.addEventListener('click', () => filterTemplates(button.dataset.group!));
+  }
+
+  for (const button of layoutButtons) {
+    button.addEventListener('click', () => {
+      layout = button.dataset.layout!;
+      filterTemplates(category);
+    });
   }
 
   const filterIcons = () => {
@@ -125,7 +135,9 @@ if (root && editor && preview) {
   for (const dialog of root.querySelectorAll<HTMLDialogElement>('[data-picker]')) {
     root.querySelector(`[data-open="${dialog.dataset.picker}"]`)?.addEventListener('click', () => {
       if (dialog.dataset.picker === 'themes') {
+        layout = '';
         templateSearch.value = '';
+        fillGallery();
         filterTemplates('');
       } else {
         search.value = '';
@@ -136,6 +148,12 @@ if (root && editor && preview) {
       const current = dialog.querySelector<HTMLElement>('[data-theme][aria-pressed="true"]');
       current?.focus({ preventScroll: true });
       current?.scrollIntoView({ block: 'nearest' });
+    });
+    dialog.addEventListener('close', () => {
+      if (dialog.dataset.picker !== 'themes') return;
+      galleryObserver?.disconnect();
+      galleryObserver = undefined;
+      for (const thumb of dialog.querySelectorAll('.rs-thumb')) thumb.replaceChildren();
     });
     dialog.querySelector('[data-close]')?.addEventListener('click', () => dialog.close());
   }
@@ -223,7 +241,6 @@ if (root && editor && preview) {
       }
       list.style.setProperty('--rs-marker-width', `calc(${digits}ch + .75em)`);
     }
-    doc.body.querySelectorAll('h2').forEach((heading, i) => heading.setAttribute('data-section', String(i + 1).padStart(2, '0')));
     formatInlineText(doc.body);
     return doc.body.innerHTML;
   };
@@ -421,34 +438,86 @@ if (root && editor && preview) {
   const setPhoto = (value: ResumePhoto | null) => {
     photo = value;
     if (photoClear) photoClear.hidden = !photo;
-    for (const choice of themeChoices) {
-      const frame = choice.querySelector<HTMLElement>('.rs-photo')!;
-      const image = frame.querySelector('img')!;
-      frame.hidden = !photo;
-      if (photo) image.src = photo.src;
-      else image.removeAttribute('src');
-    }
   };
 
-  // Reserve space for the portrait alongside the name and contact lines.
-  // Older drafts use H2 for the name. Leave all later sections full width.
-  const insertPhoto = () => {
-    if (!photo) return;
-
-    const header = document.createElement('div');
-    header.className = 'rs-identity';
-    header.innerHTML = buildPhotoMarkup(photo);
+  // Keep source order for PDF extraction. Layouts only change presentation.
+  const typeset = (page: HTMLElement, source: string) => {
+    page.innerHTML = toHtml(source);
+    const identity = document.createElement('div');
+    identity.className = 'rs-identity';
+    identity.innerHTML = buildPhotoMarkup(photo);
     const details = document.createElement('div');
     details.className = 'rs-details';
-    const first = preview.firstElementChild;
-    if (first?.matches('h1, h2')) details.append(first);
-    for (let i = 0; i < 2; i++) {
-      const line = preview.firstElementChild;
-      if (!line?.matches('p')) break;
-      details.append(line);
+    const first = page.firstElementChild;
+    if (first?.matches('h1, h2')) {
+      details.append(first);
+      for (let i = 0; i < 2; i++) {
+        const line = page.firstElementChild;
+        if (!line?.matches('p')) break;
+        details.append(line);
+      }
     }
-    if (details.childElementCount) header.append(details);
-    preview.prepend(header);
+    if (details.childElementCount) identity.append(details);
+
+    const flow = document.createElement('div');
+    flow.className = 'rs-flow';
+    let content: HTMLElement = flow;
+    let index = 0;
+    for (const node of [...page.childNodes]) {
+      if (node instanceof HTMLHeadingElement && node.tagName === 'H2') {
+        const section = document.createElement('div');
+        section.className = 'rs-section';
+        node.dataset.section = String(++index).padStart(2, '0');
+        content = document.createElement('div');
+        content.className = 'rs-content';
+        section.append(node, content);
+        flow.append(section);
+      } else if (node.nodeType !== Node.TEXT_NODE || node.textContent?.trim()) {
+        content.append(node);
+      }
+    }
+    page.replaceChildren();
+    if (identity.childElementCount) page.append(identity);
+    if (flow.hasChildNodes()) page.append(flow);
+  };
+
+  // Render a first-page crop using the same DOM and typography as the editor.
+  // Only materialise thumbnails while the picker is open.
+  const scaleThumbs = new ResizeObserver(entries => {
+    for (const entry of entries) {
+      if (entry.contentRect.width) (entry.target as HTMLElement).style.setProperty('--rs-scale', String(entry.contentRect.width / A4.widthPx));
+    }
+  });
+  root.querySelectorAll('.rs-thumb').forEach(thumb => scaleThumbs.observe(thumb));
+
+  let galleryObserver: IntersectionObserver | undefined;
+  const fillGallery = () => {
+    const sample = document.createElement('div');
+    const source = editor.value;
+    const useSample = !/^##[ \t]+\S/m.test(source);
+    root.querySelector('[data-preview-source]')!.textContent = useSample
+      ? text('Showing a sample until you add a ## heading.', '添加 ## 章节标题前，使用示例简历预览。')
+      : text('Previewing your resume. Switching keeps your text and photo.', '正在预览你的简历，切换模板会保留原文和照片。');
+    typeset(sample, useSample ? SAMPLE_RESUME : source);
+    for (const node of sample.querySelectorAll('[id]')) node.removeAttribute('id');
+    const config = readConfig();
+    galleryObserver = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) {
+          target.replaceChildren();
+          continue;
+        }
+        const choice = target.nextElementSibling as HTMLButtonElement;
+        const theme = findResumeTheme(choice.dataset.theme!);
+        const sheet = sample.cloneNode(true) as HTMLElement;
+        sheet.className = `rs-preview ${templateClasses(theme)}`;
+        for (const [name, value] of Object.entries(resumeVariables({ ...config, themeId: theme.id }))) {
+          sheet.style.setProperty(name, value);
+        }
+        target.replaceChildren(sheet);
+      }
+    }, { root: root.querySelector('.rs-themes'), rootMargin: '180px 0px' });
+    for (const choice of themeChoices) galleryObserver.observe(choice.previousElementSibling!);
   };
 
   /* ----------------------------------------------------------------- render */
@@ -456,8 +525,7 @@ if (root && editor && preview) {
   let renderTimer = 0;
 
   const render = () => {
-    preview.innerHTML = toHtml(editor.value);
-    insertPhoto();
+    typeset(preview, editor.value);
     apply(readConfig());
     updateStats();
     save();

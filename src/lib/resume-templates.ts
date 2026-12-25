@@ -13,8 +13,20 @@ export const templateGroups = {
 };
 
 type Group = keyof typeof templateGroups;
-type Masthead = 'rail' | 'band' | 'center' | 'frame' | 'folio' | 'stamp' | 'stripe' | 'formal';
-type Section = 'tab' | 'stripe' | 'index' | 'book' | 'capsule' | 'bar' | 'line' | 'tint' | 'step' | 'split';
+export const layouts = {
+  paper: { zh: '简约单栏', en: 'Classic' },
+  aside: { zh: '个人侧栏', en: 'Sidebar' },
+  path: { zh: '时间轴', en: 'Timeline' },
+  margin: { zh: '侧边标题', en: 'Margin titles' },
+  columns: { zh: '分栏排版', en: 'Columns' },
+  studio: { zh: '作品集', en: 'Portfolio' },
+  number: { zh: '数字索引', en: 'Numbered' },
+  record: { zh: '履历表', en: 'Records' },
+  panel: { zh: '模块分区', en: 'Panels' },
+  lead: { zh: '重点摘要', en: 'Highlights' }
+};
+
+type Layout = keyof typeof layouts;
 
 export interface ResumeTheme {
   id: string;
@@ -22,109 +34,104 @@ export interface ResumeTheme {
   label: Label;
   note: Label;
   group?: Group;
-  layout?: { masthead: Masthead; section: Section };
+  layout: Layout;
   outline?: Label;
   keywords?: string;
 }
 
 function role(group: Exclude<Group, 'general'>, id: string, zh: string, en: string, accent: string,
-  masthead: Masthead, section: Section, cn: string, english: string, keywords: string): ResumeTheme {
+  layout: Layout, cn: string, english: string, keywords: string): ResumeTheme {
   return {
-    group, id, label: { zh, en }, accent, layout: { masthead, section }, keywords,
+    group, id, label: { zh, en }, accent, layout, keywords,
     outline: { zh: cn, en: english },
     note: { zh: '建议章节：' + cn, en: 'Suggested sections: ' + english }
   };
 }
 
-// Each combination has its own document header, portrait and section treatment.
-// Outlines guide the thumbnail and AI prompt without rewriting a saved draft.
 export const industryTemplates = [
-  role('tech', 'backend', '后端开发', 'Backend engineer', '#164d76', 'rail', 'index',
+  role('tech', 'backend', '后端开发', 'Backend engineer', '#164d76', 'path',
     '技术栈 · 系统架构 · 项目经验 · 性能优化', 'Tech stack · Architecture · Projects · Performance', '程序员 Java Python Go 软件开发'),
-  role('tech', 'frontend', '前端开发', 'Frontend engineer', '#006d77', 'band', 'tab',
+  role('tech', 'frontend', '前端开发', 'Frontend engineer', '#006d77', 'aside',
     '核心技能 · 代表作品 · 工程实践 · 用户体验', 'Skills · Portfolio · Engineering · UX', '程序员 Web React Vue JavaScript'),
-  role('tech', 'data', '数据分析', 'Data analyst', '#285699', 'stripe', 'split',
+  role('tech', 'data', '数据分析', 'Data analyst', '#285699', 'columns',
     '分析工具 · 业务洞察 · 分析项目 · 决策成果', 'Tools · Insights · Projects · Impact', 'BI SQL Python 数据科学'),
-  role('tech', 'ml', '算法工程', 'ML engineer', '#514493', 'folio', 'step',
+  role('tech', 'ml', '算法工程', 'ML engineer', '#514493', 'number',
     '研究方向 · 模型与指标 · 工程落地 · 论文专利', 'Research · Benchmarks · Deployment · Papers', 'AI 算法工程师 机器学习 人工智能'),
-  role('tech', 'product', '产品经理', 'Product manager', '#126256', 'stamp', 'tint',
+  role('tech', 'product', '产品经理', 'Product manager', '#126256', 'columns',
     '产品方向 · 用户研究 · 产品迭代 · 增长成果', 'Focus · User research · Releases · Growth', 'PM 互联网 需求 B端'),
-  role('finance', 'bank', '商业银行', 'Banking', '#233e63', 'formal', 'line',
+  role('finance', 'bank', '商业银行', 'Banking', '#233e63', 'record',
     '从业资格 · 客户服务 · 业务业绩 · 合规记录', 'Licences · Clients · Results · Compliance', '柜员 客户经理 信贷'),
-  role('finance', 'invest', '证券投研', 'Equity research', '#204e46', 'center', 'book',
+  role('finance', 'invest', '证券投研', 'Equity research', '#204e46', 'paper',
     '覆盖行业 · 研究报告 · 估值建模 · 实习经历', 'Coverage · Reports · Valuation · Internships', '券商 投资 基金 CFA'),
-  role('finance', 'audit', '审计会计', 'Audit & accounting', '#36405b', 'frame', 'split',
+  role('finance', 'audit', '审计会计', 'Audit & accounting', '#36405b', 'margin',
     '专业资质 · 审计项目 · 财务核算 · 内控经验', 'Credentials · Audits · Accounting · Controls', '四大 财务 CPA 注册会计师'),
-  role('finance', 'consult', '管理咨询', 'Consulting', '#24446c', 'folio', 'index',
+  role('finance', 'consult', '管理咨询', 'Consulting', '#24446c', 'margin',
     '行业专长 · 咨询项目 · 解决方案 · 客户成果', 'Expertise · Cases · Solutions · Results', '战略 分析师 MBA'),
-  role('finance', 'risk', '风险管理', 'Risk management', '#68364c', 'rail', 'bar',
+  role('finance', 'risk', '风险管理', 'Risk management', '#68364c', 'record',
     '风险领域 · 量化模型 · 风控策略 · 监测成效', 'Risk profile · Models · Controls · Monitoring', '保险 精算 FRM 风控'),
-  role('creative', 'ux', '交互设计', 'UX designer', '#764289', 'band', 'capsule',
+  role('creative', 'ux', '交互设计', 'UX designer', '#764289', 'studio',
     '作品集 · 用户研究 · 交互案例 · 设计系统', 'Portfolio · Research · Case studies · Design systems', 'UI UX Figma 体验设计'),
-  role('creative', 'visual', '视觉设计', 'Visual designer', '#993a26', 'stamp', 'step',
+  role('creative', 'visual', '视觉设计', 'Visual designer', '#993a26', 'aside',
     '作品精选 · 品牌项目 · 设计工具 · 获奖经历', 'Portfolio · Branding · Tools · Awards', '平面设计 美工 插画'),
-  role('creative', 'editor', '出版编辑', 'Editor', '#6b3347', 'formal', 'book',
+  role('creative', 'editor', '出版编辑', 'Editor', '#6b3347', 'number',
     '编辑方向 · 代表出版物 · 选题策划 · 文字作品', 'Editorial focus · Books · Pitches · Writing', '媒体 记者 文化 文案'),
-  role('creative', 'film', '影视制作', 'Video producer', '#283142', 'stripe', 'bar',
+  role('creative', 'film', '影视制作', 'Video producer', '#283142', 'studio',
     '作品链接 · 制作经历 · 后期技能 · 播放表现', 'Showreel · Credits · Editing · Reach', '视频 剪辑 摄影 导演'),
-  role('creative', 'game', '游戏策划', 'Game designer', '#58449a', 'frame', 'index',
+  role('creative', 'game', '游戏策划', 'Game designer', '#58449a', 'studio',
     '游戏作品 · 玩法设计 · 数值平衡 · 上线反馈', 'Games · Mechanics · Balancing · Feedback', '游戏设计 关卡 Unity'),
-  role('commerce', 'retail', '电商运营', 'E-commerce', '#984711', 'rail', 'tab',
+  role('commerce', 'retail', '电商运营', 'E-commerce', '#984711', 'columns',
     '店铺规模 · 活动策划 · 转化优化 · 销售业绩', 'Store profile · Campaigns · Conversion · Sales', '淘宝 京东 跨境 直播'),
-  role('commerce', 'brand', '品牌营销', 'Brand marketing', '#942f53', 'center', 'split',
+  role('commerce', 'brand', '品牌营销', 'Brand marketing', '#942f53', 'studio',
     '品牌定位 · 营销案例 · 媒介投放 · 传播效果', 'Positioning · Campaigns · Media · Impact', '广告 公关 快消 市场'),
-  role('commerce', 'sales', '销售管理', 'Sales lead', '#1b5488', 'band', 'bar',
+  role('commerce', 'sales', '销售管理', 'Sales lead', '#1b5488', 'aside',
     '销售业绩 · 大客户开发 · 渠道建设 · 团队管理', 'Sales · Key accounts · Channels · Leadership', '销售总监 客户经理 BD 商务'),
-  role('commerce', 'social', '新媒体运营', 'Social media', '#00695e', 'stamp', 'capsule',
+  role('commerce', 'social', '新媒体运营', 'Social media', '#00695e', 'lead',
     '账号矩阵 · 内容策划 · 代表作品 · 用户增长', 'Channels · Content · Work samples · Growth', '自媒体 公众号 小红书 社群'),
-  role('commerce', 'trade', '国际贸易', 'Global trade', '#136085', 'folio', 'line',
+  role('commerce', 'trade', '国际贸易', 'Global trade', '#136085', 'lead',
     '语言能力 · 海外市场 · 订单履约 · 客户拓展', 'Languages · Markets · Delivery · Accounts', '外贸 英语 进出口 海外销售'),
-  role('industry', 'mechanical', '机械设计', 'Mechanical design', '#3e5364', 'frame', 'step',
+  role('industry', 'mechanical', '机械设计', 'Mechanical design', '#3e5364', 'number',
     '设计工具 · 设备项目 · 工艺改进 · 专利成果', 'CAD tools · Equipment · Processes · Patents', '机械工程师 CAD 制造业 汽车'),
-  role('industry', 'embedded', '电子与嵌入式', 'Embedded systems', '#12586c', 'stripe', 'index',
+  role('industry', 'embedded', '电子与嵌入式', 'Embedded systems', '#12586c', 'panel',
     '软硬件平台 · 研发项目 · 调试验证 · 量产经验', 'Platforms · R&D · Validation · Production', '芯片 通信 硬件 单片机 PCB'),
-  role('industry', 'civil', '建筑工程', 'Construction', '#765133', 'formal', 'split',
+  role('industry', 'civil', '建筑工程', 'Construction', '#765133', 'panel',
     '执业资格 · 工程概况 · 现场管理 · 竣工验收', 'Licences · Projects · Site work · Handover', '土木 施工 建造师 房地产'),
-  role('industry', 'quality', '质量管理', 'Quality engineer', '#225891', 'rail', 'tint',
+  role('industry', 'quality', '质量管理', 'Quality engineer', '#225891', 'record',
     '质量体系 · 检测标准 · 缺陷分析 · 改进成效', 'Systems · Testing · Root causes · Improvements', '品控 质检 ISO QA'),
-  role('industry', 'supply', '供应链物流', 'Supply chain', '#356334', 'band', 'step',
+  role('industry', 'supply', '供应链物流', 'Supply chain', '#356334', 'path',
     '供应商管理 · 采购项目 · 库存周转 · 成本优化', 'Vendors · Sourcing · Inventory · Savings', '仓储 配送 运输 采购'),
-  role('education', 'teacher', '中小学教师', 'School teacher', '#246157', 'center', 'tint',
+  role('education', 'teacher', '中小学教师', 'School teacher', '#246157', 'path',
     '教师资格 · 教学经历 · 课程设计 · 育人成果', 'Credentials · Teaching · Lessons · Outcomes', '老师 教招 班主任'),
-  role('education', 'research', '学术研究', 'Academic CV', '#31394a', 'formal', 'index',
+  role('education', 'research', '学术研究', 'Academic CV', '#31394a', 'paper',
     '教育背景 · 研究课题 · 发表论文 · 学术会议', 'Education · Research · Publications · Conferences', '科研 博士 高校 博士后'),
-  role('education', 'graduate', '应届生校招', 'New graduate', '#22598c', 'stripe', 'tab',
+  role('education', 'graduate', '应届生校招', 'New graduate', '#22598c', 'columns',
     '教育背景 · 实习经历 · 校园实践 · 荣誉奖项', 'Education · Internships · Campus · Honours', '大学生 学生 社团 暑期实习'),
-  role('education', 'admission', '升学申请', 'Graduate study', '#683d73', 'center', 'line',
+  role('education', 'admission', '升学申请', 'Graduate study', '#683d73', 'lead',
     '教育背景 · 核心课程 · 科研实践 · 竞赛奖项', 'Education · Coursework · Research · Awards', '留学 保研 考研复试 研究生'),
-  role('education', 'training', '培训讲师', 'Trainer', '#90511e', 'stamp', 'tab',
+  role('education', 'training', '培训讲师', 'Trainer', '#90511e', 'number',
     '授课领域 · 课程研发 · 培训项目 · 学员反馈', 'Expertise · Courses · Workshops · Feedback', '职业教育 培训师 人才发展'),
-  role('health', 'clinical', '临床医生', 'Physician', '#085c76', 'formal', 'tint',
+  role('health', 'clinical', '临床医生', 'Physician', '#085c76', 'margin',
     '执业资质 · 规培经历 · 临床技能 · 科研成果', 'Licences · Residency · Clinical skills · Research', '医院 医师 住院医'),
-  role('health', 'nursing', '护理健康', 'Nursing', '#116e68', 'band', 'line',
+  role('health', 'nursing', '护理健康', 'Nursing', '#116e68', 'aside',
     '护理资质 · 科室轮转 · 专科护理 · 患者服务', 'Licences · Rotations · Nursing skills · Patient care', '护士 健康管理'),
-  role('health', 'pharma', '药物研发', 'Drug development', '#46549a', 'rail', 'book',
+  role('health', 'pharma', '药物研发', 'Drug development', '#46549a', 'lead',
     '研究领域 · 实验技术 · 研发课题 · 申报成果', 'Research · Lab skills · Studies · Submissions', '药学 制药 药剂 生物'),
-  role('health', 'trial', '临床研究', 'Clinical research', '#22586a', 'frame', 'stripe',
+  role('health', 'trial', '临床研究', 'Clinical research', '#22586a', 'panel',
     '项目阶段 · 中心管理 · 质量控制 · 合规培训', 'Trials · Sites · Quality · Training', 'CRA CRC 临床试验'),
-  role('health', 'device', '医疗器械', 'Medical devices', '#27644a', 'folio', 'tint',
+  role('health', 'device', '医疗器械', 'Medical devices', '#27644a', 'panel',
     '产品方向 · 研发验证 · 注册经验 · 上市支持', 'Products · Validation · Registration · Launch', '器械研发 医疗设备 注册专员'),
-  role('business', 'legal', '律师法务', 'Legal counsel', '#463344', 'formal', 'bar',
+  role('business', 'legal', '律师法务', 'Legal counsel', '#463344', 'paper',
     '执业资格 · 业务领域 · 代表案件 · 合规经验', 'Admission · Practice · Cases · Compliance', '律所 法律 合同'),
-  role('business', 'hr', '人力资源', 'Human resources', '#793951', 'center', 'capsule',
+  role('business', 'hr', '人力资源', 'Human resources', '#793951', 'lead',
     '负责模块 · 招聘成果 · 组织发展 · 员工关系', 'HR scope · Hiring · Talent · Relations', 'HRBP 人事 猎头'),
-  role('business', 'office', '行政文秘', 'Administration', '#445372', 'frame', 'book',
+  role('business', 'office', '行政文秘', 'Administration', '#445372', 'margin',
     '办公技能 · 行政经历 · 会议组织 · 流程优化', 'Tools · Operations · Events · Processes', '助理 秘书 文员'),
-  role('business', 'public', '公共服务', 'Public service', '#703438', 'stripe', 'book',
+  role('business', 'public', '公共服务', 'Public service', '#703438', 'record',
     '教育背景 · 基层经历 · 公共项目 · 表彰奖励', 'Education · Fieldwork · Projects · Honours', '公务员 事业单位 国企 社工'),
-  role('business', 'manager', '项目管理', 'Project manager', '#285068', 'folio', 'bar',
+  role('business', 'manager', '项目管理', 'Project manager', '#285068', 'path',
     '管理规模 · 重点项目 · 交付成果 · 团队建设', 'Scope · Projects · Delivery · Leadership', 'PMP 项目经理 管理层 PMO')
 ] satisfies ResumeTheme[];
 
-export const templateClasses = (theme: ResumeTheme) => {
-  const layout = theme.layout;
-  return 'theme-' + theme.id + (layout ? ` mast-${layout.masthead} section-${layout.section}` : '');
-};
+export const templateClasses = (theme: ResumeTheme) => `theme-${theme.id} layout-${theme.layout}`;
 
 export function templateSections(template: ResumeTheme, locale: 'zh' | 'en'): string[] {
   if (template.outline) return template.outline[locale].split(' · ');

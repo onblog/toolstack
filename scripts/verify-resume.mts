@@ -1,4 +1,4 @@
-import { templateOutline } from '../src/lib/resume-templates.ts';
+import { layouts, templateClasses, templateOutline } from '../src/lib/resume-templates.ts';
 import {
   A4,
   DEFAULT_RESUME_CONFIG,
@@ -121,9 +121,12 @@ check('font ids are unique', new Set(resumeFonts.map((font) => font.id)).size, r
 check('theme ids are unique', new Set(resumeThemes.map((theme) => theme.id)).size, resumeThemes.length);
 check('colour ids are unique', new Set(titleColors.map((color) => color.id)).size, titleColors.length);
 check('fifty templates', resumeThemes.length, 50);
-const industry = resumeThemes.filter(t => t.layout);
+const industry = resumeThemes.filter(t => t.group);
 check('eight industry categories', new Set(industry.map(t => t.group)).size, 8);
-check('forty distinct industry layouts', new Set(industry.map(t => JSON.stringify(t.layout))).size, 40);
+for (const layout of Object.keys(layouts)) {
+  check(layout + ' has five templates', resumeThemes.filter(t => t.layout === layout).length, 5);
+}
+check('all templates have unique document classes', new Set(resumeThemes.map(templateClasses)).size, 50);
 check('role outlines in both languages', industry.every(t => t.outline?.zh && t.outline.en), true);
 check('outline includes the selected role', templateOutline(findResumeTheme('backend'), 'zh').includes('icon:target 后端开发'), true);
 check('all templates provide four sections', resumeThemes.every(t => (templateOutline(t, 'en').match(/^## /gm) ?? []).length === 4), true);
@@ -292,7 +295,7 @@ check('starts with a doctype', standalone.startsWith('<!doctype html>'), true);
 check('declares the language', standalone.includes('<html lang="zh-CN">'), true);
 check('carries the title', standalone.includes('<title>简历_张三</title>'), true);
 check('inlines the body markup', standalone.includes('<h2>张三</h2>'), true);
-check('applies the theme class', standalone.includes('class="rs-preview theme-classic"'), true);
+check('applies the theme class', standalone.includes('class="rs-preview theme-classic layout-paper"'), true);
 check('wraps the body in the paper', standalone.includes('<div class="rs-paper">'), true);
 check('inlines the document css', standalone.includes('@page { size: A4; margin: 15mm; }'), true);
 check('declares the css variables', standalone.includes('--rs-font-size: 14px;'), true);
