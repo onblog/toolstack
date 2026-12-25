@@ -604,61 +604,12 @@ export const STANDALONE_HTML_MIME = 'text/html;charset=utf-8';
 export interface ResumePhoto {
   /** Data URL, already downscaled before it reaches storage. */
   src: string;
-  /** Rendered size in CSS pixels, i.e. what 96 dpi print will produce. */
-  width: number;
-  height: number;
-  /** Corner rounding in pixels; 50% of the shorter edge yields a circle. */
-  radius: number;
 }
 
-export const PHOTO_LIMITS = {
-  width: [40, 400],
-  height: [40, 500],
-  radius: [0, 120]
-} as const;
-
-export interface PhotoPreset {
-  id: string;
-  label: { en: string; zh: string };
-  width: number;
-  height: number;
-}
-
-/**
- * Sizes in CSS pixels at 96 dpi, which is the unit the preview and the printed
- * page share. The id-photo sizes mirror the ones on the 证件照 page, so a photo
- * produced there drops straight in here.
- */
-export const photoPresets: PhotoPreset[] = [
-  { id: 'one-inch', label: { en: '1 inch · 25 × 35 mm', zh: '一寸 · 25 × 35 mm' }, width: 94, height: 132 },
-  { id: 'small-one-inch', label: { en: 'Small 1 inch · 22 × 32 mm', zh: '小一寸 · 22 × 32 mm' }, width: 83, height: 121 },
-  { id: 'two-inch', label: { en: '2 inch · 35 × 49 mm', zh: '二寸 · 35 × 49 mm' }, width: 132, height: 185 },
-  { id: 'square', label: { en: 'Square · 120 × 120', zh: '正方形 · 120 × 120' }, width: 120, height: 120 }
-];
-
-export const DEFAULT_PHOTO_SIZE = { width: 94, height: 132, radius: 2 };
-
-export const clampPhotoSize = (input: Partial<ResumePhoto>): ResumePhoto => ({
-  src: typeof input.src === 'string' ? input.src : '',
-  width: Math.round(clamp(input.width ?? DEFAULT_PHOTO_SIZE.width, PHOTO_LIMITS.width[0], PHOTO_LIMITS.width[1])),
-  height: Math.round(clamp(input.height ?? DEFAULT_PHOTO_SIZE.height, PHOTO_LIMITS.height[0], PHOTO_LIMITS.height[1])),
-  radius: clamp(input.radius ?? DEFAULT_PHOTO_SIZE.radius, PHOTO_LIMITS.radius[0], PHOTO_LIMITS.radius[1])
-});
-
-/** Inline frame sizing, so the photo keeps its box whatever the theme does. */
-export const photoFrameStyle = (photo: ResumePhoto): string =>
-  `width:${photo.width}px;height:${photo.height}px;border-radius:${photo.radius}px`;
-
-/**
- * The photo is floated at the very start of the resume body, which is what puts
- * it in the top-right corner with the heading and contact line wrapping beside
- * it. Returns an empty string when there is no photo, so callers can assign it
- * unconditionally.
- */
 export const buildPhotoMarkup = (photo: ResumePhoto | null): string => {
   if (!photo || photo.src === '') return '';
   return (
-    `<figure class="rs-photo" style="${photoFrameStyle(photo)}">` +
+    `<figure class="rs-photo">` +
     `<img src="${escapeHtml(photo.src)}" alt="" decoding="async" />` +
     '</figure>'
   );

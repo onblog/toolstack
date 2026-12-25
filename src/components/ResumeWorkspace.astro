@@ -10,7 +10,6 @@ import {
   fontSizes,
   lineHeights,
   paragraphSpacings,
-  photoPresets,
   resumeFontGroups,
   resumeFonts,
   resumeThemes,
@@ -116,31 +115,7 @@ const sizeOptions = fontSizes.map((size) => ({ value: size, label: `${size}px` }
         <button class="button-secondary" type="button" data-photo-pick>{zh ? '选择照片' : 'Choose photo'}</button>
         <button class="text-button" type="button" data-photo-clear hidden>{zh ? '移除' : 'Remove'}</button>
 
-        <label class="rs-inline">
-          <span>{zh ? '尺寸' : 'Size'}</span>
-          <select data-photo-preset>
-            {photoPresets.map((preset, index) => (
-              <option value={preset.id} selected={index === 0}>{preset.label[locale]}</option>
-            ))}
-            <option value="custom">{zh ? '自定义' : 'Custom'}</option>
-          </select>
-        </label>
-
-        <label class="rs-inline">
-          <span>{zh ? '宽' : 'W'}</span>
-          <input type="number" data-photo-width min="40" max="400" step="1" value="94" />
-        </label>
-
-        <label class="rs-inline">
-          <span>{zh ? '高' : 'H'}</span>
-          <input type="number" data-photo-height min="40" max="500" step="1" value="132" />
-        </label>
-
-        <label class="rs-inline">
-          <span>{zh ? '圆角' : 'Radius'}</span>
-          <input type="range" data-photo-radius min="0" max="120" step="1" value="2" />
-          <output data-photo-radius-out>2</output>
-        </label>
+        <span class="rs-note">{zh ? '照片位置、大小和圆角随主题自动调整。' : 'The theme sets the photo position, size and corners.'}</span>
       </div>
     </div>
   </div>
@@ -173,8 +148,13 @@ const sizeOptions = fontSizes.map((size) => ({ value: size, label: `${size}px` }
       {resumeThemes.map(theme => (
         <button type="button" data-theme={theme.id} title={theme.note[locale]}>
           <span class={`rs-preview theme-${theme.id} rs-mini`} style={`--rs-title-color:${theme.accent};--rs-line-color:${theme.accent}`} aria-hidden="true">
-            <span class="rs-mini-name">{zh ? '林溪' : 'Alex Lee'}</span>
-            <small>{zh ? '产品设计师　·　上海' : 'Product designer'}</small>
+            <span class="rs-identity">
+              <span class="rs-photo" hidden><img alt="" /></span>
+              <span class="rs-details">
+                <span class="rs-mini-name">{zh ? '林溪' : 'Alex Lee'}</span>
+                <small>{zh ? '产品设计师　·　上海' : 'Product designer'}</small>
+              </span>
+            </span>
             <span class="rs-mini-section">{zh ? '工作经历' : 'Experience'}</span>
             <strong>{zh ? '设计工作室' : 'Design Studio'}</strong>
             <i></i><i></i><i></i>

@@ -18,9 +18,6 @@ import {
   normalizeResumeConfig,
   paragraphSpacings,
   buildPhotoMarkup,
-  clampPhotoSize,
-  photoFrameStyle,
-  photoPresets,
   resumeFileName,
   resumeFontGroups,
   resumeFonts,
@@ -317,27 +314,16 @@ check('it closes the document', standalone.trimEnd().endsWith('</html>'), true);
 check('standalone mime type', STANDALONE_HTML_MIME, 'text/html;charset=utf-8');
 
 section('resume photo');
-check('four size presets', photoPresets.length, 4);
-check('preset ids are unique', new Set(photoPresets.map((preset) => preset.id)).size, photoPresets.length);
-check('preset sizes are plausible pixels', photoPresets.every((preset) => preset.width >= 40 && preset.height >= 40), true);
-check('the first preset matches the default box', [photoPresets[0].width, photoPresets[0].height], [94, 132]);
-check('width clamps up', clampPhotoSize({ width: 1 }).width, 40);
-check('width clamps down', clampPhotoSize({ width: 9999 }).width, 400);
-check('height clamps down', clampPhotoSize({ height: 9999 }).height, 500);
-check('radius clamps down', clampPhotoSize({ radius: 999 }).radius, 120);
-check('non-numeric width falls back to the minimum', clampPhotoSize({ width: Number.NaN }).width, 40);
-check('defaults fill in', [clampPhotoSize({}).width, clampPhotoSize({}).height, clampPhotoSize({}).radius], [94, 132, 2]);
-check('frame style string', photoFrameStyle({ src: '', width: 94, height: 132, radius: 2 }), 'width:94px;height:132px;border-radius:2px');
 check('no photo yields no markup', buildPhotoMarkup(null), '');
-check('a blank src yields no markup', buildPhotoMarkup({ src: '', width: 94, height: 132, radius: 2 }), '');
-const photoMarkup = buildPhotoMarkup({ src: 'data:image/png;base64,AAA', width: 94, height: 132, radius: 2 });
-check('markup is a floated figure', photoMarkup.startsWith('<figure class="rs-photo"'), true);
-check('markup carries the fixed frame size', photoMarkup.includes('width:94px;height:132px;border-radius:2px'), true);
+check('a blank src yields no markup', buildPhotoMarkup({ src: '' }), '');
+const photoMarkup = buildPhotoMarkup({ src: 'data:image/png;base64,AAA' });
+check('markup is a figure', photoMarkup.startsWith('<figure class="rs-photo"'), true);
+check('the theme controls the photo frame', photoMarkup.includes('style='), false);
 check('markup embeds the data url', photoMarkup.includes('src="data:image/png;base64,AAA"'), true);
 check('markup closes the figure', photoMarkup.endsWith('</figure>'), true);
 check(
   'a quote inside the src is escaped',
-  buildPhotoMarkup({ src: 'x" onerror="alert(1)', width: 94, height: 132, radius: 2 }).includes('&quot;'),
+  buildPhotoMarkup({ src: 'x" onerror="alert(1)' }).includes('&quot;'),
   true
 );
 check('markup never contains a script tag', photoMarkup.includes('<script'), false);

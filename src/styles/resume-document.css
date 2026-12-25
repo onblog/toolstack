@@ -99,19 +99,49 @@
 
 /* ------------------------------------------------------------------- photo */
 
-/* Floated at the head of the body, which is what places it in the top-right
-   corner with the name and contact lines wrapping beside it. The first heading
-   gets its own block formatting context so its underline stops at the photo
-   instead of running underneath it. */
+/* Keep the portrait and contact block together at the top of the page. */
+.rs-identity {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25em;
+  break-inside: avoid;
+}
+.rs-details { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.rs-details > :first-child { margin-top: 0; }
+.rs-details > :last-child { margin-bottom: 0; }
 .rs-photo {
-  float: right;
-  margin: 0 0 .7em 1.1em;
+  flex: none;
+  width: calc(var(--photo-width) * var(--rs-photo-scale, 1));
+  height: calc(var(--photo-height) * var(--rs-photo-scale, 1));
+  border-radius: var(--photo-radius);
+  margin: 0;
   overflow: hidden;
   background: #f2f4f7;
 }
-.rs-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.rs-preview.has-photo > h1:first-of-type,
-.rs-preview.has-photo > h2:first-of-type { overflow: hidden; }
+.rs-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+
+/* Right-aligned portraits leave the leading edge free for the name. */
+.theme-default .rs-identity,
+.theme-professional .rs-identity,
+.theme-forest .rs-identity,
+.theme-slate .rs-identity { flex-direction: row-reverse; }
+.theme-default .rs-photo { --photo-width: 94px; --photo-height: 132px; --photo-radius: 2%; }
+.theme-professional .rs-photo { --photo-width: 90px; --photo-height: 120px; --photo-radius: 0; }
+.theme-forest .rs-photo { --photo-width: 104px; --photo-height: 124px; --photo-radius: 8%; }
+.theme-slate .rs-photo { --photo-width: 88px; --photo-height: 88px; --photo-radius: 0; }
+
+/* Compact leading portraits. */
+.theme-modern .rs-photo { --photo-width: 106px; --photo-height: 128px; --photo-radius: 5%; }
+.theme-minimal .rs-photo { --photo-width: 88px; --photo-height: 88px; --photo-radius: 50%; }
+.theme-plum .rs-photo { --photo-width: 100px; --photo-height: 100px; --photo-radius: 18%; }
+.theme-amber .rs-photo { --photo-width: 96px; --photo-height: 112px; --photo-radius: 6%; }
+
+/* Stacked portraits follow the centred typography. */
+.theme-classic .rs-identity,
+.theme-elegant .rs-identity { flex-direction: column; gap: .55em; text-align: center; }
+.theme-classic .rs-photo { --photo-width: 76px; --photo-height: 96px; --photo-radius: 2%; }
+.theme-elegant .rs-photo { --photo-width: 92px; --photo-height: 92px; --photo-radius: 50%; }
 
 /* ------------------------------------------------------------------ themes */
 

@@ -40,15 +40,9 @@
 .rs-photo-row { grid-column: 1 / -1; display: grid; gap: .4rem; padding-top: .7rem; border-top: 1px dashed var(--line); }
 .rs-field-label { color: var(--muted); font: 700 .68rem/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
 .rs-photo-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .7rem; }
-.rs-inline { display: inline-flex; align-items: center; gap: .35rem; color: var(--muted); font-size: .74rem; white-space: nowrap; }
-.rs-inline select,
-.rs-inline input[type="number"] { padding: .35rem .45rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-soft); color: var(--text); font-size: .76rem; }
-.rs-inline input[type="number"] { width: 4.6rem; }
-.rs-inline select { max-width: 12rem; }
-.rs-inline input[type="range"] { width: 7rem; accent-color: var(--accent); }
-.rs-inline output { min-width: 1.6rem; color: var(--accent); font: 700 .74rem/1 var(--font-mono); }
-
-
+.rs-mini { --rs-photo-scale: .17; }
+.rs-mini .rs-identity { gap: .6em; }
+.rs-mini .rs-identity:has(.rs-photo[hidden]) { display: block; }
 
 /* ---------------------------------------------------------------- toolbar */
 

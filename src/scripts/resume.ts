@@ -4,17 +4,14 @@ import { downloadBlob, loadImageElement, readAsDataUrl } from '../lib/image';
 import documentCss from '../styles/resume-document.css?raw';
 import {
   A4,
-  DEFAULT_PHOTO_SIZE,
   DEFAULT_RESUME_CONFIG,
   STANDALONE_HTML_MIME,
   buildPhotoMarkup,
   buildStandaloneHtml,
-  clampPhotoSize,
   SAMPLE_RESUME,
   findResumeFont,
   findResumeTheme,
   normalizeResumeConfig,
-  photoPresets,
   resumeFileName,
   resumeThemes,
   resumeVariables,
@@ -46,11 +43,6 @@ if (root && editor && preview) {
   const photoFile = root.querySelector<HTMLInputElement>('[data-photo-file]');
   const photoPick = root.querySelector<HTMLButtonElement>('[data-photo-pick]');
   const photoClear = root.querySelector<HTMLButtonElement>('[data-photo-clear]');
-  const photoPreset = root.querySelector<HTMLSelectElement>('[data-photo-preset]');
-  const photoWidth = root.querySelector<HTMLInputElement>('[data-photo-width]');
-  const photoHeight = root.querySelector<HTMLInputElement>('[data-photo-height]');
-  const photoRadius = root.querySelector<HTMLInputElement>('[data-photo-radius]');
-  const photoRadiusOut = root.querySelector<HTMLOutputElement>('[data-photo-radius-out]');
   const resetButton = root.querySelector<HTMLButtonElement>('[data-reset]');
   const fields = [...root.querySelectorAll<HTMLSelectElement | HTMLInputElement>('[data-config]')];
 
@@ -217,8 +209,6 @@ if (root && editor && preview) {
     for (const [property, value] of Object.entries(resumeVariables(config))) {
       preview.style.setProperty(property, value);
     }
-    // The theme class is swapped through classList because assigning to
-    // `className` would also wipe the `has-photo` flag that insertPhoto sets.
     for (const theme of resumeThemes) preview.classList.remove(`theme-${theme.id}`);
     preview.classList.add('rs-preview', `theme-${config.themeId}`);
 
@@ -347,12 +337,7 @@ if (root && editor && preview) {
       if (typeof parsed.markdown === 'string' && parsed.markdown.trim() !== '') editor.value = parsed.markdown;
       writeConfig(normalizeResumeConfig({ ...DEFAULT_RESUME_CONFIG, ...(parsed.config ?? {}) }));
       if (parsed.photo && typeof parsed.photo.src === 'string' && parsed.photo.src !== '') {
-        const size = clampPhotoSize(parsed.photo);
-        photo = { ...size, src: parsed.photo.src };
-        if (photoWidth) photoWidth.value = String(size.width);
-        if (photoHeight) photoHeight.value = String(size.height);
-        if (photoRadius) photoRadius.value = String(size.radius);
-        if (photoRadiusOut) photoRadiusOut.textContent = String(Math.round(size.radius));
+        setPhoto({ src: parsed.photo.src });
       }
     } catch {
       /* a corrupt draft is not worth surfacing */
@@ -365,20 +350,6 @@ if (root && editor && preview) {
 
   /** Longest edge kept for storage; a resume photo never needs more. */
   const MAX_PHOTO_EDGE = 720;
-
-  const photoControls = () =>
-    clampPhotoSize({
-      width: Number(photoWidth?.value ?? DEFAULT_PHOTO_SIZE.width),
-      height: Number(photoHeight?.value ?? DEFAULT_PHOTO_SIZE.height),
-      radius: Number(photoRadius?.value ?? DEFAULT_PHOTO_SIZE.radius)
-    });
-
-  const syncPhotoControls = () => {
-    const size = photoControls();
-    if (photoWidth) photoWidth.value = String(size.width);
-    if (photoHeight) photoHeight.value = String(size.height);
-    if (photoRadiusOut) photoRadiusOut.textContent = String(Math.round(size.radius));
-  };
 
   /**
    * Downscales to a sane storage size. A toolbar JPEG is reused untouched; a
@@ -403,31 +374,37 @@ if (root && editor && preview) {
     return canvas.toDataURL('image/jpeg', 0.85);
   };
 
-  /**
-   * The photo lives as the first child of the preview so `float: right` puts it
-   * in the top-right corner. Re-rendering the Markdown wipes it, so it is
-   * re-inserted after every render rather than kept elsewhere.
-   */
-  const insertPhoto = () => {
-    preview.querySelector('.rs-photo')?.remove();
-    if (!photo || photo.src === '') {
-      preview.classList.remove('has-photo');
-      if (photoClear) photoClear.hidden = true;
-      return;
+  const setPhoto = (value: ResumePhoto | null) => {
+    photo = value;
+    if (photoClear) photoClear.hidden = !photo;
+    for (const choice of themeChoices) {
+      const frame = choice.querySelector<HTMLElement>('.rs-photo')!;
+      const image = frame.querySelector('img')!;
+      frame.hidden = !photo;
+      if (photo) image.src = photo.src;
+      else image.removeAttribute('src');
     }
-    preview.insertAdjacentHTML('afterbegin', buildPhotoMarkup(photo));
-    preview.classList.add('has-photo');
-    if (photoClear) photoClear.hidden = false;
   };
 
-  const applyPhotoSize = () => {
-    const size = photoControls();
-    syncPhotoControls();
-    // Only the frame changes here; photoControls() carries an empty src, so
-    // spreading it wholesale would drop the image.
-    if (photo) photo = { ...photo, width: size.width, height: size.height, radius: size.radius };
-    insertPhoto();
-    save();
+  // Reserve space for the portrait alongside the name and contact lines.
+  // Older drafts use H2 for the name. Leave all later sections full width.
+  const insertPhoto = () => {
+    if (!photo) return;
+
+    const header = document.createElement('div');
+    header.className = 'rs-identity';
+    header.innerHTML = buildPhotoMarkup(photo);
+    const details = document.createElement('div');
+    details.className = 'rs-details';
+    const first = preview.firstElementChild;
+    if (first?.matches('h1, h2')) details.append(first);
+    for (let i = 0; i < 2; i++) {
+      const line = preview.firstElementChild;
+      if (!line?.matches('p')) break;
+      details.append(line);
+    }
+    if (details.childElementCount) header.append(details);
+    preview.prepend(header);
   };
 
   /* ----------------------------------------------------------------- render */
@@ -533,10 +510,9 @@ if (root && editor && preview) {
     if (!file) return;
     try {
       const src = await preparePhoto(file);
-      photo = { ...photoControls(), src };
+      setPhoto({ src });
       render();
-      save();
-      setHint(text('Photo added. Drag it out with the size controls above.', '照片已添加，可用上方的宽高与圆角调整。'));
+      setHint(text('Photo added. Switch themes to change its layout.', '照片已添加，切换主题可更换照片布局。'));
     } catch (cause) {
       setHint(
         text(
@@ -550,26 +526,10 @@ if (root && editor && preview) {
   });
 
   photoClear?.addEventListener('click', () => {
-    photo = null;
+    setPhoto(null);
     render();
-    save();
     setHint(text('Photo removed.', '照片已移除。'));
   });
-
-  photoPreset?.addEventListener('change', () => {
-    const preset = photoPresets.find((entry) => entry.id === photoPreset.value);
-    if (!preset) return;
-    if (photoWidth) photoWidth.value = String(preset.width);
-    if (photoHeight) photoHeight.value = String(preset.height);
-    applyPhotoSize();
-  });
-
-  for (const control of [photoWidth, photoHeight, photoRadius]) {
-    control?.addEventListener('input', () => {
-      if (photoPreset) photoPreset.value = 'custom';
-      applyPhotoSize();
-    });
-  }
 
   restoreDraft();
   render();
