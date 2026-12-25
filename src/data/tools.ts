@@ -320,8 +320,8 @@ export const tools: Tool[] = [
     slug: 'markdown-resume', category: 'text', icon: 'file-text',
     title: { en: 'Markdown Resume Builder', zh: 'Markdown 简历生成器' },
     description: {
-      en: 'Write a Markdown resume with 10 themes, icons and an AI writing prompt. Download an A4 PDF.',
-      zh: '用 Markdown 写简历，提供 10 套主题、常用图标和 AI 写作提示词，可直接下载 A4 PDF。'
+      en: 'Write a Markdown resume with 50 templates, icons and an AI writing prompt. Download an A4 PDF.',
+      zh: '用 Markdown 写简历，提供 50 套简历模板、常用图标和 AI 写作提示词，可直接下载 A4 PDF。'
     },
     keywords: ['markdown resume', 'resume builder', 'markdown 简历', '简历生成器', 'markdown 转 pdf', '简历模板']
   },

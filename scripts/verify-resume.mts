@@ -1,3 +1,4 @@
+import { templateOutline } from '../src/lib/resume-templates.ts';
 import {
   A4,
   DEFAULT_RESUME_CONFIG,
@@ -23,6 +24,7 @@ import {
   resumeFonts,
   resumeName,
   resumeThemes,
+  prepareResumeMarkdown,
   resumePrompt,
   resumeVariables,
   snapTo,
@@ -118,7 +120,17 @@ section('catalogue');
 check('font ids are unique', new Set(resumeFonts.map((font) => font.id)).size, resumeFonts.length);
 check('theme ids are unique', new Set(resumeThemes.map((theme) => theme.id)).size, resumeThemes.length);
 check('colour ids are unique', new Set(titleColors.map((color) => color.id)).size, titleColors.length);
-check('ten typography themes', resumeThemes.length, 10);
+check('fifty templates', resumeThemes.length, 50);
+const industry = resumeThemes.filter(t => t.layout);
+check('eight industry categories', new Set(industry.map(t => t.group)).size, 8);
+check('forty distinct industry layouts', new Set(industry.map(t => JSON.stringify(t.layout))).size, 40);
+check('role outlines in both languages', industry.every(t => t.outline?.zh && t.outline.en), true);
+check('outline includes the selected role', templateOutline(findResumeTheme('backend'), 'zh').includes('icon:target 后端开发'), true);
+check('all templates provide four sections', resumeThemes.every(t => (templateOutline(t, 'en').match(/^## /gm) ?? []).length === 4), true);
+check('leading spaces align a paragraph', prepareResumeMarkdown('    A'), '&#160;'.repeat(4) + 'A');
+check('extra heading spaces', prepareResumeMarkdown('##   A'), '## &#160;&#160;A');
+check('nested lists stay nested', prepareResumeMarkdown('- one\n    - two'), '- one\n    - two');
+check('preserve fenced code', prepareResumeMarkdown('~~~\n    code\n~~~'), '~~~\n    code\n~~~');
 check('seven heading colours', titleColors.length, 7);
 const black = resumeVariables(normalizeResumeConfig({ themeId: 'plum', titleColorId: 'black' }));
 check('pure black heading', black['--rs-title-color'], '#000000');

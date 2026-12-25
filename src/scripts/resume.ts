@@ -1,4 +1,5 @@
 import { marked } from 'marked';
+import { templateClasses, templateOutline } from '../lib/resume-templates';
 import { downloadBlob, loadImageElement, readAsDataUrl } from '../lib/image';
 // Raw text so the standalone export can inline exactly what the page renders.
 import documentCss from '../styles/resume-document.css?raw';
@@ -13,7 +14,7 @@ import {
   findResumeTheme,
   normalizeResumeConfig,
   resumeFileName,
-  resumeThemes,
+  prepareResumeMarkdown,
   resumeVariables,
   type ResumeConfig,
   type ResumeFont,
@@ -75,13 +76,45 @@ if (root && editor && preview) {
     }
   };
 
+  root.querySelector('[data-outline]')?.addEventListener('click', () => {
+    const outline = templateOutline(findResumeTheme(themeField.value), zh ? 'zh' : 'en');
+    void copySnippet(outline, text('Outline copied. Paste it into your editor.', '已复制模板提纲，可粘贴到编辑器中。'));
+  });
+
   const promptButton = root.querySelector<HTMLButtonElement>('[data-prompt]');
   promptButton?.addEventListener('click', () => {
-    void copySnippet(promptButton.dataset.prompt!, text(
+    const theme = findResumeTheme(themeField.value);
+    const extra = theme.outline ? text(
+      `Target role: ${theme.label.en}. Suggested sections: ${theme.outline.en}. Use only relevant sections.`,
+      `目标岗位为${theme.label.zh}，可按需选用这些章节：${theme.outline.zh}。`
+    ) : '';
+    void copySnippet([promptButton.dataset.prompt, extra].filter(Boolean).join('\n\n'), text(
       'Prompt copied. Paste it into your AI chat with your experience and target role.',
       '提示词已复制。粘贴到 AI 对话中，再补充你的经历和目标岗位。'
     ));
   });
+
+  const templateSearch = root.querySelector<HTMLInputElement>('[data-template-search]')!;
+  const groups = [...root.querySelectorAll<HTMLButtonElement>('[data-group]')];
+  let category = '';
+  const filterTemplates = (group: string) => {
+    category = group;
+    const terms = templateSearch.value.toLowerCase().trim().split(/\s+/);
+    for (const button of groups) button.setAttribute('aria-pressed', String(button.dataset.group === group));
+    let count = 0;
+    for (const choice of themeChoices) {
+      const haystack = choice.dataset.terms!.toLowerCase();
+      choice.hidden = (!!group && choice.dataset.category !== group) || !terms.every(term => haystack.includes(term));
+      if (!choice.hidden) count++;
+    }
+    root.querySelector('[data-count]')!.textContent = text(`${count} templates`, `${count} 套模板`);
+    root.querySelector<HTMLElement>('[data-empty]')!.hidden = count > 0;
+    root.querySelector<HTMLElement>('.rs-themes')!.scrollTop = 0;
+  };
+  templateSearch.addEventListener('input', () => filterTemplates(category));
+  for (const button of groups) {
+    button.addEventListener('click', () => filterTemplates(button.dataset.group!));
+  }
 
   const filterIcons = () => {
     const term = search.value.trim().toLowerCase();
@@ -91,10 +124,18 @@ if (root && editor && preview) {
   search.addEventListener('input', filterIcons);
   for (const dialog of root.querySelectorAll<HTMLDialogElement>('[data-picker]')) {
     root.querySelector(`[data-open="${dialog.dataset.picker}"]`)?.addEventListener('click', () => {
-      search.value = '';
-      filterIcons();
+      if (dialog.dataset.picker === 'themes') {
+        templateSearch.value = '';
+        filterTemplates('');
+      } else {
+        search.value = '';
+        filterIcons();
+      }
       dialog.showModal();
-      dialog.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
+      dialog.scrollTop = 0;
+      const current = dialog.querySelector<HTMLElement>('[data-theme][aria-pressed="true"]');
+      current?.focus({ preventScroll: true });
+      current?.scrollIntoView({ block: 'nearest' });
     });
     dialog.querySelector('[data-close]')?.addEventListener('click', () => dialog.close());
   }
@@ -115,12 +156,15 @@ if (root && editor && preview) {
   }
 
   // Replace only known tokens in visible text. Keep code, URLs and attributes intact.
-  const renderIcons = (body: HTMLElement) => {
+  const formatInlineText = (body: HTMLElement) => {
     const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
     const nodes: Text[] = [];
     while (walker.nextNode()) nodes.push(walker.currentNode as Text);
     for (const node of nodes) {
       if (node.parentElement?.closest('pre,code,svg,textarea')) continue;
+      // Keep a break opportunity at the end of each space run, including
+      // between inline elements such as a company name and a date.
+      node.data = node.data.replace(/ {2,}/g, run => '\u00a0'.repeat(run.length - 1) + ' ');
       const fragment = document.createDocumentFragment();
       let start = 0;
       for (const match of node.data.matchAll(/(?<![\w/:.-])icon:([a-z][a-z0-9-]*)(?![\w-])/g)) {
@@ -179,13 +223,14 @@ if (root && editor && preview) {
       }
       list.style.setProperty('--rs-marker-width', `calc(${digits}ch + .75em)`);
     }
-    renderIcons(doc.body);
+    doc.body.querySelectorAll('h2').forEach((heading, i) => heading.setAttribute('data-section', String(i + 1).padStart(2, '0')));
+    formatInlineText(doc.body);
     return doc.body.innerHTML;
   };
 
   marked.setOptions({ gfm: true, breaks: false });
 
-  const toHtml = (markdown: string): string => sanitise(marked.parse(markdown) as string);
+  const toHtml = (markdown: string): string => sanitise(marked.parse(prepareResumeMarkdown(markdown)) as string);
 
   /* ----------------------------------------------------------------- config */
 
@@ -209,16 +254,15 @@ if (root && editor && preview) {
     for (const [property, value] of Object.entries(resumeVariables(config))) {
       preview.style.setProperty(property, value);
     }
-    for (const theme of resumeThemes) preview.classList.remove(`theme-${theme.id}`);
-    preview.classList.add('rs-preview', `theme-${config.themeId}`);
+    const theme = findResumeTheme(config.themeId);
+    preview.className = `rs-preview ${templateClasses(theme)}`;
 
     for (const choice of themeChoices) {
       choice.setAttribute('aria-pressed', String(choice.dataset.theme === config.themeId));
     }
-    root.querySelector('[data-theme-name]')!.textContent = findResumeTheme(config.themeId).label[zh ? 'zh' : 'en'];
+    root.querySelector('[data-theme-name]')!.textContent = theme.label[zh ? 'zh' : 'en'];
     if (note) {
       const font = findResumeFont(config.fontId);
-      const theme = findResumeTheme(config.themeId);
       const parts = [
         font.note ? `${font.label[zh ? 'zh' : 'en']}：${font.note[zh ? 'zh' : 'en']}` : '',
         `${theme.label[zh ? 'zh' : 'en']}：${theme.note[zh ? 'zh' : 'en']}`
@@ -512,7 +556,7 @@ if (root && editor && preview) {
       const src = await preparePhoto(file);
       setPhoto({ src });
       render();
-      setHint(text('Photo added. Switch themes to change its layout.', '照片已添加，切换主题可更换照片布局。'));
+      setHint(text('Photo added. Switch templates to change its layout.', '照片已添加，切换模板可更换照片布局。'));
     } catch (cause) {
       setHint(
         text(

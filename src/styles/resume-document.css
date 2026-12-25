@@ -307,3 +307,140 @@
   /* 四边 15mm：每一页（含中间翻页出来的页）都有同样的天地留白 */
   @page { size: A4; margin: 15mm; }
 }
+
+/* Role templates pair independent name, portrait and section styles.
+   The gallery and the exported document use these same rules. */
+.rs-preview[class*=" mast-"] {
+  --rs-tint: color-mix(in srgb, var(--rs-title-color) 9%, white);
+  --rs-light-rule: color-mix(in srgb, var(--rs-line-color) 42%, white);
+}
+.rs-preview[class*=" mast-"] h3 { font-weight: 600; }
+.rs-preview[class*=" mast-"] a { color: var(--rs-title-color); text-decoration: underline; }
+.rs-preview[class*=" mast-"] blockquote { border-color: var(--rs-line-color); color: #424952; }
+.rs-preview[class*=" mast-"] th { background: var(--rs-tint); }
+
+.mast-rail .rs-photo { --photo-width: 96px; --photo-height: 120px; --photo-radius: 4%; }
+.mast-rail .rs-identity, .mast-frame .rs-identity, .mast-formal .rs-identity, .mast-stripe .rs-identity { flex-direction: row-reverse; }
+.mast-rail :is(h1, .rs-mini-name) {
+  padding: .15em 0 .15em .55em;
+  border-left: .24em solid;
+  letter-spacing: .06em;
+}
+.mast-band .rs-photo { --photo-width: 102px; --photo-height: 102px; --photo-radius: 12%; }
+.mast-band :is(h1, .rs-mini-name) {
+  padding: .36em .64em;
+  background: var(--rs-title-color);
+  color: white;
+  border-radius: .2em;
+  letter-spacing: .03em;
+}
+.mast-center .rs-photo { --photo-width: 84px; --photo-height: 84px; --photo-radius: 50%; }
+.mast-center .rs-identity { flex-direction: column; gap: .5em; text-align: center; }
+.mast-center :is(h1, .rs-mini-name), .mast-center :is(h1, .rs-mini-name) + :is(p, small) { text-align: center; }
+.mast-center :is(h1, .rs-mini-name) { letter-spacing: .12em; font-weight: 600; }
+
+.mast-frame .rs-photo { --photo-width: 90px; --photo-height: 114px; --photo-radius: 0; }
+.mast-frame :is(h1, .rs-mini-name) {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  border: .08em solid;
+  padding: .2em .6em;
+  letter-spacing: .08em;
+}
+.mast-folio .rs-photo { --photo-width: 100px; --photo-height: 122px; --photo-radius: 2%; }
+.mast-folio :is(h1, .rs-mini-name) {
+  border-top: .22em solid;
+  padding: .32em 0 .28em;
+  border-bottom: 1px solid var(--rs-light-rule);
+  letter-spacing: .04em;
+}
+.mast-stamp .rs-photo { --photo-width: 98px; --photo-height: 98px; --photo-radius: 50%; }
+.mast-stamp :is(h1, .rs-mini-name) {
+  padding: .35em .6em;
+  border-radius: 0 1.2em 1.2em 0;
+  background: var(--rs-tint);
+  border-left: .16em solid;
+}
+.mast-stripe .rs-photo { --photo-width: 94px; --photo-height: 116px; --photo-radius: 6%; }
+.mast-stripe :is(h1, .rs-mini-name) { padding-bottom: .25em; border-bottom: .16em solid; }
+.mast-stripe :is(h1, .rs-mini-name)::before { content: '//'; margin-right: .38em; font-weight: 400; }
+.mast-formal .rs-photo { --photo-width: 87px; --photo-height: 122px; --photo-radius: 0; }
+.mast-formal :is(h1, .rs-mini-name) {
+  padding: .3em 0;
+  border-top: 1px solid;
+  border-bottom: 1px solid;
+  letter-spacing: .12em;
+  text-align: center;
+}
+.mast-formal :is(h1, .rs-mini-name) + :is(p, small) { text-align: center; }
+
+.section-tab :is(h2, .rs-mini-section) {
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: .14em .7em;
+  background: var(--rs-title-color);
+  color: white;
+  border-radius: 0 .45em 0 0;
+}
+.section-stripe :is(h2, .rs-mini-section) { border-left: .22em solid; padding: .12em .45em; }
+.section-index :is(h2, .rs-mini-section) { padding-bottom: .22em; }
+.section-index :is(h2, .rs-mini-section)::before {
+  content: attr(data-section);
+  display: inline-block;
+  padding: .12em .3em;
+  margin-right: .6em;
+  vertical-align: .14em;
+  color: white;
+  background: var(--rs-title-color);
+  font: bold .68em/1.15 monospace;
+}
+.section-book :is(h2, .rs-mini-section) {
+  text-align: center;
+  padding: .18em 0;
+  letter-spacing: .08em;
+  border-top: 1px solid var(--rs-light-rule);
+}
+.section-capsule :is(h2, .rs-mini-section) {
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: .12em .8em;
+  border-radius: 1.2em;
+  background: var(--rs-tint);
+  border: 1px solid var(--rs-light-rule);
+}
+.section-bar :is(h2, .rs-mini-section) {
+  padding: .18em .54em;
+  background: var(--rs-title-color);
+  color: white;
+  letter-spacing: .04em;
+}
+.section-line :is(h2, .rs-mini-section) {
+  padding-bottom: .18em;
+  letter-spacing: .04em;
+  border-bottom-width: .105em;
+}
+.section-tint :is(h2, .rs-mini-section) {
+  padding: .2em .54em;
+  background: var(--rs-tint);
+  border-left: .2em solid;
+  border-bottom-color: var(--rs-light-rule);
+}
+.section-step :is(h2, .rs-mini-section) { padding-bottom: .2em; border-bottom-style: dashed; }
+.section-step :is(h2, .rs-mini-section)::before {
+  content: '';
+  display: inline-block;
+  width: .52em;
+  height: .52em;
+  margin: 0 .44em .08em 0;
+  background: var(--rs-title-color);
+}
+.section-split :is(h2, .rs-mini-section) {
+  border-top: .08em solid;
+  border-bottom-color: var(--rs-light-rule);
+  padding: .16em .36em;
+  border-right: .45em solid;
+}

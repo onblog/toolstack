@@ -1,5 +1,6 @@
 ---
 import type { Locale } from '../data/tools';
+import { templateClasses, templateGroups, templateSections } from '../lib/resume-templates';
 import { resumeIcons } from '../lib/resume-icons';
 import sparkles from 'lucide-static/icons/sparkles.svg?raw';
 import shapes from 'lucide-static/icons/shapes.svg?raw';
@@ -22,6 +23,9 @@ const { locale } = Astro.props as { locale: Locale };
 const zh = locale === 'zh';
 
 const config = DEFAULT_RESUME_CONFIG;
+const featured = ['default', 'backend', 'graduate', 'ux', 'invest', 'clinical', 'brand', 'mechanical', 'legal', 'classic'];
+const rank = (id: string) => featured.includes(id) ? featured.indexOf(id) : featured.length;
+const gallery = [...resumeThemes].sort((a, b) => rank(a.id) - rank(b.id));
 const sizeOptions = fontSizes.map((size) => ({ value: size, label: `${size}px` }));
 ---
 
@@ -115,16 +119,19 @@ const sizeOptions = fontSizes.map((size) => ({ value: size, label: `${size}px` }
         <button class="button-secondary" type="button" data-photo-pick>{zh ? '选择照片' : 'Choose photo'}</button>
         <button class="text-button" type="button" data-photo-clear hidden>{zh ? '移除' : 'Remove'}</button>
 
-        <span class="rs-note">{zh ? '照片位置、大小和圆角随主题自动调整。' : 'The theme sets the photo position, size and corners.'}</span>
+        <span class="rs-note">{zh ? '照片位置、大小和圆角随模板自动调整。' : 'The template sets the photo position, size and corners.'}</span>
       </div>
     </div>
   </div>
 
-  <p class="rs-note" data-note></p>
+  <div class="rs-template-info">
+    <p class="rs-note" data-note></p>
+    <button type="button" class="text-button" data-outline>{zh ? '复制模板提纲' : 'Copy outline'}</button>
+  </div>
 
   <div class="rs-toolbar">
     <button class="button-secondary" type="button" data-open="themes" aria-haspopup="dialog">
-      <Fragment set:html={palette} />{zh ? '选择主题' : 'Themes'}<span data-theme-name></span>
+      <Fragment set:html={palette} />{zh ? '选择模板' : 'Templates'}<span data-theme-name></span>
     </button>
     <button class="button-secondary" type="button" data-open="icons" aria-haspopup="dialog">
       <Fragment set:html={shapes} />{zh ? '图标库' : 'Icons'}
@@ -141,30 +148,48 @@ const sizeOptions = fontSizes.map((size) => ({ value: size, label: `${size}px` }
 
   <dialog class="rs-picker" data-picker="themes" aria-labelledby="rs-theme-label">
     <div class="rs-picker-head">
-      <h3 id="rs-theme-label">{zh ? '选择主题' : 'Choose a theme'}</h3>
+      <h3 id="rs-theme-label">{zh ? '选择模板' : 'Choose a template'}</h3>
       <button type="button" data-close aria-label={zh ? '关闭' : 'Close'}>×</button>
     </div>
-    <div class="rs-themes">
-      {resumeThemes.map(theme => (
-        <button type="button" data-theme={theme.id} title={theme.note[locale]}>
-          <span class={`rs-preview theme-${theme.id} rs-mini`} style={`--rs-title-color:${theme.accent};--rs-line-color:${theme.accent}`} aria-hidden="true">
-            <span class="rs-identity">
-              <span class="rs-photo" hidden><img alt="" /></span>
-              <span class="rs-details">
-                <span class="rs-mini-name">{zh ? '林溪' : 'Alex Lee'}</span>
-                <small>{zh ? '产品设计师　·　上海' : 'Product designer'}</small>
-              </span>
-            </span>
-            <span class="rs-mini-section">{zh ? '工作经历' : 'Experience'}</span>
-            <strong>{zh ? '设计工作室' : 'Design Studio'}</strong>
-            <i></i><i></i><i></i>
-            <span class="rs-mini-section">{zh ? '教育背景' : 'Education'}</span>
-            <i></i><i></i>
-          </span>
-          <span>{theme.label[locale]}</span>
-        </button>
-      ))}
+    <div class="rs-filters">
+      <input type="search" data-template-search placeholder={zh ? '搜索岗位、行业或技能，如 Java、实习、设计' : 'Search roles, industries or skills'} aria-label={zh ? '搜索模板' : 'Search templates'} />
+      <div class="rs-groups">
+        <button type="button" data-group="" aria-pressed="true">{zh ? '全部' : 'All'} {resumeThemes.length}</button>
+        {Object.entries(templateGroups).map(([id, group]) => (
+          <button type="button" data-group={id} aria-pressed="false">{group[locale]}</button>
+        ))}
+      </div>
+      <p class="rs-results"><span data-count aria-live="polite"></span>{zh ? '保留简历原文和照片，AI 提示词随岗位更新' : 'Your content stays intact. The AI prompt follows the role.'}</p>
     </div>
+    <div class="rs-themes">
+      {gallery.map(theme => {
+        const group = theme.group ?? 'general';
+        const sections = templateSections(theme, locale);
+        return (
+          <button type="button" data-theme={theme.id} data-category={group}
+            data-terms={[theme.label.zh, theme.label.en, templateGroups[group].zh, templateGroups[group].en, theme.keywords, theme.outline?.zh, theme.outline?.en].join(' ')}
+            title={theme.note[locale]}>
+            <span class={`rs-preview ${templateClasses(theme)} rs-mini`} style={`--rs-title-color:${theme.accent};--rs-line-color:${theme.accent}`} aria-hidden="true">
+              <span class="rs-identity">
+                <span class="rs-photo" hidden><img alt="" /></span>
+                <span class="rs-details">
+                  <span class="rs-mini-name">{zh ? '林溪' : 'Alex Lee'}</span>
+                  <small>{theme.group ? theme.label[locale] : (zh ? '产品设计师' : 'Product designer')}</small>
+                </span>
+              </span>
+              {sections.slice(0, 3).map((section, index) => (
+                <Fragment>
+                  <span class="rs-mini-section" data-section={String(index + 1).padStart(2, '0')}>{section}</span>
+                  <i></i><i></i>{index === 0 && <i></i>}
+                </Fragment>
+              ))}
+            </span>
+            <span class="rs-template-label">{theme.label[locale]}</span>
+          </button>
+        );
+      })}
+    </div>
+    <p data-empty hidden>{zh ? '没有匹配的模板，请更换关键词或选择其他分类。' : 'No matches. Try another search or category.'}</p>
   </dialog>
 
   <dialog class="rs-picker" data-picker="icons" aria-labelledby="rs-icons-label">
@@ -190,7 +215,7 @@ const sizeOptions = fontSizes.map((size) => ({ value: size, label: `${size}px` }
 
   <div class="rs-split">
     <div class="rs-pane rs-editor-panel">
-      <p class="rs-pane-label">{zh ? 'Markdown 内容' : 'Markdown'}</p>
+      <p class="rs-pane-label">{zh ? 'Markdown 内容' : 'Markdown'} <span>{zh ? '连续空格可对齐文字' : 'Use spaces to align text'}</span></p>
       <textarea data-markdown spellcheck="false">{SAMPLE_RESUME}</textarea>
     </div>
 

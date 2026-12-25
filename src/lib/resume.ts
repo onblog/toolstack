@@ -19,6 +19,9 @@
  *    loaded, so that code threw on every page load.
  */
 
+import { industryTemplates, templateClasses, type ResumeTheme } from './resume-templates.ts';
+export type { ResumeTheme } from './resume-templates.ts';
+
 export type ResumeFontKind = 'system' | 'webfont';
 
 /**
@@ -210,13 +213,6 @@ export const DEFAULT_RESUME_FONT_ID = 'system';
 export const findResumeFont = (id: string): ResumeFont =>
   resumeFonts.find((font) => font.id === id) ?? resumeFonts.find((font) => font.id === DEFAULT_RESUME_FONT_ID)!;
 
-export interface ResumeTheme {
-  accent: string;
-  id: string;
-  label: { en: string; zh: string };
-  note: { en: string; zh: string };
-}
-
 export const resumeThemes: ResumeTheme[] = [
   {
     id: 'default', accent: '#2c3e50', label: { en: 'Default', zh: '默认' },
@@ -257,7 +253,8 @@ export const resumeThemes: ResumeTheme[] = [
   {
     id: 'slate', accent: '#475569', label: { en: 'Type', zh: '铅字' },
     note: { en: 'Bracketed headings with dotted rules.', zh: '方括号标题与点线分隔。' }
-  }
+  },
+  ...industryTemplates
 ];
 
 export const DEFAULT_RESUME_THEME_ID = 'default';
@@ -587,7 +584,7 @@ export const buildStandaloneHtml = (input: StandaloneResumeInput): string => {
     '  </head>',
     '  <body>',
     '    <div class="rs-paper">',
-    `      <article class="rs-preview theme-${escapeHtml(input.config.themeId)}">`,
+    `      <article class="rs-preview ${templateClasses(findResumeTheme(input.config.themeId))}">`,
     input.bodyHtml,
     '      </article>',
     '    </div>',
@@ -632,4 +629,25 @@ export function resumePrompt(locale: 'zh' | 'en', icons: readonly { id: string; 
     : 'Choose only relevant icons from this list. Keep the codes unchanged and use at most one per heading.';
   const list = icons.map(icon => `icon:${icon.id} ${icon[locale]}`).join(locale === 'zh' ? '、' : ', ');
   return `${promptInstructions[locale]}\n\n${guide}\n${list}`;
+}
+
+// In a resume, leading spaces align text. Keep Markdown nesting and fenced
+// code intact, and leave one separator after each heading or list marker.
+export function prepareResumeMarkdown(source: string): string {
+  let fence = '';
+  const spaces = (n: number) => '&#160;'.repeat(n);
+  return source.split('\n').map(line => {
+    const delimiter = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    if (fence) {
+      if (delimiter && delimiter[1][0] === fence[0] && delimiter[1].length >= fence.length && !delimiter[2].trim()) fence = '';
+      return line;
+    }
+    if (delimiter) {
+      fence = delimiter[1];
+      return line;
+    }
+    const marker = /^( *(?:#{1,6}|[-+*]|\d+[.)]|>))( +)(?=\S)/.exec(line);
+    if (marker) return marker[1] + ' ' + spaces(marker[2].length - 1) + line.slice(marker[0].length);
+    return line.replace(/^ {2,}(?=[^\s`~|<>])/, indent => spaces(indent.length));
+  }).join('\n');
 }
