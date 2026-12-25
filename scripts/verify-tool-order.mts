@@ -105,7 +105,9 @@ check('sorting does not mutate the input', (() => {
 section('the whole catalogue');
 check('nothing is lost', orderedTools.length, tools.length);
 check('nothing is duplicated', new Set(orderedTools.map((tool) => tool.slug)).size, tools.length);
-check('the resume builder leads text tools', toolsInCategory('text')[0]?.slug, 'markdown-resume');
+check('Markdown is the first category', Object.keys(categories)[0], 'markdown');
+check('Markdown tools share one category', tools.filter(tool => tool.slug.startsWith('markdown-')).every(tool => tool.category === 'markdown'), true);
+check('the resume builder leads Markdown tools', toolsInCategory('markdown')[0]?.slug, 'markdown-resume');
 check(
   'the global table is sorted by the rule',
   (() => {
@@ -122,7 +124,7 @@ check(
 // 这条是核心守卫：以后往 tools.ts 里随手插一个新工具，只要它破坏了排序规则就会红。
 for (const category of Object.keys(categories) as Array<keyof typeof categories>) {
   const entries = toolsInCategory(category);
-  const list = category === 'text' ? entries.slice(1) : entries;
+  const list = category === 'markdown' ? entries.slice(1) : entries;
   const expected = orderedTools.filter((tool) => tool.category === category && tool.slug !== 'markdown-resume');
   check(
     `${category}: unpinned tools keep global order`,

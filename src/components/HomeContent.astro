@@ -108,7 +108,10 @@ const searchIndex = tools.map((tool) => ({
     // 稳定排序：同分保持原有顺序，于是「0 次访问」的新站看起来和人工排的一模一样
     const sortGrid = (grid: Element | null) => {
       if (!grid) return;
-      const items = Array.from(grid.children).map((node, index) => ({ node, index }));
+      // 简历生成器固定在 Markdown 首位，只重排其余卡片。
+      const items = Array.from(grid.children)
+        .filter((node) => node.getAttribute('data-slug') !== 'markdown-resume')
+        .map((node, index) => ({ node, index }));
       items.sort((left, right) => countOf(right.node) - countOf(left.node) || left.index - right.index);
       items.forEach((item) => grid.appendChild(item.node));
     };

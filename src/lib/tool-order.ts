@@ -72,7 +72,7 @@ export const orderedTools: Tool[] = sortTools(tools);
 
 export const toolsInCategory = (category: ToolCategory): Tool[] => {
   const list = orderedTools.filter((tool) => tool.category === category);
-  if (category === 'text') {
+  if (category === 'markdown') {
     const index = list.findIndex((tool) => tool.slug === 'markdown-resume');
     if (index > 0) list.unshift(...list.splice(index, 1));
   }

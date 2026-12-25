@@ -11,8 +11,8 @@ const activePath = Astro.url.pathname;
 const otherLocale = locale === 'en' ? 'zh' : 'en';
 const otherPath = localeSwitchPath(activePath, otherLocale);
 const home = homePath(locale);
-// 页头导航只放 6 个高频分类；图像 / PDF 留给首页目录，避免页头挤成一排小字。
-const navCategories = ['json', 'encoding', 'text', 'developer', 'image', 'calculator'] as const;
+// 桌面导航保留常用分类，完整目录见首页及移动端菜单。
+const navCategories = ['markdown', 'json', 'encoding', 'text', 'developer', 'image', 'calculator'] as const;
 ---
 
 <header class="site-header">

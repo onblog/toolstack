@@ -1,6 +1,6 @@
 export type Locale = 'en' | 'zh';
 
-export type ToolCategory = 'json' | 'encoding' | 'text' | 'calculator' | 'developer' | 'image' | 'pdf';
+export type ToolCategory = 'markdown' | 'json' | 'encoding' | 'text' | 'calculator' | 'developer' | 'image' | 'pdf';
 
 export interface ToolTab {
   /** Stable id, also used as the target-language key for the code generator. */
@@ -32,6 +32,7 @@ export interface Tool {
 }
 
 export const categories: Record<ToolCategory, Record<Locale, string>> = {
+  markdown: { en: 'Markdown tools', zh: 'Markdown 工具' },
   json: { en: 'JSON tools', zh: 'JSON 工具' },
   encoding: { en: 'Encoding tools', zh: '编码工具' },
   text: { en: 'Text tools', zh: '文本工具' },
@@ -42,6 +43,27 @@ export const categories: Record<ToolCategory, Record<Locale, string>> = {
 };
 
 export const tools: Tool[] = [
+  {
+    slug: 'markdown-resume', category: 'markdown', icon: 'file-text',
+    title: { en: 'Markdown Resume Builder', zh: 'Markdown 简历生成器' },
+    description: {
+      en: 'Write a Markdown resume with 50 templates, icons and an AI writing prompt. Download an A4 PDF.',
+      zh: '用 Markdown 写简历，提供 50 套简历模板、常用图标和 AI 写作提示词，可直接下载 A4 PDF。'
+    },
+    keywords: ['markdown resume', 'resume builder', 'markdown 简历', '简历生成器', 'markdown 转 pdf', '简历模板']
+  },
+  {
+    slug: 'markdown-to-html', category: 'markdown', icon: 'square-code',
+    title: { en: 'Markdown to HTML Converter', zh: 'Markdown 转 HTML 工具' },
+    description: { en: 'Convert common Markdown syntax to escaped HTML locally.', zh: '在本地将常见 Markdown 语法转换为转义安全的 HTML。' },
+    keywords: ['markdown to html', 'markdown converter', 'md html']
+  },
+  {
+    slug: 'markdown-table', category: 'markdown', icon: 'table',
+    title: { en: 'Markdown Table Generator', zh: 'Markdown 表格生成器' },
+    description: { en: 'Turn CSV or tab separated data into a Markdown table.', zh: '把 CSV 或制表符分隔的数据转成 Markdown 表格。' },
+    keywords: ['markdown table', 'table generator', 'md table']
+  },
   {
     slug: 'json-formatter', category: 'json', icon: 'braces',
     title: { en: 'JSON Formatter & Validator', zh: 'JSON 格式化与校验' },
@@ -303,27 +325,6 @@ export const tools: Tool[] = [
       zh: '并排粘贴两段文本，删除的行在左边标红、新增的行在右边标蓝，边改边看，不用点按钮。按字符严格比较，不做任何归一化。'
     },
     keywords: ['diff checker', 'text compare', 'compare two texts', '文本对比', '文本比较', '差异对比', 'diff 工具']
-  },
-  {
-    slug: 'markdown-to-html', category: 'text', icon: 'square-code',
-    title: { en: 'Markdown to HTML Converter', zh: 'Markdown 转 HTML 工具' },
-    description: { en: 'Convert common Markdown syntax to escaped HTML locally.', zh: '在本地将常见 Markdown 语法转换为转义安全的 HTML。' },
-    keywords: ['markdown to html', 'markdown converter', 'md html']
-  },
-  {
-    slug: 'markdown-table', category: 'text', icon: 'table',
-    title: { en: 'Markdown Table Generator', zh: 'Markdown 表格生成器' },
-    description: { en: 'Turn CSV or tab separated data into a Markdown table.', zh: '把 CSV 或制表符分隔的数据转成 Markdown 表格。' },
-    keywords: ['markdown table', 'table generator', 'md table']
-  },
-  {
-    slug: 'markdown-resume', category: 'text', icon: 'file-text',
-    title: { en: 'Markdown Resume Builder', zh: 'Markdown 简历生成器' },
-    description: {
-      en: 'Write a Markdown resume with 50 templates, icons and an AI writing prompt. Download an A4 PDF.',
-      zh: '用 Markdown 写简历，提供 50 套简历模板、常用图标和 AI 写作提示词，可直接下载 A4 PDF。'
-    },
-    keywords: ['markdown resume', 'resume builder', 'markdown 简历', '简历生成器', 'markdown 转 pdf', '简历模板']
   },
   {
     slug: 'random-string', category: 'text', icon: 'dices',
