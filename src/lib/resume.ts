@@ -19,7 +19,7 @@
  *    loaded, so that code threw on every page load.
  */
 
-import { industryTemplates, templateClasses, type ResumeTheme } from './resume-templates.ts';
+import { industryTemplates, templateClasses, typography, type ResumeTheme } from './resume-templates.ts';
 export type { ResumeTheme } from './resume-templates.ts';
 
 export type ResumeFontKind = 'system' | 'webfont';
@@ -216,42 +216,52 @@ export const findResumeFont = (id: string): ResumeFont =>
 export const resumeThemes: ResumeTheme[] = [
   {
     id: 'default', layout: 'paper', accent: '#2c3e50', label: { en: 'Default', zh: '默认' },
+    typography: typography('system', 14, 26, 18, 16, 1.5, 0.5),
     note: { en: 'Left-aligned name and fine dividers.', zh: '左对齐姓名与细分隔线。' }
   },
   {
     id: 'modern', layout: 'aside', accent: '#175d94', label: { en: 'Bay', zh: '海湾蓝' },
+    typography: typography('system', 13, 21, 17, 15, 1.5, 0.25),
     note: { en: 'Full-height blue profile rail.', zh: '深蓝信息侧栏。' }
   },
   {
     id: 'classic', layout: 'paper', accent: '#25282e', label: { en: 'Press', zh: '墨印' },
+    typography: typography('songti', 15, 28, 20, 17, 1.5, 0.5),
     note: { en: 'Centred name and fine rules.', zh: '姓名居中，单线分隔章节。' }
   },
   {
     id: 'minimal', layout: 'path', accent: '#12685d', label: { en: 'Mint', zh: '薄荷' },
+    typography: typography('system', 14, 26, 19, 16, 1.6, 0.5),
     note: { en: 'Connected milestone dots.', zh: '圆点串联各段经历。' }
   },
   {
     id: 'elegant', layout: 'studio', accent: '#92425d', label: { en: 'Rose', zh: '蔷薇' },
+    typography: typography('songti', 15, 29, 20, 17, 1.6, 0.5),
     note: { en: 'Centred portrait and editorial headings.', zh: '居中肖像与杂志式章节。' }
   },
   {
     id: 'professional', layout: 'panel', accent: '#213c61', label: { en: 'Navy', zh: '深海' },
+    typography: typography('system', 14, 27, 19, 16, 1.5, 0.25),
     note: { en: 'Dark masthead and framed sections.', zh: '深色页首与独立章节。' }
   },
   {
     id: 'plum', layout: 'columns', accent: '#62429b', label: { en: 'Wisteria', zh: '紫藤' },
+    typography: typography('system', 14, 27, 18, 16, 1.5, 0.5),
     note: { en: 'Paired summaries above full-width experience.', zh: '双栏摘要与通栏经历。' }
   },
   {
     id: 'amber', layout: 'number', accent: '#99500c', label: { en: 'Amber', zh: '琥珀' },
+    typography: typography('system', 14, 26, 19, 16, 1.5, 0.5),
     note: { en: 'Large chapter numbers.', zh: '左侧大号章节索引。' }
   },
   {
     id: 'forest', layout: 'record', accent: '#215440', label: { en: 'Pine', zh: '松林' },
+    typography: typography('system', 14, 25, 17, 15, 1.4, 0.25),
     note: { en: 'Profile table with row labels.', zh: '标准履历表与侧边表头。' }
   },
   {
     id: 'slate', layout: 'margin', accent: '#475569', label: { en: 'Type', zh: '铅字' },
+    typography: typography('system', 14, 26, 17, 15, 1.5, 0.5),
     note: { en: 'Right margin labels.', zh: '右侧标题与左侧正文。' }
   },
   ...industryTemplates
@@ -288,7 +298,6 @@ export const findTitleColor = (id: string): TitleColor =>
 
 export const RESUME_FONT_SIZE_MIN = 10;
 export const RESUME_FONT_SIZE_MAX = 30;
-export const RESUME_FONT_SIZE_DEFAULT = 14;
 
 export const fontSizes: number[] = Array.from(
   { length: RESUME_FONT_SIZE_MAX - RESUME_FONT_SIZE_MIN + 1 },
@@ -310,17 +319,13 @@ export interface ResumeConfig {
   themeId: string;
 }
 
-export const DEFAULT_RESUME_CONFIG: ResumeConfig = {
-  fontId: DEFAULT_RESUME_FONT_ID,
-  globalFontSize: RESUME_FONT_SIZE_DEFAULT,
-  h1FontSize: 24,
-  h2FontSize: 22,
-  h3FontSize: 20,
-  lineHeight: 1.5,
-  paragraphSpacing: 0.5,
-  titleColorId: DEFAULT_TITLE_COLOR_ID,
-  themeId: DEFAULT_RESUME_THEME_ID
-};
+/** A fresh copy on every selection, even when reselecting the active template. */
+export function templateDefaults(themeId: string): ResumeConfig {
+  const theme = findResumeTheme(themeId);
+  return { ...theme.typography, titleColorId: DEFAULT_TITLE_COLOR_ID, themeId: theme.id };
+}
+
+export const DEFAULT_RESUME_CONFIG = templateDefaults(DEFAULT_RESUME_THEME_ID);
 
 export const clamp = (value: number | string, min: number, max: number): number => {
   const numeric = typeof value === 'number' ? value : Number(value);
@@ -337,17 +342,21 @@ export const snapTo = (value: number | string, allowed: number[], fallback: numb
   );
 };
 
-export const normalizeResumeConfig = (input: Partial<ResumeConfig>): ResumeConfig => ({
-  fontId: findResumeFont(input.fontId ?? DEFAULT_RESUME_FONT_ID).id,
-  globalFontSize: Math.round(clamp(input.globalFontSize ?? 14, RESUME_FONT_SIZE_MIN, RESUME_FONT_SIZE_MAX)),
-  h1FontSize: Math.round(clamp(input.h1FontSize ?? 24, RESUME_FONT_SIZE_MIN, RESUME_FONT_SIZE_MAX)),
-  h2FontSize: Math.round(clamp(input.h2FontSize ?? 22, RESUME_FONT_SIZE_MIN, RESUME_FONT_SIZE_MAX)),
-  h3FontSize: Math.round(clamp(input.h3FontSize ?? 20, RESUME_FONT_SIZE_MIN, RESUME_FONT_SIZE_MAX)),
-  lineHeight: snapTo(input.lineHeight ?? 1.5, lineHeights, 1.5),
-  paragraphSpacing: snapTo(input.paragraphSpacing ?? 0.5, paragraphSpacings, 0.5),
-  titleColorId: findTitleColor(input.titleColorId ?? DEFAULT_TITLE_COLOR_ID).id,
-  themeId: findResumeTheme(input.themeId ?? DEFAULT_RESUME_THEME_ID).id
-});
+export const normalizeResumeConfig = (input: Partial<ResumeConfig>): ResumeConfig => {
+  const defaults = templateDefaults(input.themeId ?? DEFAULT_RESUME_THEME_ID);
+  const size = (value: number) => Math.round(clamp(value, RESUME_FONT_SIZE_MIN, RESUME_FONT_SIZE_MAX));
+  return {
+    fontId: findResumeFont(input.fontId ?? defaults.fontId).id,
+    globalFontSize: size(input.globalFontSize ?? defaults.globalFontSize),
+    h1FontSize: size(input.h1FontSize ?? defaults.h1FontSize),
+    h2FontSize: size(input.h2FontSize ?? defaults.h2FontSize),
+    h3FontSize: size(input.h3FontSize ?? defaults.h3FontSize),
+    lineHeight: snapTo(input.lineHeight ?? defaults.lineHeight, lineHeights, defaults.lineHeight),
+    paragraphSpacing: snapTo(input.paragraphSpacing ?? defaults.paragraphSpacing, paragraphSpacings, defaults.paragraphSpacing),
+    titleColorId: findTitleColor(input.titleColorId ?? defaults.titleColorId).id,
+    themeId: defaults.themeId
+  };
+};
 
 /**
  * The config as CSS custom properties. Preview and print share one element, so

@@ -27,6 +27,7 @@ import {
   prepareResumeMarkdown,
   resumePrompt,
   resumeVariables,
+  templateDefaults,
   snapTo,
   stampFor,
   titleColors,
@@ -102,9 +103,9 @@ check('spacing snaps onto the scale', normalizeResumeConfig({ paragraphSpacing: 
 section('css variables');
 const vars = resumeVariables(DEFAULT_RESUME_CONFIG);
 check('font size', vars['--rs-font-size'], '14px');
-check('h1 size', vars['--rs-h1-size'], '24px');
-check('h2 size', vars['--rs-h2-size'], '22px');
-check('h3 size', vars['--rs-h3-size'], '20px');
+check('h1 size', vars['--rs-h1-size'], '26px');
+check('h2 size', vars['--rs-h2-size'], '18px');
+check('h3 size', vars['--rs-h3-size'], '16px');
 check('line height', vars['--rs-line-height'], '1.5');
 check('paragraph spacing', vars['--rs-paragraph'], '0.5em');
 check('title colour', vars['--rs-title-color'], '#2c3e50');
@@ -254,6 +255,14 @@ for (const locale of ['zh', 'en'] as const) {
 check('sample demonstrates icons', SAMPLE_RESUME.includes('## icon:work '), true);
 check('icon does not enter the filename', resumeName('# icon:user 张三'), '张三');
 for (const theme of resumeThemes) {
+  const preset = templateDefaults(theme.id);
+  check(theme.id + ' uses supported values', normalizeResumeConfig(preset), preset);
+  check(theme.id + ' partial draft', normalizeResumeConfig({ themeId: theme.id }), preset);
+  check(theme.id + ' heading hierarchy', preset.h1FontSize > preset.h2FontSize &&
+    preset.h2FontSize > preset.h3FontSize && preset.h3FontSize > preset.globalFontSize, true);
+  const edited = { ...preset, h2FontSize: 23, lineHeight: 1.9, titleColorId: 'black' };
+  check(theme.id + ' keeps manual draft settings', normalizeResumeConfig(edited), edited);
+  check(theme.id + ' resets on selection', templateDefaults(edited.themeId), preset);
   check(theme.id + ' accent', resumeVariables(normalizeResumeConfig({ themeId: theme.id }))['--rs-title-color'], theme.accent);
   check(theme.id + ' colour override', resumeVariables(normalizeResumeConfig({ themeId: theme.id, titleColorId: 'blue' }))['--rs-title-color'], '#2980b9');
 }
@@ -298,7 +307,7 @@ check('inlines the body markup', standalone.includes('<h2>张三</h2>'), true);
 check('applies the theme class', standalone.includes('class="rs-preview theme-classic layout-paper"'), true);
 check('wraps the body in the paper', standalone.includes('<div class="rs-paper">'), true);
 check('inlines the document css', standalone.includes('@page { size: A4; margin: 15mm; }'), true);
-check('declares the css variables', standalone.includes('--rs-font-size: 14px;'), true);
+check('classic uses its 15px body in HTML', standalone.includes('--rs-font-size: 15px;'), true);
 check('links both weights of the webfont', (standalone.match(/<link rel="stylesheet"/g) ?? []).length, 2);
 // A chunked 中文网字计划 font needs one link, not two — and the link must be the
 // exact folder that exists on the CDN.

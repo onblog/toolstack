@@ -16,6 +16,7 @@ import {
   resumeFileName,
   prepareResumeMarkdown,
   resumeVariables,
+  templateDefaults,
   type ResumeConfig,
   type ResumeFont,
   type ResumePhoto
@@ -159,7 +160,7 @@ if (root && editor && preview) {
   }
   for (const button of themeChoices) {
     button.addEventListener('click', () => {
-      themeField.value = button.dataset.theme!;
+      writeConfig(templateDefaults(button.dataset.theme!));
       themeField.dispatchEvent(new Event('change'));
       button.closest('dialog')!.close();
     });
@@ -354,13 +355,13 @@ if (root && editor && preview) {
   let fontToken = 0;
 
   const loadFontFor = async (config: ResumeConfig) => {
+    const token = ++fontToken;
     const font = findResumeFont(config.fontId);
     if (font.kind === 'system') {
       setHint('');
       return;
     }
 
-    const token = ++fontToken;
     setHint(text(`Loading “${font.label.en}”…`, `正在加载「${font.label.zh}」…`));
     const ok = await ensureFont(font, editor.value);
     if (token !== fontToken) return;
@@ -396,7 +397,7 @@ if (root && editor && preview) {
       if (!raw) return;
       const parsed = JSON.parse(raw) as { markdown?: string; config?: Partial<ResumeConfig>; photo?: Partial<ResumePhoto> | null };
       if (typeof parsed.markdown === 'string' && parsed.markdown.trim() !== '') editor.value = parsed.markdown;
-      writeConfig(normalizeResumeConfig({ ...DEFAULT_RESUME_CONFIG, ...(parsed.config ?? {}) }));
+      writeConfig(normalizeResumeConfig(parsed.config ?? {}));
       if (parsed.photo && typeof parsed.photo.src === 'string' && parsed.photo.src !== '') {
         setPhoto({ src: parsed.photo.src });
       }
@@ -497,10 +498,9 @@ if (root && editor && preview) {
     const useSample = !/^##[ \t]+\S/m.test(source);
     root.querySelector('[data-preview-source]')!.textContent = useSample
       ? text('Showing a sample until you add a ## heading.', '添加 ## 章节标题前，使用示例简历预览。')
-      : text('Previewing your resume. Switching keeps your text and photo.', '正在预览你的简历，切换模板会保留原文和照片。');
+      : text('Selecting a template resets formatting, keeping your text and photo.', '选择模板会恢复该模板的排版，保留原文和照片。');
     typeset(sample, useSample ? SAMPLE_RESUME : source);
     for (const node of sample.querySelectorAll('[id]')) node.removeAttribute('id');
-    const config = readConfig();
     galleryObserver = new IntersectionObserver(entries => {
       for (const { target, isIntersecting } of entries) {
         if (!isIntersecting) {
@@ -511,7 +511,7 @@ if (root && editor && preview) {
         const theme = findResumeTheme(choice.dataset.theme!);
         const sheet = sample.cloneNode(true) as HTMLElement;
         sheet.className = `rs-preview ${templateClasses(theme)}`;
-        for (const [name, value] of Object.entries(resumeVariables({ ...config, themeId: theme.id }))) {
+        for (const [name, value] of Object.entries(resumeVariables(templateDefaults(theme.id)))) {
           sheet.style.setProperty(name, value);
         }
         target.replaceChildren(sheet);
