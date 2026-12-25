@@ -339,3 +339,32 @@
 @media print {
   .rs-pages { display: none !important; }
 }
+
+html:has(.rs-viewer[open]) { overflow: hidden; }
+.rs-viewer[open] {
+  position: fixed; inset: 0; margin: 0; padding: 0; border: 0;
+  width: 100%; max-width: none; height: 100dvh; max-height: none;
+  display: grid; grid-template-rows: auto minmax(0, 1fr);
+  background: var(--surface); color: var(--text);
+}
+.rs-viewer-bar, .rs-viewer-bar > div {
+  display: flex; align-items: center; gap: .5rem;
+}
+.rs-viewer-bar {
+  justify-content: space-between; padding: .6rem 1rem;
+  font-size: .9rem; border-bottom: 1px solid var(--line);
+}
+.rs-viewer-bar output { min-width: 4em; text-align: center; font-variant-numeric: tabular-nums; }
+.rs-viewer-bar button { padding: .35rem .65rem; }
+.rs-viewer-bar [data-zoom-in], .rs-viewer-bar [data-zoom-out] { width: 2.3rem; font-size: 1.1rem; }
+.rs-viewer .rs-scroll {
+  padding: 16px; min-width: 0; border: 0; border-radius: 0; overscroll-behavior: contain;
+  overflow-anchor: none; scrollbar-gutter: stable;
+}
+.rs-viewer .rs-viewer-frame { margin: auto; overflow: clip; }
+.rs-viewer .rs-pages { margin: 0; transform-origin: top left; }
+@media (max-width: 480px) {
+  .rs-viewer-bar { padding: .5rem; }
+  .rs-viewer-bar strong { position: absolute; clip-path: inset(50%); }
+  .rs-viewer-bar > div { gap: .25rem; }
+}

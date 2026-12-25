@@ -297,6 +297,7 @@ if (root && editor && preview) {
 
   /* ------------------------------------------------------------------ stats */
 
+  const scroll = root.querySelector<HTMLElement>('.rs-scroll')!;
   const stack = root.querySelector<HTMLElement>('[data-pages]')!;
   // Keep the original readable once for assistive technology. Only the
   // visual copies are clipped, with page numbers outside the print area.
@@ -315,7 +316,7 @@ if (root && editor && preview) {
       if (isIntersecting) populatePage(target as HTMLElement);
       else target.replaceChildren();
     }
-  }, { root: stack.parentElement, rootMargin: '1200px' });
+  }, { root: scroll, rootMargin: '1200px' });
 
   const paginate = () => {
     const pages = resumePages(preview);
@@ -581,6 +582,74 @@ if (root && editor && preview) {
     window.clearTimeout(renderTimer);
     renderTimer = window.setTimeout(render, 120);
   };
+
+  // Move the existing viewport into the dialog so lazy pages keep their
+  // scroll root. Scale the rendered sheets without changing A4 line breaks.
+  const viewer = root.querySelector<HTMLDialogElement>('[data-viewer]')!;
+  const panel = scroll.parentElement!;
+  const frame = stack.parentElement!;
+  const larger = viewer.querySelector<HTMLButtonElement>('[data-zoom-in]')!;
+  const smaller = viewer.querySelector<HTMLButtonElement>('[data-zoom-out]')!;
+  const percent = viewer.querySelector<HTMLOutputElement>('[data-zoom-value]')!;
+  let previousTop = 0;
+  let previousLeft = 0;
+  let zoom = 1;
+  let fitWidth = true;
+
+  const scalePages = () => {
+    if (!viewer.open) return;
+    const top = scroll.scrollTop / zoom;
+    const available = (scroll.clientWidth - 32) / A4.widthPx;
+    if (fitWidth) zoom = Math.min(2.5, Math.max(.25, available));
+    frame.style.width = A4.widthPx * zoom + 'px';
+    frame.style.height = stack.offsetHeight * zoom + 'px';
+    stack.style.transform = `scale(${zoom})`;
+    percent.value = Math.round(zoom * 100) + '%';
+    smaller.disabled = zoom <= .25;
+    larger.disabled = zoom >= 2.5;
+    scroll.scrollTop = top * zoom;
+  };
+  const changeZoom = (delta: number) => {
+    const top = scroll.scrollTop / zoom;
+    fitWidth = false;
+    zoom = Math.max(.25, Math.min(2.5, Math.round(zoom * 100 + delta) / 100));
+    scalePages();
+    scroll.scrollTop = top * zoom;
+    scroll.scrollLeft = (scroll.scrollWidth - scroll.clientWidth) / 2;
+  };
+  smaller.addEventListener('click', () => changeZoom(-10));
+  larger.addEventListener('click', () => changeZoom(10));
+  viewer.querySelector('[data-fit-width]')!.addEventListener('click', () => {
+    fitWidth = true;
+    scalePages();
+  });
+  const resizeViewer = new ResizeObserver(scalePages);
+  root.querySelector('[data-preview-pdf]')!.addEventListener('click', () => {
+    if (viewer.open) return;
+    window.clearTimeout(renderTimer);
+    render();
+    previousTop = scroll.scrollTop;
+    previousLeft = scroll.scrollLeft;
+    viewer.append(scroll);
+    viewer.showModal();
+    fitWidth = true;
+    zoom = 1;
+    scalePages();
+    scroll.scrollTop = previousTop * zoom;
+    scroll.scrollLeft = 0;
+    resizeViewer.observe(scroll);
+    resizeViewer.observe(stack);
+  });
+  viewer.querySelector('[data-exit-viewer]')!.addEventListener('click', () => viewer.close());
+  viewer.addEventListener('close', () => {
+    resizeViewer.disconnect();
+    stack.style.removeProperty('transform');
+    frame.style.removeProperty('height');
+    frame.style.removeProperty('width');
+    panel.append(scroll);
+    scroll.scrollTop = previousTop;
+    scroll.scrollLeft = previousLeft;
+  });
 
   editor.addEventListener('input', scheduleRender);
 

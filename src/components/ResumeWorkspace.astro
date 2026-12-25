@@ -140,12 +140,26 @@ const sizeOptions = fontSizes.map((size) => ({ value: size, label: `${size}px` }
       <Fragment set:html={sparkles} />{zh ? 'AI 写简历' : 'AI resume prompt'}
     </button>
     <button class="button-secondary" type="button" data-fit-page>{zh ? '智能一页' : 'Fit to one page'}</button>
+    <button class="button-secondary" type="button" data-preview-pdf aria-haspopup="dialog">{zh ? '预览PDF' : 'Preview PDF'}</button>
     <button class="button-primary" type="button" data-export-pdf>{zh ? '导出 PDF' : 'Export PDF'}</button>
     <button class="button-secondary" type="button" data-export-html>{zh ? '导出 HTML' : 'Export HTML'}</button>
     <button class="button-secondary" type="button" data-reset>{zh ? '恢复示例' : 'Reset to sample'}</button>
     <span class="rs-stats" data-stats></span>
   </div>
 
+
+  <dialog class="rs-viewer" data-viewer aria-labelledby="rs-viewer-title">
+    <div class="rs-viewer-bar">
+      <strong id="rs-viewer-title">{zh ? '预览PDF' : 'Preview PDF'}</strong>
+      <div>
+        <button class="button-secondary" type="button" data-zoom-out aria-label={zh ? '缩小' : 'Zoom out'}>−</button>
+        <output data-zoom-value></output>
+        <button class="button-secondary" type="button" data-zoom-in aria-label={zh ? '放大' : 'Zoom in'}>+</button>
+        <button class="button-secondary" type="button" data-fit-width>{zh ? '适宽' : 'Fit width'}</button>
+      </div>
+      <button class="button-secondary" type="button" data-exit-viewer autofocus>{zh ? '关闭' : 'Close'}</button>
+    </div>
+  </dialog>
 
   <dialog class="rs-picker" data-picker="themes" aria-labelledby="rs-theme-label">
     <div class="rs-picker-head">
@@ -221,7 +235,7 @@ const sizeOptions = fontSizes.map((size) => ({ value: size, label: `${size}px` }
         <div class="rs-paper" data-measure>
           <article class="rs-preview theme-default layout-paper" data-preview></article>
         </div>
-        <div class="rs-pages" data-pages></div>
+        <div class="rs-viewer-frame"><div class="rs-pages" data-pages></div></div>
       </div>
     </div>
   </div>
