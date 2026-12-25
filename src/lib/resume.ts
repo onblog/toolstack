@@ -276,6 +276,7 @@ export interface TitleColor {
 
 export const titleColors: TitleColor[] = [
   { id: 'default', label: { en: 'Ink', zh: '默认' }, title: '#2c3e50', line: '#2c3e50' },
+  { id: 'black', label: { en: 'Black', zh: '黑色' }, title: '#000000', line: '#000000' },
   { id: 'blue', label: { en: 'Blue', zh: '蓝色' }, title: '#2980b9', line: '#3498db' },
   { id: 'green', label: { en: 'Green', zh: '绿色' }, title: '#27ae60', line: '#2ecc71' },
   { id: 'orange', label: { en: 'Orange', zh: '橙色' }, title: '#d35400', line: '#e67e22' },
@@ -663,13 +664,21 @@ export const buildPhotoMarkup = (photo: ResumePhoto | null): string => {
   );
 };
 
-export const resumePrompt = {
+const promptInstructions = {
   zh: `请根据我提供的真实经历和目标岗位，写一份简洁的中文 Markdown 简历。信息不足时先向我提问，不编造经历或数据。定稿只输出 Markdown 正文，不要代码围栏。
 - 第一行写「# 姓名」，只用一次。下一行写联系方式，例如「icon:phone 电话 | icon:email 邮箱 | icon:location 城市」。
-- 用「## icon:work 工作经历」这样的二级标题分区，标题下方自动加横线，无需再写 ---。可选图标有 icon:user 个人简介、icon:skills 专业技能、icon:project 项目经验、icon:school 教育背景、icon:award 荣誉。图标代码后留一个空格。
+- 用「## icon:work 工作经历」这样的二级标题分区，标题下方自动加横线，无需再写 ---。图标代码后留一个空格。
 - 用「### 公司或项目名称」写小标题。经历按时间倒序，用「- 」列出行动和成果，关键词用 **加粗**。段落间空一行，不用 HTML。`,
   en: `Write a concise Markdown resume based on my experience and target role. Ask for missing details first. Never invent facts or metrics. Return only the finished Markdown without code fences.
 - Use one # Name heading, then contact details such as icon:phone Phone | icon:email Email | icon:location City.
-- Use ## icon:work Experience for sections. A rule appears automatically below each section, so omit ---. Other icons include icon:user Profile, icon:skills Skills, icon:project Projects, icon:school Education and icon:award Awards. Leave a space after each icon code.
+- Use ## icon:work Experience for sections. A rule appears automatically below each section, so omit ---. Leave a space after each icon code.
 - Use ### Company or project for subheadings. List recent roles first. Use - bullets for actions and results, **bold** for key terms and blank lines between paragraphs. Avoid HTML.`
 };
+
+export function resumePrompt(locale: 'zh' | 'en', icons: readonly { id: string; zh: string; en: string }[]) {
+  const guide = locale === 'zh'
+    ? '可用图标如下，按需选用，保留英文代码，每个标题最多用一个图标。'
+    : 'Choose only relevant icons from this list. Keep the codes unchanged and use at most one per heading.';
+  const list = icons.map(icon => `icon:${icon.id} ${icon[locale]}`).join(locale === 'zh' ? '、' : ', ');
+  return `${promptInstructions[locale]}\n\n${guide}\n${list}`;
+}

@@ -122,7 +122,10 @@ check('font ids are unique', new Set(resumeFonts.map((font) => font.id)).size, r
 check('theme ids are unique', new Set(resumeThemes.map((theme) => theme.id)).size, resumeThemes.length);
 check('colour ids are unique', new Set(titleColors.map((color) => color.id)).size, titleColors.length);
 check('ten typography themes', resumeThemes.length, 10);
-check('six heading colours', titleColors.length, 6);
+check('seven heading colours', titleColors.length, 7);
+const black = resumeVariables(normalizeResumeConfig({ themeId: 'plum', titleColorId: 'black' }));
+check('pure black heading', black['--rs-title-color'], '#000000');
+check('pure black rule', black['--rs-line-color'], '#000000');
 check('webfont count', resumeFonts.filter((font) => font.kind === 'webfont').length, 5);
 check('system font count', resumeFonts.filter((font) => font.kind === 'system').length, 7);
 check('unknown font id falls back', findResumeFont('missing').id, DEFAULT_RESUME_FONT_ID);
@@ -230,7 +233,10 @@ section('sample document');
 check('sample starts with the name heading', SAMPLE_RESUME.startsWith('# 张三'), true);
 check('sample name is extracted', resumeName(SAMPLE_RESUME), '张三');
 check('one name heading', SAMPLE_RESUME.match(/^#\s/gm)?.length, 1);
-for (const prompt of Object.values(resumePrompt)) {
+for (const locale of ['zh', 'en'] as const) {
+  const icons = [{ id: 'target', zh: '求职意向', en: 'Objective' }, { id: 'star', zh: '亮点', en: 'Highlights' }];
+  const prompt = resumePrompt(locale, icons);
+  check('prompt includes every supplied icon and label', icons.every(icon => prompt.includes(`icon:${icon.id} ${icon[locale]}`)), true);
   check('prompt explains headings and icons', ['# ', '## icon:work', '### ', 'icon:phone', 'icon:email'].every(part => prompt.includes(part)), true);
 }
 check('sample demonstrates icons', SAMPLE_RESUME.includes('## icon:work '), true);

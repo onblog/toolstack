@@ -17,7 +17,6 @@ import {
   photoPresets,
   resumeFileName,
   resumeThemes,
-  resumePrompt,
   resumeVariables,
   type ResumeConfig,
   type ResumeFont,
@@ -84,8 +83,9 @@ if (root && editor && preview) {
     }
   };
 
-  root.querySelector('[data-prompt]')?.addEventListener('click', () => {
-    void copySnippet(resumePrompt[zh ? 'zh' : 'en'], text(
+  const promptButton = root.querySelector<HTMLButtonElement>('[data-prompt]');
+  promptButton?.addEventListener('click', () => {
+    void copySnippet(promptButton.dataset.prompt!, text(
       'Prompt copied. Paste it into your AI chat with your experience and target role.',
       '提示词已复制。粘贴到 AI 对话中，再补充你的经历和目标岗位。'
     ));
