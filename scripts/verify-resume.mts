@@ -153,6 +153,15 @@ for (const layout of Object.keys(layouts)) {
   check(layout + ' template count', resumeThemes.filter(t => t.layout === layout).length, layout === 'portrait' ? 10 : 5);
 }
 check('all templates have unique document classes', new Set(resumeThemes.map(templateClasses)).size, resumeThemes.length);
+for (const theme of resumeThemes.filter(t => t.layout === 'portrait')) {
+  const defaults = resumeVariables(templateDefaults(theme.id));
+  const palette = ['pale', 'tint', 'band', 'detail', 'solid', 'deep'].map(tone => '--rs-' + tone);
+  check(theme.id + ' restores original fills', palette.every(key => defaults[key] === 'initial'), true);
+  for (const color of titleColors.filter(c => c.id !== DEFAULT_TITLE_COLOR_ID)) {
+    const vars = resumeVariables({ ...templateDefaults(theme.id), titleColorId: color.id });
+    check(theme.id + ' uses ' + color.id + ' for fills', palette.every(key => vars[key].includes(color.title)), true);
+  }
+}
 check('role outlines in both languages', industry.every(t => t.outline?.zh && t.outline.en), true);
 check('outline includes the selected role', templateOutline(findResumeTheme('backend'), 'zh').includes('icon:target 后端开发'), true);
 check('all templates provide four sections', resumeThemes.every(t => (templateOutline(t, 'en').match(/^## /gm) ?? []).length === 4), true);

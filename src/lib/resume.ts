@@ -366,7 +366,12 @@ export const normalizeResumeConfig = (input: Partial<ResumeConfig>): ResumeConfi
  */
 export const resumeVariables = (config: ResumeConfig): Record<string, string> => {
   const color = findTitleColor(config.titleColorId);
-  const accent = config.titleColorId === DEFAULT_TITLE_COLOR_ID ? findResumeTheme(config.themeId).accent : null;
+  const theme = findResumeTheme(config.themeId);
+  const accent = config.titleColorId === DEFAULT_TITLE_COLOR_ID ? theme.accent : null;
+  // Reset every custom property when switching back to the template palette.
+  // "initial" makes var() use its original, template-specific fallback.
+  const mix = (weight: number, base = 'white') =>
+    accent ? 'initial' : `color-mix(in srgb, ${color.title} ${weight}%, ${base})`;
   const font = findResumeFont(config.fontId);
   return {
     '--rs-font-family': font.stack,
@@ -377,7 +382,15 @@ export const resumeVariables = (config: ResumeConfig): Record<string, string> =>
     '--rs-line-height': String(config.lineHeight),
     '--rs-paragraph': `${config.paragraphSpacing}em`,
     '--rs-title-color': accent ?? color.title,
-    '--rs-line-color': accent ?? color.line
+    '--rs-line-color': accent ?? color.line,
+    ...(theme.layout === 'portrait' && {
+      '--rs-pale': mix(5),
+      '--rs-tint': mix(11),
+      '--rs-band': mix(19),
+      '--rs-detail': mix(48),
+      '--rs-solid': mix(75, 'black'),
+      '--rs-deep': mix(58, 'black')
+    })
   };
 };
 
