@@ -594,36 +594,75 @@ if (root && editor && preview) {
   let previousTop = 0;
   let previousLeft = 0;
   let zoom = 1;
-  let fitWidth = true;
+  let fitWidth = false;
+  let gestureStart: number | undefined;
 
-  const scalePages = () => {
+  const scalePages = (next: number, pointer?: { clientX: number; clientY: number }) => {
     if (!viewer.open) return;
-    const top = scroll.scrollTop / zoom;
-    const available = (scroll.clientWidth - 32) / A4.widthPx;
-    if (fitWidth) zoom = Math.min(2.5, Math.max(.25, available));
+    const viewport = scroll.getBoundingClientRect();
+    const x = pointer?.clientX ?? viewport.left + scroll.clientWidth / 2;
+    const y = pointer?.clientY ?? viewport.top + scroll.clientHeight / 2;
+    const before = frame.getBoundingClientRect();
+    const pageX = (x - before.left) / zoom;
+    const pageY = (y - before.top) / zoom;
+    zoom = Math.max(.25, Math.min(2.5, next));
     frame.style.width = A4.widthPx * zoom + 'px';
     frame.style.height = stack.offsetHeight * zoom + 'px';
     stack.style.transform = `scale(${zoom})`;
     percent.value = Math.round(zoom * 100) + '%';
     smaller.disabled = zoom <= .25;
     larger.disabled = zoom >= 2.5;
-    scroll.scrollTop = top * zoom;
+    // Auto margins change when the page grows wider than the viewport.
+    const after = frame.getBoundingClientRect();
+    scroll.scrollBy(after.left + pageX * zoom - x, after.top + pageY * zoom - y);
   };
+  const resizePages = () => scalePages(fitWidth ? (scroll.clientWidth - 32) / A4.widthPx : zoom);
   const changeZoom = (delta: number) => {
-    const top = scroll.scrollTop / zoom;
     fitWidth = false;
-    zoom = Math.max(.25, Math.min(2.5, Math.round(zoom * 100 + delta) / 100));
-    scalePages();
-    scroll.scrollTop = top * zoom;
-    scroll.scrollLeft = (scroll.scrollWidth - scroll.clientWidth) / 2;
+    scalePages(Math.round(zoom * 100 + delta) / 100);
   };
   smaller.addEventListener('click', () => changeZoom(-10));
   larger.addEventListener('click', () => changeZoom(10));
   viewer.querySelector('[data-fit-width]')!.addEventListener('click', () => {
     fitWidth = true;
-    scalePages();
+    resizePages();
   });
-  const resizeViewer = new ResizeObserver(scalePages);
+
+  // Chromium and Firefox deliver a trackpad pinch as a Ctrl+wheel stream.
+  viewer.addEventListener('wheel', event => {
+    if (!scroll.contains(event.target as Node) || !event.deltaY) return;
+    if (!event.ctrlKey && Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    event.preventDefault();
+    if (gestureStart !== undefined) return;
+    const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 32
+      : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? scroll.clientHeight : 1;
+    const delta = event.deltaY * unit;
+    if (event.shiftKey && !event.ctrlKey) {
+      scroll.scrollBy(0, delta);
+      return;
+    }
+    fitWidth = false;
+    const step = event.ctrlKey ? delta / 100 : Math.max(-.2, Math.min(.2, delta / 800));
+    scalePages(zoom * Math.exp(-step), event);
+  }, { passive: false });
+
+  // Safari reports a cumulative scale from the start of each gesture.
+  viewer.addEventListener('gesturestart', event => {
+    event.preventDefault();
+    gestureStart = zoom;
+  });
+  viewer.addEventListener('gesturechange', event => {
+    if (gestureStart === undefined) return;
+    event.preventDefault();
+    const gesture = event as MouseEvent & { scale: number };
+    fitWidth = false;
+    scalePages(gestureStart * gesture.scale, gesture);
+  });
+  viewer.addEventListener('gestureend', event => {
+    event.preventDefault();
+    gestureStart = undefined;
+  });
+  const resizeViewer = new ResizeObserver(resizePages);
   root.querySelector('[data-preview-pdf]')!.addEventListener('click', () => {
     if (viewer.open) return;
     window.clearTimeout(renderTimer);
@@ -632,16 +671,16 @@ if (root && editor && preview) {
     previousLeft = scroll.scrollLeft;
     viewer.append(scroll);
     viewer.showModal();
-    fitWidth = true;
-    zoom = 1;
-    scalePages();
-    scroll.scrollTop = previousTop * zoom;
+    fitWidth = false;
+    scalePages(1);
+    scroll.scrollTop = previousTop;
     scroll.scrollLeft = 0;
     resizeViewer.observe(scroll);
     resizeViewer.observe(stack);
   });
   viewer.querySelector('[data-exit-viewer]')!.addEventListener('click', () => viewer.close());
   viewer.addEventListener('close', () => {
+    gestureStart = undefined;
     resizeViewer.disconnect();
     stack.style.removeProperty('transform');
     frame.style.removeProperty('height');
