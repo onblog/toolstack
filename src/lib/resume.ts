@@ -285,10 +285,19 @@ export interface TitleColor {
 export const titleColors: TitleColor[] = [
   { id: 'default', label: { en: 'Ink', zh: '默认' }, title: '#2c3e50', line: '#2c3e50' },
   { id: 'black', label: { en: 'Black', zh: '黑色' }, title: '#000000', line: '#000000' },
+  { id: 'slate', label: { en: 'Slate', zh: '石板灰' }, title: '#475569', line: '#64748b' },
+  { id: 'navy', label: { en: 'Navy', zh: '藏青蓝' }, title: '#1e3a5f', line: '#365a86' },
+  { id: 'royal', label: { en: 'Royal blue', zh: '宝蓝' }, title: '#1d4ed8', line: '#3565de' },
   { id: 'blue', label: { en: 'Blue', zh: '蓝色' }, title: '#2980b9', line: '#3498db' },
+  { id: 'teal', label: { en: 'Teal', zh: '青绿' }, title: '#0f766e', line: '#0d9488' },
+  { id: 'forest', label: { en: 'Forest green', zh: '墨绿' }, title: '#166044', line: '#238561' },
   { id: 'green', label: { en: 'Green', zh: '绿色' }, title: '#27ae60', line: '#2ecc71' },
+  { id: 'brown', label: { en: 'Coffee brown', zh: '咖啡棕' }, title: '#754c35', line: '#976c51' },
+  { id: 'gold', label: { en: 'Antique gold', zh: '古铜金' }, title: '#87600e', line: '#ad8128' },
   { id: 'orange', label: { en: 'Orange', zh: '橙色' }, title: '#d35400', line: '#e67e22' },
   { id: 'purple', label: { en: 'Purple', zh: '紫色' }, title: '#8e44ad', line: '#9b59b6' },
+  { id: 'rose', label: { en: 'Rose', zh: '玫瑰粉' }, title: '#b83265', line: '#d64e7d' },
+  { id: 'burgundy', label: { en: 'Burgundy', zh: '酒红' }, title: '#88213e', line: '#ac3654' },
   { id: 'red', label: { en: 'Red', zh: '红色' }, title: '#c0392b', line: '#e74c3c' }
 ];
 

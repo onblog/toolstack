@@ -169,7 +169,12 @@ check('leading spaces align a paragraph', prepareResumeMarkdown('    A'), '&#160
 check('extra heading spaces', prepareResumeMarkdown('##   A'), '## &#160;&#160;A');
 check('nested lists stay nested', prepareResumeMarkdown('- one\n    - two'), '- one\n    - two');
 check('preserve fenced code', prepareResumeMarkdown('~~~\n    code\n~~~'), '~~~\n    code\n~~~');
-check('seven heading colours', titleColors.length, 7);
+for (const color of titleColors) {
+  const config = normalizeResumeConfig({ titleColorId: color.id });
+  check(color.id + ' heading colour survives reload', config.titleColorId, color.id);
+  const vars = resumeVariables(config);
+  check(color.id + ' heading and rule', [vars['--rs-title-color'], vars['--rs-line-color']], [color.title, color.line]);
+}
 const black = resumeVariables(normalizeResumeConfig({ themeId: 'plum', titleColorId: 'black' }));
 check('pure black heading', black['--rs-title-color'], '#000000');
 check('pure black rule', black['--rs-line-color'], '#000000');
