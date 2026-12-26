@@ -127,6 +127,9 @@ check('spacing snaps onto the scale', normalizeResumeConfig({ paragraphSpacing: 
 
 section('css variables');
 const vars = resumeVariables(DEFAULT_RESUME_CONFIG);
+check('existing drafts retain template text colours', normalizeResumeConfig({}).bodyColorId, 'default');
+check('unknown body colour falls back', normalizeResumeConfig({ bodyColorId: 'missing' }).bodyColorId, 'default');
+check('default body colour clears the override', vars['--rs-body-color'], 'initial');
 check('font size', vars['--rs-font-size'], '14px');
 check('h1 size', vars['--rs-h1-size'], '26px');
 check('h2 size', vars['--rs-h2-size'], '18px');
@@ -171,6 +174,11 @@ check('nested lists stay nested', prepareResumeMarkdown('- one\n    - two'), '- 
 check('preserve fenced code', prepareResumeMarkdown('~~~\n    code\n~~~'), '~~~\n    code\n~~~');
 for (const color of titleColors) {
   const config = normalizeResumeConfig({ titleColorId: color.id });
+  const custom = normalizeResumeConfig({ themeId: 'sakura', titleColorId: 'blue', bodyColorId: color.id });
+  const original = resumeVariables({ ...custom, bodyColorId: 'default' });
+  check(color.id + ' only changes body text', resumeVariables(custom), {
+    ...original, '--rs-body-color': color.id === 'default' ? 'initial' : color.title
+  });
   check(color.id + ' heading colour survives reload', config.titleColorId, color.id);
   const vars = resumeVariables(config);
   check(color.id + ' heading and rule', [vars['--rs-title-color'], vars['--rs-line-color']], [color.title, color.line]);
@@ -299,7 +307,7 @@ for (const theme of resumeThemes) {
   check(theme.id + ' partial draft', normalizeResumeConfig({ themeId: theme.id }), preset);
   check(theme.id + ' heading hierarchy', preset.h1FontSize > preset.h2FontSize &&
     preset.h2FontSize > preset.h3FontSize && preset.h3FontSize > preset.globalFontSize, true);
-  const edited = { ...preset, h2FontSize: 23, lineHeight: 1.9, titleColorId: 'black' };
+  const edited = { ...preset, h2FontSize: 23, lineHeight: 1.9, titleColorId: 'black', bodyColorId: 'forest' };
   check(theme.id + ' keeps manual draft settings', normalizeResumeConfig(edited), edited);
   check(theme.id + ' resets on selection', templateDefaults(edited.themeId), preset);
   check(theme.id + ' accent', resumeVariables(normalizeResumeConfig({ themeId: theme.id }))['--rs-title-color'], theme.accent);

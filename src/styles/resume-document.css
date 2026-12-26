@@ -685,3 +685,8 @@
   content: ''; position: absolute; top: .38em; left: calc(-1.3 * var(--rs-font-size) - 7px);
   width: 12px; height: 12px; background: white; border-radius: 50%; border: 2px solid var(--ink);
 }
+
+/* Apply only to text blocks, leaving heading descendants and template fills intact. */
+.rs-preview.rs-custom-body :is(p, li, blockquote, pre, code, th, td, a, dt, dd):not(:is(h1,h2,h3,h4,h5,h6) *) {
+  color: var(--rs-body-color) !important;
+}

@@ -18,6 +18,7 @@ import {
   onePageCandidates,
   resumeFileName,
   prepareResumeMarkdown,
+  resumeClasses,
   resumeVariables,
   templateDefaults,
   type ResumeConfig,
@@ -280,7 +281,7 @@ if (root && editor && preview) {
   const apply = (config: ResumeConfig) => {
     applyTypography(config);
     const theme = findResumeTheme(config.themeId);
-    preview.className = `rs-preview ${templateClasses(theme)}`;
+    preview.className = resumeClasses(config);
 
     for (const choice of themeChoices) {
       choice.setAttribute('aria-pressed', String(choice.dataset.theme === config.themeId));

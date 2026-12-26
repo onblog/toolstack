@@ -110,6 +110,17 @@ const sizeOptions = fontSizes.map((size) => ({ value: size, label: `${size}px` }
       </select>
     </label>
 
+    <label class="rs-field">
+      <span>{zh ? '字体颜色' : 'Body text colour'}</span>
+      <select data-config="bodyColorId">
+        {titleColors.map((color) => (
+          <option value={color.id} selected={color.id === config.bodyColorId}>
+            {color.id === 'default' && !zh ? 'Default' : color.label[locale]}
+          </option>
+        ))}
+      </select>
+    </label>
+
     <input type="hidden" data-config="themeId" value={config.themeId} />
 
     <div class="rs-photo-row">

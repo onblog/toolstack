@@ -326,13 +326,19 @@ export interface ResumeConfig {
   lineHeight: number;
   paragraphSpacing: number;
   titleColorId: string;
+  bodyColorId: string;
   themeId: string;
 }
 
 /** A fresh copy on every selection, even when reselecting the active template. */
 export function templateDefaults(themeId: string): ResumeConfig {
   const theme = findResumeTheme(themeId);
-  return { ...theme.typography, titleColorId: DEFAULT_TITLE_COLOR_ID, themeId: theme.id };
+  return { ...theme.typography, titleColorId: DEFAULT_TITLE_COLOR_ID, bodyColorId: DEFAULT_TITLE_COLOR_ID, themeId: theme.id };
+}
+
+export function resumeClasses(config: ResumeConfig): string {
+  const base = `rs-preview ${templateClasses(findResumeTheme(config.themeId))}`;
+  return config.bodyColorId === DEFAULT_TITLE_COLOR_ID ? base : base + ' rs-custom-body';
 }
 
 export const DEFAULT_RESUME_CONFIG = templateDefaults(DEFAULT_RESUME_THEME_ID);
@@ -364,6 +370,7 @@ export const normalizeResumeConfig = (input: Partial<ResumeConfig>): ResumeConfi
     lineHeight: snapTo(input.lineHeight ?? defaults.lineHeight, lineHeights, defaults.lineHeight),
     paragraphSpacing: snapTo(input.paragraphSpacing ?? defaults.paragraphSpacing, paragraphSpacings, defaults.paragraphSpacing),
     titleColorId: findTitleColor(input.titleColorId ?? defaults.titleColorId).id,
+    bodyColorId: findTitleColor(input.bodyColorId ?? defaults.bodyColorId).id,
     themeId: defaults.themeId
   };
 };
@@ -390,6 +397,7 @@ export const resumeVariables = (config: ResumeConfig): Record<string, string> =>
     '--rs-h3-size': `${config.h3FontSize}px`,
     '--rs-line-height': String(config.lineHeight),
     '--rs-paragraph': `${config.paragraphSpacing}em`,
+    '--rs-body-color': config.bodyColorId === DEFAULT_TITLE_COLOR_ID ? 'initial' : findTitleColor(config.bodyColorId).title,
     '--rs-title-color': accent ?? color.title,
     '--rs-line-color': accent ?? color.line,
     ...(theme.layout === 'portrait' && {
@@ -616,7 +624,7 @@ export const buildStandaloneHtml = (input: StandaloneResumeInput): string => {
     '  </head>',
     '  <body>',
     '    <div class="rs-paper">',
-    `      <article class="rs-preview ${templateClasses(findResumeTheme(input.config.themeId))}">`,
+    `      <article class="${resumeClasses(input.config)}">`,
     input.bodyHtml,
     '      </article>',
     '    </div>',
