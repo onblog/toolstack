@@ -1,0 +1,107 @@
+---
+import type { Locale } from '../data/tools';
+import { articleThemes, fonts, sectionStyle } from '../lib/article-themes';
+import copyIcon from 'lucide-static/icons/copy.svg?raw';
+import upload from 'lucide-static/icons/upload.svg?raw';
+import '../styles/article.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const zh = locale === 'zh';
+const t = (cn: string, en: string) => zh ? cn : en;
+const titles = [t('一段慢下来的路', 'The slow way home'), t('留意身边的细节', 'Notice the details'), t('给散步留点空白', 'Make room to wander')];
+const sample = zh ? `# ${titles[0]}
+
+上周五，我提前一站下了车。沿着河边走回家的二十分钟里，我第一次发现，桥洞下有一家修旧相机的小店。
+
+> 在熟悉的街道上，换一个速度，就像换了一座城市。
+
+## ${titles[1]}
+
+店主正在给一台老相机装胶卷。他说，**一卷只有三十六张**，按快门之前，总会多看一会儿。
+
+- 玻璃柜里，镜头按年代排成一列
+- 墙上的日历停在去年的夏天
+- 门外的梧桐影子落在一张黑白照片上
+
+---
+
+## ${titles[2]}
+
+周末不妨试试，挑一条走过很多次的路，把手机放进口袋。回家后，写下你记住的三个画面。` : `# ${titles[0]}
+
+Last Friday I got off the bus one stop early. On the walk along the river I noticed a camera repair shop tucked under the bridge.
+
+> A familiar street at a different pace feels like a new city.
+
+## ${titles[1]}
+
+The owner threaded film into an old camera. With **only 36 frames**, he said, you look a little longer before taking a picture.
+
+- Lenses arranged by decade
+- A calendar still showing last summer
+- A leaf shadow on a black and white print
+
+---
+
+## ${titles[2]}
+
+Take a familiar route this weekend. Put your phone away and write down three things you remember when you get home.`;
+---
+<section class="art" data-article data-lang={locale}>
+  <div class="art-row">
+    <strong>{t('排版主题','Themes')} <small>20</small></strong>
+    <button data-more aria-expanded="false" data-expanded={t('收起','Collapse')}>{t('展开全部','Show all')}</button>
+  </div>
+  <div class="art-themes">
+    {articleThemes.map(([id, name, en, ink, bg, face], index) =>
+      <button data-skin={id} aria-pressed={index === 0}>
+        <span style={`background:${bg};font-family:${fonts[face]}`}>
+          <b style={`color:${ink};${sectionStyle(id,ink)}`}>Aa</b><i></i><i></i>
+        </span>
+        {zh ? name : en}
+      </button>
+    )}
+  </div>
+  <div class="art-options">
+    <label>{t('主色','Accent')}<input type="color" data-color /></label>
+    <label>{t('字号','Size')}<select data-size>{Array.from({length: 9}, (_,i) => <option value={i+13}>{i+13}px</option>)}</select></label>
+    <label>{t('行距','Leading')}<select data-leading>{[1.4,1.5,1.6,1.7,1.75,1.8,1.85,1.9,2,2.2].map(n => <option>{n}</option>)}</select></label>
+    <label><input type="checkbox" data-bg />{t('主题底色','Paper tint')}</label>
+    <button data-keep>{t('保存主题设置','Save theme settings')}</button>
+    <button data-restore>{t('还原主题','Reset theme')}</button>
+    <span role="status"></span>
+  </div>
+  <div class="art-panes">
+    <div class="art-pane">
+      <div class="art-row">
+        <strong>Markdown <small data-count></small></strong>
+        <div>
+          <input type="file" accept=".md,.markdown,.txt" data-file hidden />
+          <button data-import><Fragment set:html={upload}/>{t('导入','Import')}</button>
+          <button data-save>{t('保存 MD','Save MD')}</button>
+          <button data-history>{t('历史','History')}</button>
+        </div>
+      </div>
+      <textarea aria-label="Markdown" spellcheck="false" placeholder={t('输入 Markdown，或粘贴富文本…','Write Markdown or paste rich text…')}>{sample}</textarea>
+    </div>
+    <div class="art-pane">
+      <div class="art-row">
+        <strong>{t('实时预览','Preview')}</strong>
+        <div>
+          <button data-mobile aria-pressed="false">{t('手机','Mobile')}</button>
+          <button data-html>{t('导出 HTML','HTML')}</button>
+          <button class="button-primary" data-copy><Fragment set:html={copyIcon}/>{t('复制到公众号','Copy rich text')}</button>
+        </div>
+      </div>
+      <div class="art-scroll"><div data-output></div></div>
+    </div>
+  </div>
+  <p>{t('支持粘贴富文本、拖入图片。草稿保存在当前浏览器，保存或复制时记录最近 20 篇。粘贴到公众号后请检查图片和外链。','Paste rich text or drop images. Drafts and the last 20 saved or copied articles stay in this browser. Check images and links after pasting.')}</p>
+  <dialog aria-label={t('历史记录','History')}>
+    <div class="art-row"><strong>{t('历史记录','History')}</strong><button data-close>{t('关闭','Close')}</button></div>
+    <div data-list></div>
+  </dialog>
+</section>
+<script>
+  import '../scripts/article';
+</script>

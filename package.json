@@ -71,6 +71,7 @@
     "astro": "^5.15.0",
     "bcryptjs": "^3.0.3",
     "csso": "^5.0.5",
+    "dompurify": "^3.4.16",
     "fast-xml-parser": "^5.2.5",
     "fflate": "^0.8.3",
     "fonteditor-core": "^2.6.3",
@@ -90,7 +91,8 @@
     "prettier": "^3.9.9",
     "qrcode": "^1.5.4",
     "smol-toml": "^1.9.0",
-    "terser": "^5.51.2"
+    "terser": "^5.51.2",
+    "turndown": "^7.2.5"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
@@ -98,6 +100,7 @@
     "@types/csso": "^5.0.5",
     "@types/js-yaml": "^4.0.9",
     "@types/qrcode": "^1.5.6",
+    "@types/turndown": "^5.0.6",
     "lucide-static": "^1.48.0",
     "typescript": "^5.9.0",
     "wrangler": "^4.143.0"

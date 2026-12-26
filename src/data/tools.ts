@@ -53,6 +53,15 @@ export const tools: Tool[] = [
     keywords: ['markdown resume', 'resume builder', 'markdown 简历', '简历生成器', 'markdown 转 pdf', '简历模板']
   },
   {
+    slug: 'markdown-typesetter', category: 'markdown', icon: 'palette',
+    title: { en: 'Markdown Article Styler', zh: 'Markdown 排版器' },
+    description: {
+      en: 'Style Markdown articles with 20 themes, preview changes live and copy formatted text to WeChat or export HTML.',
+      zh: '为 Markdown 文章挑选 20 套排版主题，实时预览，一键复制到公众号或导出 HTML。'
+    },
+    keywords: ['公众号排版', '微信编辑器', '富文本', '文章排版', 'markdown editor', 'wechat', 'markdown formatter']
+  },
+  {
     slug: 'markdown-to-html', category: 'markdown', icon: 'square-code',
     title: { en: 'Markdown to HTML Converter', zh: 'Markdown 转 HTML 工具' },
     description: { en: 'Convert common Markdown syntax to escaped HTML locally.', zh: '在本地将常见 Markdown 语法转换为转义安全的 HTML。' },
