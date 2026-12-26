@@ -21,11 +21,39 @@ export const mermaidTemplates: MermaidTemplate[] = [
     label: { en: 'Flowchart', zh: '流程图' },
     syntax: 'flowchart',
     code: `flowchart TD
-    A[开始] --> B{是否登录?}
-    B -->|是| C[加载主页]
-    B -->|否| D[跳转登录页]
-    C --> E[结束]
-    D --> E`
+    P[生产者] -->|计算执行时间<br/>写入延迟任务| Z["ZSET 延迟队列<br/>delay:order"]
+    S[扫描线程] -->|拉取到期任务| Z
+    Z -->|移除到期任务<br/>加入待处理队列| Q["List 待处理队列<br/>queue:order"]
+
+    R[兜底扫描线程] -->|定时扫描| L["List 处理中队列<br/>processing:order"]
+    R -->|检测超时消息| T["移除已超时任务<br/>重新投递到待处理队列"]
+    T --> Q
+    Q -->|取出任务| W
+    W[消费线程] -->|处理前暂存| L
+    W -->|执行业务逻辑| F{处理成功？}
+    F -->|是| G[移除已处理消息]
+    G --> H[消费结束]
+    G -->|记录处理耗时| O[更新监控指标]
+    F -->|否| I{达到重试上限？}
+    I -->|否| J["更新重试计数<br/>retry:order + 1"]
+    J --> K[重新入队]
+    K --> B["List 待处理队列<br/>queue:order"]
+    I -->|是| M[转移失败消息]
+    M --> D["List 死信队列<br/>dead:order"]
+    D --> A[人工排查与重试]
+
+    classDef source fill:#e1f3ff,stroke:#2196ee
+    classDef worker fill:#ed9afa,stroke:#5485ff
+    classDef queue fill:#fff3df,stroke:#ff892d
+    classDef ready fill:#e7f6ea,stroke:#459557
+    classDef failed fill:#ffebed,stroke:#ec454c
+    classDef delay fill:#f5e9fa,stroke:#ac47cc
+    class P source
+    class S,R,W worker
+    class Z delay
+    class L queue
+    class Q,B ready
+    class D failed`
   },
   {
     id: 'sequence',
@@ -158,16 +186,6 @@ export const mermaidTemplates: MermaidTemplate[] = [
 export const findTemplate = (id: string): MermaidTemplate | undefined => mermaidTemplates.find((template) => template.id === id);
 
 export const DEFAULT_TEMPLATE = 'flowchart';
-
-/** Mermaid themes paired with the site's own theme switch. */
-export const mermaidTheme = (siteTheme: string | undefined): string => (siteTheme === 'light' ? 'default' : 'dark');
-
-export interface RenderResult {
-  svg: string;
-  /** Largest width/height declared by the diagram, used for the PNG export. */
-  width?: number;
-  height?: number;
-}
 
 /**
  * Pulls the viewBox out of rendered SVG so the PNG export can size its canvas.

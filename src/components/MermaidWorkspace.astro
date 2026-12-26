@@ -41,10 +41,16 @@ const initial = mermaidTemplates.find((template) => template.id === DEFAULT_TEMP
       </div>
       <textarea class="mm-input" data-input spellcheck="false" autocapitalize="off" autocorrect="off">{initial.code}</textarea>
     </div>
-    <div class="mm-pane">
+    <div class="mm-pane" data-stage>
       <div class="mm-pane-head">
-        <span>{zh ? '实时预览' : 'Live preview'}</span>
-        <em data-status></em>
+        <span>{zh ? '实时预览' : 'Live preview'} <em data-status aria-live="polite"></em></span>
+        <div class="mm-view">
+          <button type="button" data-minus aria-label={zh ? '缩小' : 'Zoom out'}>−</button>
+          <output data-scale></output>
+          <button type="button" data-plus aria-label={zh ? '放大' : 'Zoom in'}>+</button>
+          <button type="button" data-fit>{zh ? '适应画布' : 'Fit'}</button>
+          <button type="button" data-expand aria-haspopup="dialog">{zh ? '全屏' : 'Expand'}</button>
+        </div>
       </div>
       <div class="mm-preview" data-preview>
         <p class="mm-note">{zh ? '渲染引擎约 1 MB，首次预览时才下载。' : 'The render engine is about 1 MB and only downloads on first preview.'}</p>
@@ -52,6 +58,7 @@ const initial = mermaidTemplates.find((template) => template.id === DEFAULT_TEMP
     </div>
   </div>
 
+  <dialog class="mm-dialog" aria-label={zh ? '图表预览' : 'Diagram preview'}></dialog>
   <div class="mm-error" data-error hidden></div>
 
   <p class="sp-hint">
