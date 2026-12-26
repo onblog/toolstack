@@ -264,6 +264,15 @@ export const tools: Tool[] = [
     keywords: ['xor cipher', 'xor encrypt', 'cipher']
   },
   {
+    slug: 'font-preview', category: 'font', icon: 'type',
+    title: { en: 'Font File Preview', zh: '字体文件在线预览' },
+    description: {
+      en: 'Preview TTF, OTF, WOFF and WOFF2 fonts, test your own text and copy icons or Unicode values from the glyph map.',
+      zh: '在线预览 TTF、OTF、WOFF、WOFF2 字体，输入文字试排，浏览图标字形并复制字符或 Unicode 编码。'
+    },
+    keywords: ['font viewer', 'iconfont preview', 'glyph map', '字体预览', '字体查看器', '图标字体', '字形表', '字体试用', '字符集']
+  },
+  {
     // 定位说明是硬要求：这是「按页面实际用字把字体做小」（子集化），
     // 不是把字体从一种格式转成另一种。woff2 / ttf 只是裁剪结果的输出容器。
     slug: 'font-subset', category: 'font', icon: 'scissors',

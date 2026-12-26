@@ -1,0 +1,74 @@
+---
+import type { Locale } from '../data/tools';
+import upload from 'lucide-static/icons/cloud-upload.svg?raw';
+import ToolIcon from './ToolIcon.astro';
+import '../styles/font-preview.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = (zh: string, en: string) => locale === 'zh' ? zh : en;
+---
+<section class="fp" data-font-preview data-locale={locale} data-category="font">
+  <div class="fp-sources">
+    <input type="file" accept=".ttf,.otf,.woff,.woff2" hidden data-file />
+    <button class="fp-drop" type="button" data-drop>
+      <Fragment set:html={upload} />
+      <span><strong>{t('选择字体文件，或拖放到这里', 'Choose a font or drop it here')}</strong>
+      <small>TTF · OTF · WOFF · WOFF2　{t('本地解析，最大 64 MB', 'Local processing, up to 64 MB')}</small></span>
+    </button>
+    <form>
+      <label for="fp-url">{t('在线字体链接', 'Font URL')}</label>
+      <div class="fp-inline">
+        <input id="fp-url" type="url" placeholder="https://…/font.woff2" required />
+        <button class="button-primary">{t('加载预览','Load font')}</button>
+      </div>
+      <small>{t('请填写字体文件直链，来源网站需允许跨域访问。','Use a direct font URL that allows cross-origin requests.')}</small>
+    </form>
+  </div>
+  <p role="status" data-info>{t('正在加载示例字体…','Loading sample font…')}</p>
+  <div data-result hidden>
+    <div class="fp-head">
+      <div><strong data-name></strong> <small data-meta></small></div>
+      <div class="fp-inline">
+        <button type="button" class="text-button" data-sample>{t('示例字体','Sample font')}</button>
+        <button type="button" class="button-secondary" data-background aria-pressed="false"><i></i>{t('切换背景','Switch background')}</button>
+      </div>
+    </div>
+    <div class="fp-specimen">
+      <div class="fp-head">
+        <label for="fp-text">{t('文字试排','Text preview')}</label>
+        <label class="fp-inline">{t('字号','Size')}<input type="range" min="12" max="112" value="40" data-size /><output>40 px</output></label>
+      </div>
+      <textarea id="fp-text" rows="2" spellcheck="false" placeholder={t('输入文字查看效果…','Type to try this font…')}></textarea>
+      <small data-missing></small>
+    </div>
+    <div class="fp-head fp-tools">
+      <strong>{t('字形表','Glyph map')} <small data-count></small></strong>
+      <input type="search" aria-label={t('查找字形','Find glyphs')} placeholder={t('字符、名称或编码，如 F002','Character, name or U+F002')} />
+      <label><input type="checkbox" data-duplicates /> {t('显示重复映射','Include aliases')}</label>
+      <label>{t('点击复制','Click to copy')}
+        <select data-mode>
+          <option value="unicode">Unicode</option>
+          <option value="character">{t('字符','Character')}</option>
+          <option value="entity">HTML</option>
+          <option value="css">CSS</option>
+        </select>
+      </label>
+      <div class="fp-inline fp-pages">
+        <button class="button-secondary" type="button" data-prev>{t('上一页','Prev')}</button>
+        <span data-page></span>
+        <button class="button-secondary" type="button" data-next>{t('下一页','Next')}</button>
+      </div>
+    </div>
+    <div class="fp-grid" data-grid></div>
+    <p data-empty hidden>{t('未找到匹配的字形，请尝试其他字符或编码。','No matches. Try another character or code.')}</p>
+    <div class="fp-notice" role="status" hidden data-notice></div>
+  </div>
+  <template>
+    <button class="fp-tile" type="button">
+      <span></span><code></code><small></small><ToolIcon name="copy" />
+    </button>
+  </template>
+</section>
+<script>
+  import '../scripts/font-preview';
+</script>
