@@ -61,6 +61,7 @@
 :root {
   --cat-json: #a06a05;
   --cat-encoding: #0b7a8c;
+  --cat-font: #934d88;
   --cat-text: #3b55c4;
   --cat-calculator: #6b46c1;
   --cat-developer: #0b7a68;
@@ -70,6 +71,7 @@
 }
 [data-category="json"] { --cat: var(--cat-json); }
 [data-category="encoding"] { --cat: var(--cat-encoding); }
+[data-category="font"] { --cat: var(--cat-font); }
 [data-category="text"] { --cat: var(--cat-text); }
 [data-category="calculator"] { --cat: var(--cat-calculator); }
 [data-category="developer"] { --cat: var(--cat-developer); }
@@ -337,6 +339,9 @@ textarea { min-height: 15rem; padding: .65rem .7rem; }
 .not-found .button-primary { width: fit-content; margin-top: .5rem; }
 
 /* ---- 响应式 -------------------------------------------------------------- */
+@media (min-width: 1200px) and (max-width: 1300px) {
+  .desktop-nav a { padding-inline: .25rem; }
+}
 @media (max-width: 1199px) {
   .desktop-nav { display: none; }
   .mobile-menu-button { display: inline-grid; }

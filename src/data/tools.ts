@@ -1,6 +1,6 @@
 export type Locale = 'en' | 'zh';
 
-export type ToolCategory = 'markdown' | 'json' | 'encoding' | 'text' | 'calculator' | 'developer' | 'image' | 'pdf';
+export type ToolCategory = 'markdown' | 'json' | 'encoding' | 'font' | 'text' | 'calculator' | 'developer' | 'image' | 'pdf';
 
 export interface ToolTab {
   /** Stable id, also used as the target-language key for the code generator. */
@@ -35,6 +35,7 @@ export const categories: Record<ToolCategory, Record<Locale, string>> = {
   markdown: { en: 'Markdown tools', zh: 'Markdown 工具' },
   json: { en: 'JSON tools', zh: 'JSON 工具' },
   encoding: { en: 'Encoding tools', zh: '编码工具' },
+  font: { en: 'Font tools', zh: '字体工具' },
   text: { en: 'Text tools', zh: '文本工具' },
   calculator: { en: 'Calculator tools', zh: '计算工具' },
   developer: { en: 'Developer tools', zh: '开发工具' },
@@ -265,7 +266,7 @@ export const tools: Tool[] = [
   {
     // 定位说明是硬要求：这是「按页面实际用字把字体做小」（子集化），
     // 不是把字体从一种格式转成另一种。woff2 / ttf 只是裁剪结果的输出容器。
-    slug: 'font-subset', category: 'encoding', icon: 'scissors',
+    slug: 'font-subset', category: 'font', icon: 'scissors',
     title: { en: 'Font Subsetter', zh: '字体按需压缩' },
     description: {
       en: 'Shrink a font to only the glyphs your page actually uses, then download the subset as woff2 or ttf. This is on-demand subsetting, not format conversion — the font is never uploaded.',
@@ -278,7 +279,7 @@ export const tools: Tool[] = [
     ]
   },
   {
-    slug: 'font-converter', category: 'encoding', icon: 'file-type',
+    slug: 'font-converter', category: 'font', icon: 'file-type',
     title: { en: 'Font Format Converter', zh: '字体格式转换' },
     description: {
       en: 'Convert fonts between TTF, OTF, WOFF, WOFF2 and EOT in your browser. Container changes keep glyphs and metrics; TTF ↔ OTF rebuilds outlines and may drop hinting.',

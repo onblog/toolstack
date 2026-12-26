@@ -105,6 +105,8 @@ check('sorting does not mutate the input', (() => {
 section('the whole catalogue');
 check('nothing is lost', orderedTools.length, tools.length);
 check('nothing is duplicated', new Set(orderedTools.map((tool) => tool.slug)).size, tools.length);
+check('font processing tools share the font category',
+  toolsInCategory('font').map(tool => tool.slug).sort(), ['font-converter', 'font-subset']);
 check('Markdown is the first category', Object.keys(categories)[0], 'markdown');
 check('Markdown tools share one category', tools.filter(tool => tool.slug.startsWith('markdown-')).every(tool => tool.category === 'markdown'), true);
 check('the resume builder leads Markdown tools', toolsInCategory('markdown')[0]?.slug, 'markdown-resume');
