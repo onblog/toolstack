@@ -317,7 +317,32 @@ export const fontSizes: number[] = Array.from(
 export const lineHeights = [1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2];
 export const paragraphSpacings = [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
+/** A4 at 96 dpi, and the 15 mm page margin the original printed with. */
+export const A4 = {
+  widthMm: 210,
+  heightMm: 297,
+  marginMm: 15,
+  /** 210 mm at 96 dpi. */
+  widthPx: 794,
+  /** 297 mm at 96 dpi. */
+  heightPx: 1123,
+  /** 180 mm of usable width at 96 dpi. */
+  contentPx: 680
+} as const;
+
+export const pageMargins = [8, 10, 12, 15, 18, 20, 22, 25];
+export const letterSpacings = [-0.5, -0.25, 0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3];
+export const bodyWeights = [400, 500, 700];
+export const headingWeights = [400, 500, 700, 800];
+type TemplateValue = number | 'default';
+
 export interface ResumeConfig {
+  pageMargin: number;
+  letterSpacing: TemplateValue;
+  headingBefore: TemplateValue;
+  headingAfter: TemplateValue;
+  bodyWeight: TemplateValue;
+  headingWeight: TemplateValue;
   fontId: string;
   globalFontSize: number;
   h1FontSize: number;
@@ -333,12 +358,31 @@ export interface ResumeConfig {
 /** A fresh copy on every selection, even when reselecting the active template. */
 export function templateDefaults(themeId: string): ResumeConfig {
   const theme = findResumeTheme(themeId);
-  return { ...theme.typography, titleColorId: DEFAULT_TITLE_COLOR_ID, bodyColorId: DEFAULT_TITLE_COLOR_ID, themeId: theme.id };
+  return {
+    pageMargin: A4.marginMm,
+    letterSpacing: 'default',
+    headingBefore: 'default',
+    headingAfter: 'default',
+    bodyWeight: 'default',
+    headingWeight: 'default',
+    ...theme.typography,
+    titleColorId: DEFAULT_TITLE_COLOR_ID,
+    bodyColorId: DEFAULT_TITLE_COLOR_ID,
+    themeId: theme.id
+  };
 }
 
 export function resumeClasses(config: ResumeConfig): string {
   const base = `rs-preview ${templateClasses(findResumeTheme(config.themeId))}`;
-  return config.bodyColorId === DEFAULT_TITLE_COLOR_ID ? base : base + ' rs-custom-body';
+  return [
+    base,
+    config.bodyColorId !== DEFAULT_TITLE_COLOR_ID && 'rs-custom-body',
+    config.letterSpacing !== 'default' && 'rs-tracking',
+    config.headingBefore !== 'default' && 'rs-heading-before',
+    config.headingAfter !== 'default' && 'rs-heading-after',
+    config.bodyWeight !== 'default' && 'rs-body-weight',
+    config.headingWeight !== 'default' && 'rs-heading-weight'
+  ].filter(Boolean).join(' ');
 }
 
 export const DEFAULT_RESUME_CONFIG = templateDefaults(DEFAULT_RESUME_THEME_ID);
@@ -361,7 +405,15 @@ export const snapTo = (value: number | string, allowed: number[], fallback: numb
 export const normalizeResumeConfig = (input: Partial<ResumeConfig>): ResumeConfig => {
   const defaults = templateDefaults(input.themeId ?? DEFAULT_RESUME_THEME_ID);
   const size = (value: number) => Math.round(clamp(value, RESUME_FONT_SIZE_MIN, RESUME_FONT_SIZE_MAX));
+  const optional = (value: unknown, allowed: number[]): TemplateValue =>
+    allowed.some(step => String(step) === String(value)) ? Number(value) : 'default';
   return {
+    pageMargin: snapTo(input.pageMargin ?? defaults.pageMargin, pageMargins, defaults.pageMargin),
+    letterSpacing: optional(input.letterSpacing, letterSpacings),
+    headingBefore: optional(input.headingBefore, paragraphSpacings),
+    headingAfter: optional(input.headingAfter, paragraphSpacings),
+    bodyWeight: optional(input.bodyWeight, bodyWeights),
+    headingWeight: optional(input.headingWeight, headingWeights),
     fontId: findResumeFont(input.fontId ?? defaults.fontId).id,
     globalFontSize: size(input.globalFontSize ?? defaults.globalFontSize),
     h1FontSize: size(input.h1FontSize ?? defaults.h1FontSize),
@@ -390,6 +442,12 @@ export const resumeVariables = (config: ResumeConfig): Record<string, string> =>
     accent ? 'initial' : `color-mix(in srgb, ${color.title} ${weight}%, ${base})`;
   const font = findResumeFont(config.fontId);
   return {
+    '--rs-margin': config.pageMargin + 'mm',
+    '--rs-tracking': config.letterSpacing === 'default' ? 'initial' : config.letterSpacing + 'px',
+    '--rs-before': config.headingBefore === 'default' ? 'initial' : config.headingBefore + 'em',
+    '--rs-after': config.headingAfter === 'default' ? 'initial' : config.headingAfter + 'em',
+    '--rs-body-weight': config.bodyWeight === 'default' ? 'initial' : String(config.bodyWeight),
+    '--rs-heading-weight': config.headingWeight === 'default' ? 'initial' : String(config.headingWeight),
     '--rs-font-family': font.stack,
     '--rs-font-size': `${config.globalFontSize}px`,
     '--rs-h1-size': `${config.h1FontSize}px`,
@@ -410,21 +468,6 @@ export const resumeVariables = (config: ResumeConfig): Record<string, string> =>
     })
   };
 };
-
-/* ------------------------------------------------------------------ metrics */
-
-/** A4 at 96 dpi, and the 15 mm page margin the original printed with. */
-export const A4 = {
-  widthMm: 210,
-  heightMm: 297,
-  marginMm: 15,
-  /** 210 mm at 96 dpi. */
-  widthPx: 794,
-  /** 297 mm at 96 dpi. */
-  heightPx: 1123,
-  /** 180 mm of usable width at 96 dpi. */
-  contentPx: 680
-} as const;
 
 /* ------------------------------------------------------------- file naming */
 
@@ -708,6 +751,21 @@ export function* onePageCandidates(original: ResumeConfig): Generator<ResumeConf
       }
     }
   }
+  // Keep the template's native spacing unless the user explicitly expanded it.
+  for (const key of ['letterSpacing', 'headingBefore', 'headingAfter'] as const) {
+    const value = current[key];
+    const target = key === 'letterSpacing' ? 0 : .25;
+    if (value !== 'default' && value > target) {
+      current[key] = target;
+      yield { ...current };
+    }
+  }
+  for (const margin of [15, 12, 10]) {
+    if (current.pageMargin > margin) {
+      current.pageMargin = margin;
+      yield { ...current };
+    }
+  }
   yield* tighten(1.3, .25);
   const sizes = ['globalFontSize', 'h1FontSize', 'h2FontSize', 'h3FontSize'] as const;
   const floors = [10, 18, 14, 12];
@@ -715,6 +773,10 @@ export function* onePageCandidates(original: ResumeConfig): Generator<ResumeConf
     sizes.forEach((key, i) => {
       if (current[key] > floors[i]) current[key] = Math.max(floors[i], Math.round(current[key] * .93));
     });
+    yield { ...current };
+  }
+  if (current.pageMargin > pageMargins[0]) {
+    current.pageMargin = pageMargins[0];
     yield { ...current };
   }
   yield* tighten(1.1, 0);

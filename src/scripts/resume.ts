@@ -273,7 +273,10 @@ if (root && editor && preview) {
   };
 
   const applyTypography = (config: ResumeConfig) => {
-    for (const [property, value] of Object.entries(resumeVariables(config))) {
+    const variables = resumeVariables(config);
+    preview.parentElement!.style.setProperty('--rs-margin', variables['--rs-margin']);
+    stack.style.setProperty('--rs-margin', variables['--rs-margin']);
+    for (const [property, value] of Object.entries(variables)) {
       preview.style.setProperty(property, value);
     }
   };
@@ -321,7 +324,7 @@ if (root && editor && preview) {
   }, { root: scroll, rootMargin: '1200px' });
 
   const paginate = () => {
-    const pages = resumePages(preview);
+    const pages = resumePages(preview, readConfig().pageMargin);
     const fragment = document.createDocumentFragment();
     nearby.disconnect();
     pages.forEach(({ top, bottom }, index) => {
@@ -758,10 +761,10 @@ if (root && editor && preview) {
         setHint(text('Already on one page. Settings unchanged.', '当前简历已是 1 页，无需调整。'));
         return;
       }
-      const capacity = pageCapacity(preview.getBoundingClientRect().width);
       for (const candidate of onePageCandidates(config)) {
         applyTypography(candidate);
-        if (preview.getBoundingClientRect().height > capacity || resumePages(preview).length !== 1) continue;
+        const rect = preview.getBoundingClientRect();
+        if (rect.height > pageCapacity(rect.width, candidate.pageMargin) || resumePages(preview, candidate.pageMargin).length !== 1) continue;
         writeConfig(candidate);
         paginate();
         save();
@@ -798,7 +801,7 @@ if (root && editor && preview) {
         setHint(text('Your resume changed. Export again.', '简历内容已更改，请重新导出。'));
         return;
       }
-      downloadBlob(await resumePdf(preview, name), name + '.pdf');
+      downloadBlob(await resumePdf(preview, name, readConfig().pageMargin), name + '.pdf');
       setHint(text('PDF generated.', 'PDF 已生成。'));
     } catch (error) {
       console.error('Resume PDF export failed', error);

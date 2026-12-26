@@ -6,13 +6,12 @@
  * and `src/scripts/resume.ts` pulls it in with `?raw`.
  */
 
-/* 794px is 210mm at 96 dpi, and the padding is the 15mm print margin, so the
-   text column measures the same here as it will on the exported page. */
+/* Keep the measured content width identical to the paginated preview. */
 .rs-paper {
   box-sizing: border-box;
   width: 794px;
   margin: 0 auto;
-  padding: 56.7px;
+  padding: var(--rs-margin, 15mm);
   border-radius: 3px;
   background: #fff;
   box-shadow: 0 12px 34px rgba(0, 0, 0, .3);
@@ -126,24 +125,7 @@
 
 /* ------------------------------------------------------------------- print */
 
-/* The paper's own padding is dropped for print and the margin comes from `@page`:
-   15 mm on all four sides, so **every** page — including the ones created by a
-   page break mid-document — starts and ends with the same gutter. (This used to
-   be `margin: 0 15mm` plus 15 mm of padding on `.rs-preview`; the padding only
-   lands on the start and end of the whole block, so page 2 started 5.6 mm from
-   the paper edge. `box-decoration-break: clone` fixed that, but a real page
-   margin does the same in every browser, so the padding hack is gone.)
-
-   Chrome draws its own header (date, document title) and footer (URL, page
-   number) inside the page margin, and prints them whenever the print dialog's
-   "Headers and footers" box is ticked. That checkbox is browser UI — no page CSS
-   can switch it off, and a zero vertical margin does **not** suppress it either:
-   measured on Chrome 154 with `@page { margin: 0 15mm }`, the header still lands
-   7.4 mm from the top edge and the footer 4.3 mm from the bottom, drawn over the
-   content box. An earlier comment here claimed the zero margin suppressed them;
-   that is no longer true. The UI copy now tells the user to untick the box
-   (`.rs-tip` in ResumeWorkspace.astro), and the 15 mm page margin keeps those
-   lines inside the margin so they never overlap the resume text. */
+/* The standalone HTML uses page margins for every printed sheet. */
 @media print {
   .rs-paper {
     width: auto !important;
@@ -183,8 +165,7 @@
     print-color-adjust: exact !important;
   }
 
-  /* 四边 15mm：每一页（含中间翻页出来的页）都有同样的天地留白 */
-  @page { size: A4; margin: 15mm; }
+  @page { size: A4; margin: var(--rs-margin, 15mm); }
 }
 
 /* Shared document structure. The root stays unpadded for A4 measurement. */
@@ -690,3 +671,20 @@
 .rs-preview.rs-custom-body :is(p, li, blockquote, pre, code, th, td, a, dt, dd):not(:is(h1,h2,h3,h4,h5,h6) *) {
   color: var(--rs-body-color) !important;
 }
+
+/* Only explicit overrides take precedence over the individual template rules. */
+.rs-preview.rs-tracking,
+.rs-preview.rs-tracking :is(h1,h2,h3,h4,h5,h6,p,li,blockquote,td,th,a,code,span) {
+  letter-spacing: var(--rs-tracking) !important;
+}
+.rs-preview.rs-body-weight,
+.rs-preview.rs-body-weight :is(p,li,blockquote,td,pre,code):not(:is(h1,h2,h3,h4,h5,h6) *) {
+  font-weight: var(--rs-body-weight) !important;
+}
+.rs-preview.rs-heading-weight :is(h1,h2,h3,h4,h5,h6),
+.rs-preview.rs-heading-weight :is(h1,h2,h3,h4,h5,h6) :is(strong,b,span) {
+  font-weight: var(--rs-heading-weight) !important;
+}
+.rs-preview.rs-heading-before :is(h1,h2,h3,h4,h5,h6) { margin-top: var(--rs-before) !important; }
+.rs-preview.rs-heading-after :is(h1,h2,h3,h4,h5,h6) { margin-bottom: var(--rs-after) !important; }
+.rs-preview li { line-height: var(--rs-line-height, 1.5); }

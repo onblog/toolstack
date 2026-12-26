@@ -59,6 +59,8 @@ const check = (label: string, actual: unknown, expected: unknown) => {
 const section = (title: string) => console.log(`\n${title}`);
 
 section('A4 pagination and fitting');
+check('8mm margins use the printable area', pageCapacity(776, 8), 1124);
+check('25mm margins use the printable area', pageCapacity(640, 25), 988);
 check('A4 content aspect ratio', pageCapacity(680.625), 1009);
 check('empty draft has a sheet', splitPages(0, 100, []), [{ top: 0, bottom: 0 }]);
 check('exact fit has no trailing sheet', splitPages(100, 100, []), [{ top: 0, bottom: 100 }]);
@@ -116,6 +118,20 @@ check('single digit month is padded', resumeFileName('', new Date(2026, 8, 5)), 
 
 section('config normalisation');
 check('defaults', normalizeResumeConfig({}), DEFAULT_RESUME_CONFIG);
+const advanced = normalizeResumeConfig({
+  pageMargin: 25, letterSpacing: -0.25, headingBefore: 0, headingAfter: 1.25, bodyWeight: 500, headingWeight: 800
+});
+const advancedVars = resumeVariables(advanced);
+check('advanced typography uses the selected units',
+  ['margin', 'tracking', 'before', 'after', 'body-weight', 'heading-weight'].map(key => advancedVars['--rs-' + key]),
+  ['25mm', '-0.25px', '0em', '1.25em', '500', '800']);
+check('bad weight restores the template', normalizeResumeConfig({ bodyWeight: 999 }).bodyWeight, 'default');
+check('page margin is bounded', normalizeResumeConfig({ pageMargin: 120 }).pageMargin, 25);
+const fits = [...onePageCandidates(advanced)];
+check('fit tries smaller margins before shrinking text',
+  fits.some(c => c.pageMargin === 10 && c.globalFontSize === advanced.globalFontSize), true);
+check('fit preserves weights, zero heading gap and negative tracking',
+  fits.every(c => c.bodyWeight === 500 && c.headingWeight === 800 && c.headingBefore === 0 && c.letterSpacing === -.25), true);
 check('font size clamped up', normalizeResumeConfig({ globalFontSize: 99 }).globalFontSize, RESUME_FONT_SIZE_MAX);
 check('font size clamped down', normalizeResumeConfig({ globalFontSize: 1 }).globalFontSize, RESUME_FONT_SIZE_MIN);
 check('font size rounded', normalizeResumeConfig({ globalFontSize: 14.6 }).globalFontSize, 15);

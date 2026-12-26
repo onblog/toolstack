@@ -2,12 +2,12 @@ import { A4 } from './resume.ts';
 
 export type Span = { top: number; bottom: number };
 
-export const pageCapacity = (width: number) =>
-  Math.floor(width * (A4.heightMm - 2 * A4.marginMm) / (A4.widthMm - 2 * A4.marginMm));
+export const pageCapacity = (width: number, margin: number = A4.marginMm) =>
+  Math.floor(width * (A4.heightMm - 2 * margin) / (A4.widthMm - 2 * margin));
 
 // Both the live preview and PDF crop the same continuous layout. A range
 // returns one rectangle per text fragment without measuring every character.
-export function resumePages(root: HTMLElement): Span[] {
+export function resumePages(root: HTMLElement, margin: number): Span[] {
   const origin = root.getBoundingClientRect();
   if (!origin.width) return [{ top: 0, bottom: 0 }];
   const lines: Span[] = [];
@@ -20,7 +20,7 @@ export function resumePages(root: HTMLElement): Span[] {
       if (rect.width && rect.height) lines.push({ top: rect.top - origin.top, bottom: rect.bottom - origin.top });
     }
   }
-  const capacity = pageCapacity(origin.width);
+  const capacity = pageCapacity(origin.width, margin);
   const blocks = [...lines];
   // A short pair of columns should travel together. Leave long sections
   // splittable at line boundaries instead of pushing a full column forward.

@@ -7,7 +7,6 @@ import { resumePages, type Span } from './resume-pagination';
 import { A4 } from './resume';
 
 const pt = 72 / 25.4;
-const margin = A4.marginMm * pt;
 const width = A4.widthMm * pt;
 const height = A4.heightMm * pt;
 
@@ -43,7 +42,7 @@ function measureText(root: HTMLElement) {
 
 // The pixels carry the typography. Empty Type 3 glyphs with a Unicode map
 // supply selection and search without redistributing the user's device fonts.
-function textLayer(pdf: PDFDocument, runs: Run[]) {
+function textLayer(pdf: PDFDocument, runs: Run[], margin: number) {
   const ctx = pdf.context;
   const chars = [...new Set(runs.flatMap(run => [...run.text]))];
   const glyph = ctx.register(ctx.flateStream('1000 0 d0'));
@@ -92,21 +91,23 @@ endcmap CMapName currentdict /CMap defineresource pop end end`;
   };
 }
 
-export async function resumePdf(preview: HTMLElement, title: string) {
+export async function resumePdf(preview: HTMLElement, title: string, marginMm: number) {
+  const margin = marginMm * pt;
   const paper = preview.parentElement!.cloneNode(true) as HTMLElement;
   paper.style.cssText = 'position:fixed;left:-10000px;top:0;pointer-events:none';
+  paper.style.setProperty('--rs-margin', marginMm + 'mm');
   paper.setAttribute('aria-hidden', 'true');
   document.body.append(paper);
   try {
     const root = paper.querySelector<HTMLElement>('.rs-preview')!;
     await Promise.all([...root.querySelectorAll('img')].map(image => image.decode()));
     await document.fonts.ready;
-    const pages = resumePages(root);
+    const pages = resumePages(root, marginMm);
     const runs = measureText(root);
     const scale = (width - 2 * margin) / root.getBoundingClientRect().width;
     const pdf = await PDFDocument.create();
     pdf.setTitle(title);
-    const addText = textLayer(pdf, runs);
+    const addText = textLayer(pdf, runs, margin);
     const origin = root.getBoundingClientRect();
     for (const bounds of pages) {
       const page = pdf.addPage([width, height]);
