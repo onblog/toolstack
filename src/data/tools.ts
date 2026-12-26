@@ -1,6 +1,6 @@
 export type Locale = 'en' | 'zh';
 
-export type ToolCategory = 'markdown' | 'json' | 'encoding' | 'font' | 'text' | 'calculator' | 'developer' | 'image' | 'pdf';
+export type ToolCategory = 'markdown' | 'font' | 'json' | 'encoding' | 'text' | 'calculator' | 'developer' | 'image' | 'pdf';
 
 export interface ToolTab {
   /** Stable id, also used as the target-language key for the code generator. */
@@ -33,9 +33,9 @@ export interface Tool {
 
 export const categories: Record<ToolCategory, Record<Locale, string>> = {
   markdown: { en: 'Markdown tools', zh: 'Markdown 工具' },
+  font: { en: 'Font tools', zh: '字体工具' },
   json: { en: 'JSON tools', zh: 'JSON 工具' },
   encoding: { en: 'Encoding tools', zh: '编码工具' },
-  font: { en: 'Font tools', zh: '字体工具' },
   text: { en: 'Text tools', zh: '文本工具' },
   calculator: { en: 'Calculator tools', zh: '计算工具' },
   developer: { en: 'Developer tools', zh: '开发工具' },
