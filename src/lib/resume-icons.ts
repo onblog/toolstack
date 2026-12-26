@@ -3,7 +3,7 @@ import email from 'lucide-static/icons/mail.svg?raw';
 import location from 'lucide-static/icons/map-pin.svg?raw';
 import weixin from 'lucide-static/icons/message-circle.svg?raw';
 import blog from 'lucide-static/icons/globe.svg?raw';
-import github from 'lucide-static/icons/git-branch.svg?raw';
+import { githubMarkPath } from './github-mark';
 import user from 'lucide-static/icons/user-round.svg?raw';
 import work from 'lucide-static/icons/briefcase-business.svg?raw';
 import school from 'lucide-static/icons/graduation-cap.svg?raw';
@@ -22,6 +22,8 @@ import design from 'lucide-static/icons/pen-tool.svg?raw';
 import heart from 'lucide-static/icons/heart.svg?raw';
 import star from 'lucide-static/icons/star.svg?raw';
 import target from 'lucide-static/icons/target.svg?raw';
+
+const github = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" stroke="none" d="${githubMarkPath}"/></svg>`;
 
 export const resumeIcons = [
   { id: 'phone', svg: phone, zh: '电话', en: 'Phone' },
