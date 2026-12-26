@@ -14,6 +14,7 @@ export const templateGroups = {
 
 type Group = keyof typeof templateGroups;
 export const layouts = {
+  portrait: { zh: '图文精选', en: 'Portrait collection' },
   paper: { zh: '简约单栏', en: 'Classic' },
   aside: { zh: '个人侧栏', en: 'Sidebar' },
   path: { zh: '时间轴', en: 'Timeline' },
@@ -57,6 +58,29 @@ function role(group: Exclude<Group, 'general'>, id: string, zh: string, en: stri
     note: { zh: '建议章节：' + cn, en: 'Suggested sections: ' + english }
   };
 }
+
+export const portraitTemplates = [
+  role('creative', 'peony', '产品设计师', 'Product designer', '#c8417c', 'portrait', typography('heiti', 13, 30, 18, 15, 1.5, .5),
+    '个人简介 · 教育背景 · 专业技能 · 工作经历', 'Profile · Education · Skills · Experience', '玫粉 作品集 交互 双栏'),
+  role('commerce', 'linen', '品牌传播', 'Communications', '#755b43', 'portrait', typography('system', 13, 27, 16, 15, 1.4, .25),
+    '专业技能 · 个人优势 · 工作经历 · 教育经历', 'Skills · Strengths · Experience · Education', '奶咖 公关 时间轴'),
+  role('business', 'clay', '项目协调', 'Project coordinator', '#895b48', 'portrait', typography('system', 13, 30, 17, 15, 1.4, .25),
+    '教育背景 · 工作经历 · 语言能力 · 专业技能', 'Education · Experience · Languages · Skills', '陶土 棕色 侧栏'),
+  role('creative', 'sakura', '平面设计实习', 'Graphic design intern', '#ac5752', 'portrait', typography('system', 13, 28, 16, 15, 1.5, .5),
+    '自我评价 · 教育背景 · 实习经历 · 个人技能', 'Profile · Education · Internships · Skills', '樱花 粉色 校招 视觉'),
+  role('tech', 'aurora', '软件开发实习', 'Software intern', '#66569e', 'portrait', typography('system', 13, 27, 17, 15, 1.4, .25),
+    '教育经历 · 实习经历 · 专业技能 · 兴趣爱好', 'Education · Internships · Skills · Interests', '极光 渐变 程序员 校招'),
+  role('creative', 'graphite', '美术指导', 'Art director', '#242424', 'portrait', typography('heiti', 13, 30, 17, 15, 1.5, .5),
+    '教育背景 · 工作经历 · 个人技能 · 自我评价', 'Education · Experience · Skills · Profile', '炭黑 创意 深色 侧栏'),
+  role('tech', 'origami', '移动端测试', 'Mobile QA', '#484548', 'portrait', typography('system', 13, 30, 17, 15, 1.4, .25),
+    '求职意向 · 技能特长 · 教育经历 · 工作经历', 'Objective · Skills · Education · Experience', '折纸 Android 测试工程师'),
+  role('education', 'cobalt', '数学教师', 'Math teacher', '#406695', 'portrait', typography('system', 13, 26, 17, 15, 1.4, .25),
+    '教育背景 · 实习经历 · 技能证书 · 自我评价', 'Education · Internships · Certificates · Profile', '靛蓝 师范 校园经历'),
+  role('creative', 'silver', '视觉传达', 'Visual communication', '#252525', 'portrait', typography('heiti', 13, 30, 17, 15, 1.5, .5),
+    '教育背景 · 实习经历 · 兴趣爱好 · 个人技能', 'Education · Internships · Interests · Skills', '银灰 黑白 极简'),
+  role('finance', 'mocha', '金融分析师', 'Financial analyst', '#785944', 'portrait', typography('system', 13, 28, 18, 15, 1.4, .25),
+    '教育背景 · 求职意向 · 工作经历 · 技能特长', 'Education · Objective · Experience · Skills', '摩卡 咖啡色 证券 时间轴')
+];
 
 export const industryTemplates = [
   role('tech', 'backend', '后端开发', 'Backend engineer', '#164d76', 'path', typography('system', 14, 25, 18, 16, 1.4, 0.5),

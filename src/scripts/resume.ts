@@ -1,3 +1,4 @@
+import { arrangePortrait } from '../lib/resume-portrait';
 import { pageCapacity, resumePages } from '../lib/resume-pagination';
 import { marked } from 'marked';
 import { templateClasses, templateOutline } from '../lib/resume-templates';
@@ -62,7 +63,7 @@ if (root && editor && preview) {
   const themeField = root.querySelector<HTMLInputElement>('[data-config="themeId"]')!;
   const themeChoices = [...root.querySelectorAll<HTMLButtonElement>('.rs-choice [data-theme]')];
   const icons = [...root.querySelectorAll<HTMLButtonElement>('[data-icon-id]')];
-  const iconMap = new Map(icons.map(button => [button.dataset.iconId, button.querySelector('svg')!]));
+  const iconMap = new Map(icons.map(button => [button.dataset.iconId!, button.querySelector('svg')!]));
   const search = root.querySelector<HTMLInputElement>('[data-icon-search]')!;
   const manual = root.querySelector<HTMLTextAreaElement>('[data-manual-copy]')!;
 
@@ -488,7 +489,7 @@ if (root && editor && preview) {
     if (photoClear) photoClear.hidden = !photo;
   };
 
-  // Keep source order for PDF extraction. Layouts only change presentation.
+  // Build the shared document before distributing sections for portrait layouts.
   const typeset = (page: HTMLElement, source: string) => {
     page.innerHTML = toHtml(source);
     const identity = document.createElement('div');
@@ -557,6 +558,7 @@ if (root && editor && preview) {
         const choice = target.nextElementSibling as HTMLButtonElement;
         const theme = findResumeTheme(choice.dataset.theme!);
         const sheet = sample.cloneNode(true) as HTMLElement;
+        arrangePortrait(sheet, theme, iconMap);
         sheet.className = `rs-preview ${templateClasses(theme)}`;
         for (const [name, value] of Object.entries(resumeVariables(templateDefaults(theme.id)))) {
           sheet.style.setProperty(name, value);
@@ -572,8 +574,10 @@ if (root && editor && preview) {
   let renderTimer = 0;
 
   const render = () => {
+    const config = readConfig();
     typeset(preview, editor.value);
-    apply(readConfig());
+    arrangePortrait(preview, findResumeTheme(config.themeId), iconMap);
+    apply(config);
     paginate();
     save();
   };
@@ -694,9 +698,12 @@ if (root && editor && preview) {
 
   for (const field of fields) {
     field.addEventListener('change', () => {
-      apply(readConfig());
-      paginate();
-      save();
+      if (field === themeField) render();
+      else {
+        apply(readConfig());
+        paginate();
+        save();
+      }
       void loadFontFor(readConfig());
     });
   }

@@ -146,13 +146,13 @@ section('catalogue');
 check('font ids are unique', new Set(resumeFonts.map((font) => font.id)).size, resumeFonts.length);
 check('theme ids are unique', new Set(resumeThemes.map((theme) => theme.id)).size, resumeThemes.length);
 check('colour ids are unique', new Set(titleColors.map((color) => color.id)).size, titleColors.length);
-check('fifty templates', resumeThemes.length, 50);
+check('sixty templates', resumeThemes.length, 60);
 const industry = resumeThemes.filter(t => t.group);
 check('eight industry categories', new Set(industry.map(t => t.group)).size, 8);
 for (const layout of Object.keys(layouts)) {
-  check(layout + ' has five templates', resumeThemes.filter(t => t.layout === layout).length, 5);
+  check(layout + ' template count', resumeThemes.filter(t => t.layout === layout).length, layout === 'portrait' ? 10 : 5);
 }
-check('all templates have unique document classes', new Set(resumeThemes.map(templateClasses)).size, 50);
+check('all templates have unique document classes', new Set(resumeThemes.map(templateClasses)).size, resumeThemes.length);
 check('role outlines in both languages', industry.every(t => t.outline?.zh && t.outline.en), true);
 check('outline includes the selected role', templateOutline(findResumeTheme('backend'), 'zh').includes('icon:target 后端开发'), true);
 check('all templates provide four sections', resumeThemes.every(t => (templateOutline(t, 'en').match(/^## /gm) ?? []).length === 4), true);

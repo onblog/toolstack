@@ -19,7 +19,7 @@
  *    loaded, so that code threw on every page load.
  */
 
-import { industryTemplates, templateClasses, typography, type ResumeTheme } from './resume-templates.ts';
+import { industryTemplates, portraitTemplates, templateClasses, typography, type ResumeTheme } from './resume-templates.ts';
 export type { ResumeTheme } from './resume-templates.ts';
 
 export type ResumeFontKind = 'system' | 'webfont';
@@ -264,6 +264,7 @@ export const resumeThemes: ResumeTheme[] = [
     typography: typography('system', 14, 26, 17, 15, 1.5, 0.5),
     note: { en: 'Right margin labels.', zh: '右侧标题与左侧正文。' }
   },
+  ...portraitTemplates,
   ...industryTemplates
 ];
 
