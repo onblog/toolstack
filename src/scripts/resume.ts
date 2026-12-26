@@ -634,20 +634,13 @@ if (root && editor && preview) {
 
   // Chromium and Firefox deliver a trackpad pinch as a Ctrl+wheel stream.
   viewer.addEventListener('wheel', event => {
-    if (!scroll.contains(event.target as Node) || !event.deltaY) return;
-    if (!event.ctrlKey && Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    if (!event.ctrlKey || !event.deltaY || !scroll.contains(event.target as Node)) return;
     event.preventDefault();
     if (gestureStart !== undefined) return;
     const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 32
       : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? scroll.clientHeight : 1;
-    const delta = event.deltaY * unit;
-    if (event.shiftKey && !event.ctrlKey) {
-      scroll.scrollBy(0, delta);
-      return;
-    }
     fitWidth = false;
-    const step = event.ctrlKey ? delta / 100 : Math.max(-.2, Math.min(.2, delta / 800));
-    scalePages(zoom * Math.exp(-step), event);
+    scalePages(zoom * Math.exp(-event.deltaY * unit / 100), event);
   }, { passive: false });
 
   // Safari reports a cumulative scale from the start of each gesture.
