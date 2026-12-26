@@ -89,3 +89,13 @@ declare module 'opentype.js' {
 
   export function parse(buffer: ArrayBuffer, options?: ParseOptions): OpenTypeFont;
 }
+
+declare module 'mux.js/cjs/mp4/transmuxer.js' {
+  export class Transmuxer {
+    constructor(options: { remux: boolean });
+    on(event: 'data', callback: (segment: {initSegment: Uint8Array; data: Uint8Array}) => void): void;
+    push(data: Uint8Array): void;
+    flush(): void;
+    dispose(): void;
+  }
+}

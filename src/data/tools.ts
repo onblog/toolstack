@@ -513,6 +513,15 @@ export const tools: Tool[] = [
     keywords: ['color converter', 'hex to rgb', 'rgb to hex', 'hsl converter', 'color name', '颜色转换']
   },
   {
+    slug: 'm3u8-downloader', category: 'developer', icon: 'film',
+    title: { en: 'M3U8 Video Downloader', zh: 'M3U8 视频在线提取' },
+    description: {
+      en: 'Read an HLS playlist, select a quality and segment range, then merge unencrypted video into a TS or MP4 file in your browser.',
+      zh: '解析 M3U8 播放列表，选择清晰度和分片范围，在浏览器中合并未加密的视频，保存为 TS 或 MP4。'
+    },
+    keywords: ['HLS', 'm3u8 downloader', 'm3u8 下载器', 'm3u8转mp4', '视频提取', '分片合并', 'ts 下载']
+  },
+  {
     slug: 'code-beautifier', category: 'developer', icon: 'sparkles',
     title: { en: 'Code Beautifier', zh: '代码美化工具' },
     description: { en: 'Format JavaScript, CSS, HTML, JSON, and Markdown locally.', zh: '在本地格式化 JavaScript、CSS、HTML、JSON 和 Markdown。' },

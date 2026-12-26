@@ -1,0 +1,75 @@
+---
+import type { Locale } from '../data/tools';
+import ToolIcon from './ToolIcon.astro';
+import '../styles/hls.css';
+
+const { locale } = Astro.props as {locale: Locale};
+const t = (zh: string, en: string) => locale === 'zh' ? zh : en;
+---
+<section class="hls" data-hls data-locale={locale}>
+  <form class="hls-source">
+    <label for="hls-url">{t('M3U8 播放列表链接','M3U8 playlist URL')}</label>
+    <div class="hls-line">
+      <input id="hls-url" type="url" required autocomplete="off" spellcheck="false" placeholder="https://…/index.m3u8" />
+      <button class="button-primary" data-read><ToolIcon name="search" />{t('解析链接','Read playlist')}</button>
+    </div>
+    <small>{t('请使用有权下载的视频直链。浏览器直接请求视频源，源站需允许跨域访问。','Use a playlist you have permission to download. Your browser fetches the media directly and the source must allow cross-origin requests.')}</small>
+  </form>
+
+  <div class="hls-row" data-quality hidden>
+    <label for="hls-variant">{t('清晰度','Quality')}</label>
+    <select id="hls-variant"></select>
+  </div>
+  <p role="status" data-message></p>
+  <div data-media hidden>
+    <div class="hls-summary">
+      <div><small>{t('来源','Source')}</small><strong data-kind></strong></div>
+      <div><small>{t('总时长','Duration')}</small><strong data-duration></strong></div>
+      <div><small>{t('分片数量','Segments')}</small><strong data-count></strong></div>
+      <div><small>{t('选中时长','Selected time')}</small><strong data-selected></strong></div>
+    </div>
+    <div class="hls-panels">
+      <fieldset>
+        <legend>{t('下载设置','Download settings')}</legend>
+        <label for="hls-name">{t('文件名称','File name')}</label>
+        <input id="hls-name" type="text" value="video" maxlength="120" />
+        <div class="hls-line">
+          <label>{t('起始分片','First segment')}<input type="number" min="1" step="1" data-first required /></label>
+          <label>{t('结束分片','Last segment')}<input type="number" min="1" step="1" data-last required /></label>
+        </div>
+        <label for="hls-format">{t('保存格式','Save as')}</label>
+        <select id="hls-format">
+          <option value="mp4">{t('MP4 · 重新封装','MP4 · remux')}</option>
+          <option value="ts">{t('TS · 原始分片合并','TS · original stream')}</option>
+        </select>
+        <small data-format-note></small>
+        <label data-stream hidden><input type="checkbox" /> {t('边下载边写入磁盘（推荐大文件）','Stream to disk (recommended for large files)')}</label>
+        <button class="button-primary" type="button" data-start>{t('开始下载','Start download')}</button>
+      </fieldset>
+      <div class="hls-progress">
+        <div class="hls-row"><strong>{t('下载进度','Download progress')}</strong><output>0%</output></div>
+        <progress max="100" value="0" aria-label={t('进度','Progress')}></progress>
+        <div class="hls-row"><span data-stats></span><span data-bytes></span></div>
+        <div class="hls-row hls-key">
+          <span>{t('等待','Pending')}</span><span class="active">{t('下载中','Fetching')}</span>
+          <span class="done">{t('完成','Done')}</span><span class="failed">{t('失败','Failed')}</span>
+        </div>
+        <div class="hls-grid" aria-hidden="true"></div>
+        <div class="hls-row">
+          <button type="button" class="button-secondary" data-pause disabled>{t('暂停下载','Pause')}</button>
+          <button type="button" class="button-secondary" data-cancel disabled>{t('取消','Cancel')}</button>
+          <a class="button-secondary" data-again hidden>{t('再次保存','Save again')}</a>
+        </div>
+        <video controls playsinline hidden></video>
+      </div>
+    </div>
+  </div>
+  <div class="hls-help">
+    <strong>{t('支持哪些视频？','Supported streams')}</strong>
+    <p>{t('支持未加密的 MPEG-TS 和分片 MP4。直播只提取解析时列出的分片。分离音轨、加密和 DRM 视频暂不支持。','Supports unencrypted MPEG-TS and fragmented MP4. Live downloads cover the listed segments only. Separate audio tracks, encrypted streams and DRM are unsupported.')}</p>
+    <p>{t('MP4 仅重新封装，不改变画质。普通下载在内存中合并，最大 512 MB，可缩小分片范围或选择写入磁盘。','MP4 remuxing preserves video quality. In-memory downloads are limited to 512 MB. Select fewer segments or stream to disk where supported.')}</p>
+  </div>
+</section>
+<script>
+  import '../scripts/hls';
+</script>
