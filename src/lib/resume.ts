@@ -775,7 +775,7 @@ export function* onePageCandidates(original: ResumeConfig): Generator<ResumeConf
   }
   yield* tighten(1.3, .25);
   const sizes = ['globalFontSize', 'h1FontSize', 'h2FontSize', 'h3FontSize'] as const;
-  const floors = [10, 18, 14, 12];
+  const floors = [12, 18, 14, 12];
   while (sizes.some((key, i) => current[key] > floors[i])) {
     sizes.forEach((key, i) => {
       if (current[key] > floors[i]) current[key] = Math.max(floors[i], Math.round(current[key] * .93));

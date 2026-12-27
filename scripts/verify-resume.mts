@@ -131,6 +131,9 @@ check('page margin is bounded', normalizeResumeConfig({ pageMargin: 120 }).pageM
 const fits = [...onePageCandidates(advanced)];
 check('fit stops at the first single-page layout', fitResume(advanced, () => true), fits[0]);
 const compact = fitResume(advanced, () => false);
+check('automatic fitting stops at 12px body text', compact.globalFontSize, 12);
+check('no fitting step shrinks body text below 12px', fits.every(step => step.globalFontSize >= 12), true);
+check('a smaller manual size is left alone', fitResume({ ...advanced, globalFontSize: 11 }, () => false).globalFontSize, 11);
 check('overflow retains the most compact layout', compact, fits[fits.length - 1]);
 check('repeating fit at the limit preserves settings', fitResume(compact, () => false), compact);
 check('fit tries smaller margins before shrinking text',
