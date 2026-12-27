@@ -18,6 +18,7 @@ import {
   fontSizes,
   lineHeights,
   normalizeResumeConfig,
+  fitResume,
   onePageCandidates,
   paragraphSpacings,
   buildPhotoMarkup,
@@ -128,6 +129,10 @@ check('advanced typography uses the selected units',
 check('bad weight restores the template', normalizeResumeConfig({ bodyWeight: 999 }).bodyWeight, 'default');
 check('page margin is bounded', normalizeResumeConfig({ pageMargin: 120 }).pageMargin, 25);
 const fits = [...onePageCandidates(advanced)];
+check('fit stops at the first single-page layout', fitResume(advanced, () => true), fits[0]);
+const compact = fitResume(advanced, () => false);
+check('overflow retains the most compact layout', compact, fits[fits.length - 1]);
+check('repeating fit at the limit preserves settings', fitResume(compact, () => false), compact);
 check('fit tries smaller margins before shrinking text',
   fits.some(c => c.pageMargin === 10 && c.globalFontSize === advanced.globalFontSize), true);
 check('fit preserves weights, zero heading gap and negative tracking',

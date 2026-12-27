@@ -15,7 +15,7 @@ import {
   findResumeFont,
   findResumeTheme,
   normalizeResumeConfig,
-  onePageCandidates,
+  fitResume,
   resumeFileName,
   prepareResumeMarkdown,
   resumeClasses,
@@ -761,17 +761,19 @@ if (root && editor && preview) {
         setHint(text('Already on one page. Settings unchanged.', '当前简历已是 1 页，无需调整。'));
         return;
       }
-      for (const candidate of onePageCandidates(config)) {
+      const fitted = fitResume(config, candidate => {
         applyTypography(candidate);
         const rect = preview.getBoundingClientRect();
-        if (rect.height > pageCapacity(rect.width, candidate.pageMargin) || resumePages(preview, candidate.pageMargin).length !== 1) continue;
-        writeConfig(candidate);
-        paginate();
-        save();
-        setHint(text('Fitted to one page. You can still adjust the settings.', '已调整为 1 页，可继续手动微调排版。'));
-        return;
-      }
-      setHint(text('Cannot fit on one page. Settings unchanged. Try shortening the text.', '内容较多，无法压缩为 1 页。已保留原设置，建议精简内容。'));
+        return rect.height <= pageCapacity(rect.width, candidate.pageMargin) &&
+          resumePages(preview, candidate.pageMargin).length === 1;
+      });
+      writeConfig(fitted);
+      const pages = paginate();
+      save();
+      setHint(pages === 1
+        ? text('Fitted to one page. You can still adjust the settings.', '已调整为 1 页，可继续手动微调排版。')
+        : text(`Applied the most compact layout. Still ${pages} pages. Shorten the text to fit one page.`,
+          `已尽量压缩，当前共 ${pages} 页。如需排到一页，请精简内容。`));
     } catch {
       setHint(text('Could not measure the resume. Check images and try again.', '无法测量简历，请检查图片后重试。'));
     } finally {

@@ -781,3 +781,13 @@ export function* onePageCandidates(original: ResumeConfig): Generator<ResumeConf
   }
   yield* tighten(1.1, 0);
 }
+
+/** Stop at the first one-page layout, or keep the tightest supported settings. */
+export function fitResume(original: ResumeConfig, fits: (candidate: ResumeConfig) => boolean): ResumeConfig {
+  let result = original;
+  for (const candidate of onePageCandidates(original)) {
+    result = candidate;
+    if (fits(candidate)) break;
+  }
+  return result;
+}
