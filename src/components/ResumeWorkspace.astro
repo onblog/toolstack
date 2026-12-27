@@ -30,7 +30,7 @@ const config = DEFAULT_RESUME_CONFIG;
 const weights: Record<number, string> = zh
   ? { 400: '常规', 500: '中等', 700: '加粗', 800: '特粗' }
   : { 400: 'Regular', 500: 'Medium', 700: 'Bold', 800: 'Extra bold' };
-const advanced = [
+const layoutFields = [
   { key: 'pageMargin', label: zh ? '页面边距' : 'Page margins', values: pageMargins, unit: 'mm' },
   { key: 'letterSpacing', label: zh ? '字间距' : 'Letter spacing', values: letterSpacings, unit: 'px' },
   { key: 'headingBefore', label: zh ? '标题上间距' : 'Above headings', values: paragraphSpacings, unit: 'em' },
@@ -138,22 +138,17 @@ const sizeOptions = fontSizes.map((size) => ({ value: size, label: `${size}px` }
 
     <input type="hidden" data-config="themeId" value={config.themeId} />
 
-    <details class="rs-advanced">
-      <summary>{zh ? '高级设置' : 'Advanced settings'}</summary>
-      <div class="rs-advanced-fields">
-        {advanced.map(({ key, label, values, unit }) => (
-          <label class="rs-field">
-            <span>{label}</span>
-            <select data-config={key}>
-              {key !== 'pageMargin' && <option value="default">{zh ? '跟随模板' : 'Template default'}</option>}
-              {values.map(value => (
-                <option value={value} selected={config[key] === value}>{unit ? value + unit : weights[value]}</option>
-              ))}
-            </select>
-          </label>
-        ))}
-      </div>
-    </details>
+    {layoutFields.map(({ key, label, values, unit }) => (
+      <label class="rs-field">
+        <span>{label}</span>
+        <select data-config={key}>
+          {key !== 'pageMargin' && <option value="default">{zh ? '跟随模板' : 'Template default'}</option>}
+          {values.map(value => (
+            <option value={value} selected={config[key] === value}>{unit ? value + unit : weights[value]}</option>
+          ))}
+        </select>
+      </label>
+    ))}
 
     <div class="rs-photo-row">
       <span class="rs-field-label">{zh ? '个人照片' : 'Photo'}</span>
