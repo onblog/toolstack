@@ -258,7 +258,7 @@
   position: relative; background: white; contain: layout paint;
 }
 .rs-thumb .rs-preview {
-  box-sizing: content-box; width: 680.6px; padding: 56.7px;
+  box-sizing: border-box; width: 794px; padding: var(--rs-margin, 15mm);
   position: absolute; top: 0; left: 0;
   pointer-events: none; transform-origin: top left; transform: scale(var(--rs-scale));
 }

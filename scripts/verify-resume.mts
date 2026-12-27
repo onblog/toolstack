@@ -7,6 +7,7 @@ import {
   STANDALONE_HTML_MIME,
   buildStandaloneHtml,
   escapeHtml,
+  entryDates,
   DEFAULT_TITLE_COLOR_ID,
   RESUME_FONT_SIZE_MAX,
   RESUME_FONT_SIZE_MIN,
@@ -161,14 +162,14 @@ const vars = resumeVariables(DEFAULT_RESUME_CONFIG);
 check('existing drafts retain template text colours', normalizeResumeConfig({}).bodyColorId, 'default');
 check('unknown body colour falls back', normalizeResumeConfig({ bodyColorId: 'missing' }).bodyColorId, 'default');
 check('default body colour clears the override', vars['--rs-body-color'], 'initial');
-check('font size', vars['--rs-font-size'], '14px');
+check('font size', vars['--rs-font-size'], '16px');
 check('h1 size', vars['--rs-h1-size'], '26px');
-check('h2 size', vars['--rs-h2-size'], '18px');
-check('h3 size', vars['--rs-h3-size'], '16px');
-check('line height', vars['--rs-line-height'], '1.5');
+check('h2 size', vars['--rs-h2-size'], '20px');
+check('h3 size', vars['--rs-h3-size'], '18px');
+check('line height', vars['--rs-line-height'], '1.7');
 check('paragraph spacing', vars['--rs-paragraph'], '0.5em');
-check('title colour', vars['--rs-title-color'], '#2c3e50');
-check('rule colour follows the ink colour by default', vars['--rs-line-color'], '#2c3e50');
+check('title colour', vars['--rs-title-color'], '#171717');
+check('rule colour follows the ink colour by default', vars['--rs-line-color'], '#171717');
 check('font family comes from the font entry', vars['--rs-font-family'], findResumeFont('system').stack);
 const blueVars = resumeVariables({ ...DEFAULT_RESUME_CONFIG, titleColorId: 'blue', paragraphSpacing: 1.25 });
 check('blue heading', blueVars['--rs-title-color'], '#2980b9');
@@ -212,7 +213,7 @@ for (const color of titleColors) {
   });
   check(color.id + ' heading colour survives reload', config.titleColorId, color.id);
   const vars = resumeVariables(config);
-  check(color.id + ' heading and rule', [vars['--rs-title-color'], vars['--rs-line-color']], [color.title, color.line]);
+  check(color.id + ' heading and rule', [vars['--rs-title-color'], vars['--rs-line-color']], color.id === 'default' ? ['#171717', '#171717'] : [color.title, color.line]);
 }
 const black = resumeVariables(normalizeResumeConfig({ themeId: 'plum', titleColorId: 'black' }));
 check('pure black heading', black['--rs-title-color'], '#000000');
@@ -321,6 +322,13 @@ check('height', A4.heightPx, 1123);
 check('usable width accounts for both 15 mm margins', A4.widthPx - Math.round((A4.marginMm / 25.4) * 96) * 2, A4.contentPx);
 
 section('sample document');
+check('default paper margin', vars['--rs-margin'], '10mm');
+check('other templates keep the previous margin', templateDefaults('classic').pageMargin, 15);
+for (const value of ['2020-09 ~ 2024-07', '2019 年 7 月 - 2021 年 2 月', '2021.03 ~ 至今', '2020 — Present']) {
+  check('entry date ' + value, entryDates.exec('Experience  ' + value)?.[1], value);
+}
+check('a single year is not a date range', entryDates.test('Class of 2024'), false);
+check('preserve prose about dates', entryDates.test('2021-2023 项目回顾'), false);
 check('sample starts with the name heading', SAMPLE_RESUME.startsWith('# 张三'), true);
 check('sample name is extracted', resumeName(SAMPLE_RESUME), '张三');
 check('one name heading', SAMPLE_RESUME.match(/^#\s/gm)?.length, 1);
@@ -330,7 +338,7 @@ for (const locale of ['zh', 'en'] as const) {
   check('prompt includes every supplied icon and label', icons.every(icon => prompt.includes(`icon:${icon.id} ${icon[locale]}`)), true);
   check('prompt explains headings and icons', ['# ', '## icon:work', '### ', 'icon:phone', 'icon:email'].every(part => prompt.includes(part)), true);
 }
-check('sample demonstrates icons', SAMPLE_RESUME.includes('## icon:work '), true);
+check('sample demonstrates icons', SAMPLE_RESUME.includes('icon:work '), true);
 check('icon does not enter the filename', resumeName('# icon:user 张三'), '张三');
 for (const theme of resumeThemes) {
   const preset = templateDefaults(theme.id);

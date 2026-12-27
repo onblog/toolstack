@@ -213,9 +213,24 @@
 .rs-preview .rs-identity:only-child { margin-bottom: 0; }
 
 /* Open single-column pages. */
-.theme-default .rs-identity { padding-bottom: 1em; border-bottom: 3px solid var(--ink); }
-.theme-default .rs-section > h2 { font-weight: 600; border-color: var(--soft); padding-bottom: .16em; }
-.theme-default .rs-section:first-child { padding: 1em 1.2em; background: var(--mist); }
+.theme-default { --portrait: 92px; --height: 110px; --round: 0; --gap: calc(.85em + var(--rs-paragraph)); }
+.theme-default .rs-identity { align-items: flex-start; }
+.theme-default .rs-details h1 { font-weight: 700; margin-bottom: .22em; }
+.theme-default .rs-details p { margin: .2em 0 0; }
+.theme-default .rs-details .rs-icon { stroke-width: 2.3; }
+.theme-default .rs-section > h2 {
+  font-weight: 700; padding-bottom: .24em; border-bottom: 1px solid var(--rule);
+  margin-bottom: calc(.18em + var(--rs-paragraph));
+}
+.theme-default .rs-content h3 { margin-bottom: .16em; }
+.theme-default .rs-content p:has(> strong:only-child) { margin-bottom: .12em; }
+.theme-default .rs-entry { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1em; }
+.theme-default .rs-entry > :first-child { min-width: 0; }
+.theme-default .rs-entry strong { font-size: 1.1em; }
+.theme-default .rs-dates {
+  margin-left: auto; color: var(--rs-body-color, #757575);
+  font-size: var(--rs-font-size); font-weight: 400; font-variant-numeric: tabular-nums;
+}
 .theme-classic { --direction: column; --portrait: 76px; --height: 96px; --round: 0; }
 .theme-classic .rs-identity { text-align: center; gap: .55em; }
 .theme-classic h1 { letter-spacing: .14em; }

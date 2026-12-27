@@ -12,6 +12,7 @@ import {
   buildPhotoMarkup,
   buildStandaloneHtml,
   SAMPLE_RESUME,
+  entryDates,
   findResumeFont,
   findResumeTheme,
   normalizeResumeConfig,
@@ -534,6 +535,27 @@ if (root && editor && preview) {
     if (flow.hasChildNodes()) page.append(flow);
   };
 
+  // Keep rich text and links intact when separating an entry from its dates.
+  const alignDates = (page: HTMLElement) => {
+    for (const row of page.querySelectorAll('.rs-content > :is(h3, p:has(> strong:first-child))')) {
+      const tail = row.lastChild;
+      if (!(tail instanceof Text || tail instanceof HTMLElement && tail.matches('em,time'))) continue;
+      const text = tail.textContent ?? '';
+      const dates = entryDates.exec(text)?.[1];
+      if (!dates || row.textContent?.trim() === dates) continue;
+      if (tail instanceof Text) tail.data = text.slice(0, text.lastIndexOf(dates)).trimEnd();
+      else if (text.trim() === dates) tail.remove();
+      else continue;
+      const label = document.createElement('span');
+      label.append(...row.childNodes);
+      const date = document.createElement('span');
+      date.className = 'rs-dates';
+      date.textContent = dates;
+      row.classList.add('rs-entry');
+      row.append(label, date);
+    }
+  };
+
   // Render a first-page crop using the same DOM and typography as the editor.
   // Only materialise thumbnails while the picker is open.
   const scaleThumbs = new ResizeObserver(entries => {
@@ -562,6 +584,7 @@ if (root && editor && preview) {
         const choice = target.nextElementSibling as HTMLButtonElement;
         const theme = findResumeTheme(choice.dataset.theme!);
         const sheet = sample.cloneNode(true) as HTMLElement;
+        if (theme.id === DEFAULT_RESUME_CONFIG.themeId) alignDates(sheet);
         arrangePortrait(sheet, theme, iconMap);
         sheet.className = `rs-preview ${templateClasses(theme)}`;
         for (const [name, value] of Object.entries(resumeVariables(templateDefaults(theme.id)))) {
@@ -580,6 +603,7 @@ if (root && editor && preview) {
   const render = () => {
     const config = readConfig();
     typeset(preview, editor.value);
+    if (config.themeId === DEFAULT_RESUME_CONFIG.themeId) alignDates(preview);
     arrangePortrait(preview, findResumeTheme(config.themeId), iconMap);
     apply(config);
     paginate();

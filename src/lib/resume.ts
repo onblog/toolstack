@@ -215,9 +215,9 @@ export const findResumeFont = (id: string): ResumeFont =>
 
 export const resumeThemes: ResumeTheme[] = [
   {
-    id: 'default', layout: 'paper', accent: '#2c3e50', label: { en: 'Default', zh: '默认' },
-    typography: typography('system', 14, 26, 18, 16, 1.5, 0.5),
-    note: { en: 'Left-aligned name and fine dividers.', zh: '左对齐姓名与细分隔线。' }
+    id: 'default', layout: 'paper', accent: '#171717', label: { en: 'Default', zh: '默认' },
+    typography: typography('system', 16, 26, 20, 18, 1.7, 0.5),
+    note: { en: 'Monochrome, with a top-right photo and right-aligned dates.', zh: '黑白单栏，照片居右，经历日期右对齐。' }
   },
   {
     id: 'modern', layout: 'aside', accent: '#175d94', label: { en: 'Bay', zh: '海湾蓝' },
@@ -360,7 +360,7 @@ export interface ResumeConfig {
 export function templateDefaults(themeId: string): ResumeConfig {
   const theme = findResumeTheme(themeId);
   return {
-    pageMargin: A4.marginMm,
+    pageMargin: theme.id === DEFAULT_RESUME_THEME_ID ? 10 : A4.marginMm,
     letterSpacing: 'default',
     headingBefore: 'default',
     headingAfter: 'default',
@@ -541,69 +541,54 @@ export const resumeFileName = (markdown: string, now: Date): string => {
 
 /* --------------------------------------------------------------- sample doc */
 
-export const SAMPLE_RESUME = `# 张三 (San Zhang)
+export const SAMPLE_RESUME = `# 张三
 
-icon:phone 13800000000　 icon:email zhangsan@example.com　 icon:location 上海
+icon:phone 13800000000　icon:email zhangsan@example.com
 
-**求职意向**：后端工程师（架构设计 / 工程研发方向）
+icon:location 上海　icon:work 求职意向：后端工程师
 
-## icon:user 个人总结
+## 教育经历
 
-5 年后端系统设计与开发经验，熟悉 Java 技术栈、微服务架构与分布式系统。负责过日订单量百万级的交易链路，擅长定位性能瓶颈与推进工程规范落地。
+**某某邮电大学**　计算机科学与技术　硕士 *2016.09 ~ 2019.06*
 
-## icon:skills 专业技能
+**某某理工大学**　计算机科学与技术　学士 *2012.09 ~ 2016.06*
 
-- **编程语言**：Java（精通）、Python（熟练）、SQL（熟练）
-- **核心框架**：Spring Boot、Spring Cloud、MyBatis
-- **中间件**：Kafka、RabbitMQ、Redis Cluster、Elasticsearch
-- **基础设施**：Docker、Kubernetes、Nginx、Jenkins
-- **数据库**：MySQL（精通）、PostgreSQL、MongoDB
+## 专业技能
 
-## icon:work 工作经历
+**服务端开发**
 
-**高级后端工程师** | 某某科技有限公司 | 上海
-*2021 年 3 月 - 至今*
+熟悉 Java、Spring Boot 和 MyBatis，能够独立完成接口设计、数据库建模与服务部署。
 
-- 主导订单处理微服务的重构，日处理订单超百万，系统可用性 99.99%。
-- 通过引入分布式缓存与异步处理，将平均响应时间从 500ms 降至 150ms。
-- 参与搭建基于 Kubernetes 的 CI/CD 流水线，实现自动化部署与弹性伸缩。
-- 负责代码评审与技术攻关，指导初级工程师成长。
+**数据与基础设施**
 
-**后端工程师** | 某某信息技术有限公司 | 北京
-*2019 年 7 月 - 2021 年 2 月*
+- 使用 MySQL 慢查询日志和执行计划定位性能瓶颈，熟悉 Redis 缓存策略。
+- 熟悉 Kafka 消息队列，使用 Docker 和 Kubernetes 部署和维护服务。
 
-- 参与企业级 CRM 系统开发，负责客户管理与销售机会模块。
-- 设计并实现跨系统数据同步模块，保证多源数据一致性。
-- 编写单元测试与集成测试，保障代码质量。
+## 工作经历
 
-## icon:project 项目经验
+**某某科技有限公司**　高级后端工程师 *2021.03 ~ 至今*
 
-**智能推荐引擎**
+1. **订单服务**：主导交易链路重构，拆分订单创建、支付回调和库存扣减流程，支持日均百万笔订单。
+2. **性能优化**：引入分布式缓存和异步处理，将接口平均响应时间从 500 ms 降至 150 ms。
+3. **团队协作**：负责代码评审，整理常见故障的定位步骤，指导新同事独立处理线上问题。
 
-技术栈：Java、Spring Boot、Spark MLlib、Kafka、Elasticsearch
-2022 年 5 月 - 2022 年 12 月
+**某某信息技术有限公司**　后端工程师 *2019.07 ~ 2021.02*
 
-- **项目描述**：为电商平台构建实时个性化商品推荐引擎。
-- **我的职责**：负责用户行为数据的实时处理，设计并实现混合推荐算法。
-- **项目成果**：点击转化率提升 15%，平均停留时长增加 10%。
+- 开发客户管理和销售机会模块，实现客户资料跨系统同步。
 
-## icon:school 教育背景
+## 项目经历
 
-**计算机科学与技术 硕士** | 某某邮电大学 | 北京
-*2016 年 9 月 - 2019 年 6 月*
+**智能推荐引擎**　后端开发 *2022.05 ~ 2022.12*
 
-- 主修课程：高级算法设计、分布式计算、机器学习、数据挖掘
-
-**计算机科学与技术 学士** | 某某理工大学 | 武汉
-*2012 年 9 月 - 2016 年 6 月*
-
-- 荣誉：国家奖学金、省级优秀学生干部
-
-## icon:code 开源贡献
-
-- **GitHub**：[github.com/example](https://github.com/example)（某开源项目的贡献者）
-- **技术博客**：[blog.example.com](https://blog.example.com)（后端与微服务方向）
+- 使用 Kafka 收集用户行为数据，结合 Spark MLlib 生成个性化推荐列表。
+- 将推荐结果接入商品详情页，通过对照实验验证推荐位点击率提升 15%。
 `;
+
+/** A trailing date range on an entry title, not a standalone year or arbitrary emphasis. */
+const yearMonth = String.raw`(?:19|20)\d{2}(?:\s*年(?:\s*(?:1[0-2]|0?[1-9])\s*月)?|[./-](?:1[0-2]|0?[1-9]))?`;
+export const entryDates = new RegExp(
+  String.raw`(?:^|\s)(${yearMonth}\s*(?:[-–—~～至]|to)\s*(?:${yearMonth}|至今|今|present|now))\s*$`, 'i'
+);
 
 /* ---------------------------------------------------------- standalone html */
 
