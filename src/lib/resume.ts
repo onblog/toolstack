@@ -350,6 +350,7 @@ export interface ResumeConfig {
   h3FontSize: number;
   lineHeight: number;
   paragraphSpacing: number;
+  listLineHeight: number;
   titleColorId: string;
   bodyColorId: string;
   themeId: string;
@@ -366,6 +367,7 @@ export function templateDefaults(themeId: string): ResumeConfig {
     bodyWeight: 'default',
     headingWeight: 'default',
     ...theme.typography,
+    listLineHeight: theme.typography.lineHeight,
     titleColorId: DEFAULT_TITLE_COLOR_ID,
     bodyColorId: DEFAULT_TITLE_COLOR_ID,
     themeId: theme.id
@@ -404,6 +406,7 @@ export const snapTo = (value: number | string, allowed: number[], fallback: numb
 
 export const normalizeResumeConfig = (input: Partial<ResumeConfig>): ResumeConfig => {
   const defaults = templateDefaults(input.themeId ?? DEFAULT_RESUME_THEME_ID);
+  const lineHeight = snapTo(input.lineHeight ?? defaults.lineHeight, lineHeights, defaults.lineHeight);
   const size = (value: number) => Math.round(clamp(value, RESUME_FONT_SIZE_MIN, RESUME_FONT_SIZE_MAX));
   const optional = (value: unknown, allowed: number[]): TemplateValue =>
     allowed.some(step => String(step) === String(value)) ? Number(value) : 'default';
@@ -419,8 +422,10 @@ export const normalizeResumeConfig = (input: Partial<ResumeConfig>): ResumeConfi
     h1FontSize: size(input.h1FontSize ?? defaults.h1FontSize),
     h2FontSize: size(input.h2FontSize ?? defaults.h2FontSize),
     h3FontSize: size(input.h3FontSize ?? defaults.h3FontSize),
-    lineHeight: snapTo(input.lineHeight ?? defaults.lineHeight, lineHeights, defaults.lineHeight),
+    lineHeight,
     paragraphSpacing: snapTo(input.paragraphSpacing ?? defaults.paragraphSpacing, paragraphSpacings, defaults.paragraphSpacing),
+    // Older drafts used the body line height for lists.
+    listLineHeight: snapTo(input.listLineHeight ?? lineHeight, lineHeights, lineHeight),
     titleColorId: findTitleColor(input.titleColorId ?? defaults.titleColorId).id,
     bodyColorId: findTitleColor(input.bodyColorId ?? defaults.bodyColorId).id,
     themeId: defaults.themeId
@@ -454,6 +459,7 @@ export const resumeVariables = (config: ResumeConfig): Record<string, string> =>
     '--rs-h2-size': `${config.h2FontSize}px`,
     '--rs-h3-size': `${config.h3FontSize}px`,
     '--rs-line-height': String(config.lineHeight),
+    '--rs-list-line-height': String(config.listLineHeight),
     '--rs-paragraph': `${config.paragraphSpacing}em`,
     '--rs-body-color': config.bodyColorId === DEFAULT_TITLE_COLOR_ID ? 'initial' : findTitleColor(config.bodyColorId).title,
     '--rs-title-color': accent ?? color.title,
@@ -740,13 +746,14 @@ export function prepareResumeMarkdown(source: string): string {
 export function* onePageCandidates(original: ResumeConfig): Generator<ResumeConfig> {
   const current = { ...original };
   function* tighten(line: number, gap: number) {
-    while (current.lineHeight > line || current.paragraphSpacing > gap) {
+    while (current.lineHeight > line || current.listLineHeight > line || current.paragraphSpacing > gap) {
       if (current.paragraphSpacing > gap) {
         current.paragraphSpacing = paragraphSpacings[paragraphSpacings.indexOf(current.paragraphSpacing) - 1];
         yield { ...current };
       }
-      if (current.lineHeight > line) {
-        current.lineHeight = lineHeights[lineHeights.indexOf(current.lineHeight) - 1];
+      for (const key of ['listLineHeight', 'lineHeight'] as const) {
+        if (current[key] <= line) continue;
+        current[key] = lineHeights[lineHeights.indexOf(current[key]) - 1];
         yield { ...current };
       }
     }

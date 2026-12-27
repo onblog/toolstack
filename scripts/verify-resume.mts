@@ -143,6 +143,13 @@ check('font size rounded', normalizeResumeConfig({ globalFontSize: 14.6 }).globa
 check('unknown font falls back', normalizeResumeConfig({ fontId: 'nope' }).fontId, DEFAULT_RESUME_FONT_ID);
 check('unknown theme falls back', normalizeResumeConfig({ themeId: 'nope' }).themeId, 'default');
 check('unknown colour falls back', normalizeResumeConfig({ titleColorId: 'nope' }).titleColorId, DEFAULT_TITLE_COLOR_ID);
+check('legacy lists keep their former line height', normalizeResumeConfig({ lineHeight: 1.8 }).listLineHeight, 1.8);
+const independent = normalizeResumeConfig({ lineHeight: 1, listLineHeight: 1.9 });
+const independentVars = resumeVariables(independent);
+check('independent list spacing', independentVars['--rs-list-line-height'], '1.9');
+check('list spacing leaves paragraphs unchanged', independentVars['--rs-line-height'], '1');
+const compactLists = fitResume(independent, () => false);
+check('fitting tightens lists without enlarging paragraphs', [compactLists.lineHeight, compactLists.listLineHeight], [1, 1.1]);
 check('line height snaps onto the scale', normalizeResumeConfig({ lineHeight: '1.9' }).lineHeight, 1.9);
 check('spacing snaps onto the scale', normalizeResumeConfig({ paragraphSpacing: '0.75' }).paragraphSpacing, 0.75);
 
@@ -328,7 +335,7 @@ for (const theme of resumeThemes) {
   check(theme.id + ' partial draft', normalizeResumeConfig({ themeId: theme.id }), preset);
   check(theme.id + ' heading hierarchy', preset.h1FontSize > preset.h2FontSize &&
     preset.h2FontSize > preset.h3FontSize && preset.h3FontSize > preset.globalFontSize, true);
-  const edited = { ...preset, h2FontSize: 23, lineHeight: 1.9, titleColorId: 'black', bodyColorId: 'forest' };
+  const edited = { ...preset, h2FontSize: 23, lineHeight: 1.9, listLineHeight: 1.2, titleColorId: 'black', bodyColorId: 'forest' };
   check(theme.id + ' keeps manual draft settings', normalizeResumeConfig(edited), edited);
   check(theme.id + ' resets on selection', templateDefaults(edited.themeId), preset);
   check(theme.id + ' accent', resumeVariables(normalizeResumeConfig({ themeId: theme.id }))['--rs-title-color'], theme.accent);

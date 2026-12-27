@@ -54,6 +54,7 @@
 .rs-preview ul,
 .rs-preview ol { margin: calc(var(--rs-paragraph, .5em) * .8) 0; padding-left: 2em; }
 .rs-preview li { margin: .15em 0; }
+.rs-preview li, .rs-preview li p { line-height: var(--rs-list-line-height, 1.5); }
 .rs-preview li > ul,
 .rs-preview li > ol { margin: .15em 0; }
 
@@ -687,4 +688,3 @@
 }
 .rs-preview.rs-heading-before :is(h1,h2,h3,h4,h5,h6) { margin-top: var(--rs-before) !important; }
 .rs-preview.rs-heading-after :is(h1,h2,h3,h4,h5,h6) { margin-bottom: var(--rs-after) !important; }
-.rs-preview li { line-height: var(--rs-line-height, 1.5); }
