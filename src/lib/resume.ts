@@ -726,52 +726,52 @@ export function prepareResumeMarkdown(source: string): string {
   }).join('\n');
 }
 
-// Try mild spacing changes before reducing type, then use the remaining
-// spacing range only as a last resort. Never enlarge a manual setting.
+// Apply these limits only when fitting a multi-page resume. Older fitted drafts
+// can already be below the limits, so repair them before measuring candidates.
+const fitMinimum = {
+  globalFontSize: 14, h1FontSize: 22, h2FontSize: 18, h3FontSize: 16,
+  lineHeight: 1.5, listLineHeight: 1.5, paragraphSpacing: .5, pageMargin: 10
+} as const;
+
 export function* onePageCandidates(original: ResumeConfig): Generator<ResumeConfig> {
   const current = { ...original };
-  function* tighten(line: number, gap: number) {
-    while (current.lineHeight > line || current.listLineHeight > line || current.paragraphSpacing > gap) {
-      if (current.paragraphSpacing > gap) {
-        current.paragraphSpacing = paragraphSpacings[paragraphSpacings.indexOf(current.paragraphSpacing) - 1];
-        yield { ...current };
-      }
-      for (const key of ['listLineHeight', 'lineHeight'] as const) {
-        if (current[key] <= line) continue;
-        current[key] = lineHeights[lineHeights.indexOf(current[key]) - 1];
-        yield { ...current };
-      }
-    }
+  for (const key of Object.keys(fitMinimum) as (keyof typeof fitMinimum)[]) {
+    current[key] = Math.max(current[key], fitMinimum[key]);
   }
-  // Keep the template's native spacing unless the user explicitly expanded it.
+  if (current.letterSpacing !== 'default') current.letterSpacing = Math.max(current.letterSpacing, 0);
+  for (const key of ['headingBefore', 'headingAfter'] as const) {
+    if (current[key] !== 'default') current[key] = Math.max(current[key], .5);
+  }
+  if ((Object.keys(current) as (keyof ResumeConfig)[]).some(key => current[key] !== original[key])) {
+    yield { ...current };
+  }
   for (const key of ['letterSpacing', 'headingBefore', 'headingAfter'] as const) {
-    const value = current[key];
-    const target = key === 'letterSpacing' ? 0 : .25;
-    if (value !== 'default' && value > target) {
+    const target = key === 'letterSpacing' ? 0 : .5;
+    if (current[key] !== 'default' && current[key] > target) {
       current[key] = target;
       yield { ...current };
     }
   }
-  for (const margin of [15, 12, 10]) {
+  for (const margin of [15, 12, fitMinimum.pageMargin]) {
     if (current.pageMargin > margin) {
       current.pageMargin = margin;
       yield { ...current };
     }
   }
-  yield* tighten(1.3, .25);
+  const spacing = ['paragraphSpacing', 'listLineHeight', 'lineHeight'] as const;
+  while (spacing.some(key => current[key] > fitMinimum[key])) {
+    for (const key of spacing) {
+      if (current[key] <= fitMinimum[key]) continue;
+      const steps = key === 'paragraphSpacing' ? paragraphSpacings : lineHeights;
+      current[key] = steps[steps.indexOf(current[key]) - 1];
+      yield { ...current };
+    }
+  }
   const sizes = ['globalFontSize', 'h1FontSize', 'h2FontSize', 'h3FontSize'] as const;
-  const floors = [12, 18, 14, 12];
-  while (sizes.some((key, i) => current[key] > floors[i])) {
-    sizes.forEach((key, i) => {
-      if (current[key] > floors[i]) current[key] = Math.max(floors[i], Math.round(current[key] * .93));
-    });
+  while (sizes.some(key => current[key] > fitMinimum[key])) {
+    for (const key of sizes) current[key] = Math.max(fitMinimum[key], current[key] - 1);
     yield { ...current };
   }
-  if (current.pageMargin > pageMargins[0]) {
-    current.pageMargin = pageMargins[0];
-    yield { ...current };
-  }
-  yield* tighten(1.1, 0);
 }
 
 /** Stop at the first one-page layout, or keep the tightest supported settings. */

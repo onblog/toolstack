@@ -71,18 +71,14 @@ check('move overlapping heading and first line together', splitPages(180, 100, [
 ]), [{ top: 0, bottom: 80 }, { top: 80, bottom: 180 }]);
 check('oversize block still advances', splitPages(125, 100, [{ top: 0, bottom: 125 }]),
   [{ top: 0, bottom: 100 }, { top: 100, bottom: 125 }]);
-check('fit uses valid decreasing controls across all themes', resumeThemes.every(theme => {
+check('fit keeps every template readable and uses valid controls', resumeThemes.every(theme => {
   const original = Object.freeze(templateDefaults(theme.id));
-  let prev = original;
-  for (const step of onePageCandidates(original)) {
+  return [...onePageCandidates(original)].every(step => {
     const normalized = normalizeResumeConfig(step);
-    const keys = Object.keys(step) as (keyof typeof step)[];
-    if (!keys.every(key => normalized[key] === step[key] &&
-      (typeof step[key] === 'number' ? step[key] <= prev[key] : step[key] === prev[key]))) return false;
-    if (keys.every(key => step[key] === prev[key])) return false;
-    prev = step;
-  }
-  return prev !== original;
+    return (Object.keys(step) as (keyof typeof step)[]).every(key => normalized[key] === step[key]) &&
+      step.globalFontSize >= 14 && step.h1FontSize >= 22 && step.h2FontSize >= 18 && step.h3FontSize >= 16 &&
+      step.lineHeight >= 1.5 && step.listLineHeight >= 1.5 && step.paragraphSpacing >= .5 && step.pageMargin >= 10;
+  });
 }), true);
 
 section('clamp and snap');
@@ -132,15 +128,22 @@ check('page margin is bounded', normalizeResumeConfig({ pageMargin: 120 }).pageM
 const fits = [...onePageCandidates(advanced)];
 check('fit stops at the first single-page layout', fitResume(advanced, () => true), fits[0]);
 const compact = fitResume(advanced, () => false);
-check('automatic fitting stops at 12px body text', compact.globalFontSize, 12);
-check('no fitting step shrinks body text below 12px', fits.every(step => step.globalFontSize >= 12), true);
-check('a smaller manual size is left alone', fitResume({ ...advanced, globalFontSize: 11 }, () => false).globalFontSize, 11);
+const oldFit = normalizeResumeConfig({
+  globalFontSize: 12, h1FontSize: 18, h2FontSize: 14, h3FontSize: 12,
+  lineHeight: 1.1, listLineHeight: 1.1, paragraphSpacing: 0, pageMargin: 8
+});
+const repaired = fitResume(oldFit, () => false);
+check('old cramped drafts recover on fit',
+  [repaired.globalFontSize, repaired.h1FontSize, repaired.h2FontSize, repaired.h3FontSize,
+    repaired.lineHeight, repaired.listLineHeight, repaired.paragraphSpacing, repaired.pageMargin],
+  [14, 22, 18, 16, 1.5, 1.5, .5, 10]);
+check('manual settings remain available', oldFit.globalFontSize, 12);
 check('overflow retains the most compact layout', compact, fits[fits.length - 1]);
 check('repeating fit at the limit preserves settings', fitResume(compact, () => false), compact);
 check('fit tries smaller margins before shrinking text',
   fits.some(c => c.pageMargin === 10 && c.globalFontSize === advanced.globalFontSize), true);
-check('fit preserves weights, zero heading gap and negative tracking',
-  fits.every(c => c.bodyWeight === 500 && c.headingWeight === 800 && c.headingBefore === 0 && c.letterSpacing === -.25), true);
+check('fit preserves weights and restores readable gaps',
+  fits.every(c => c.bodyWeight === 500 && c.headingWeight === 800 && c.headingBefore === .5 && c.letterSpacing === 0), true);
 check('font size clamped up', normalizeResumeConfig({ globalFontSize: 99 }).globalFontSize, RESUME_FONT_SIZE_MAX);
 check('font size clamped down', normalizeResumeConfig({ globalFontSize: 1 }).globalFontSize, RESUME_FONT_SIZE_MIN);
 check('font size rounded', normalizeResumeConfig({ globalFontSize: 14.6 }).globalFontSize, 15);
@@ -153,7 +156,7 @@ const independentVars = resumeVariables(independent);
 check('independent list spacing', independentVars['--rs-list-line-height'], '1.9');
 check('list spacing leaves paragraphs unchanged', independentVars['--rs-line-height'], '1');
 const compactLists = fitResume(independent, () => false);
-check('fitting tightens lists without enlarging paragraphs', [compactLists.lineHeight, compactLists.listLineHeight], [1, 1.1]);
+check('fitting protects both paragraphs and lists', [compactLists.lineHeight, compactLists.listLineHeight], [1.5, 1.5]);
 check('line height snaps onto the scale', normalizeResumeConfig({ lineHeight: '1.9' }).lineHeight, 1.9);
 check('spacing snaps onto the scale', normalizeResumeConfig({ paragraphSpacing: '0.75' }).paragraphSpacing, 0.75);
 

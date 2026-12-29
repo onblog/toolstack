@@ -796,8 +796,8 @@ if (root && editor && preview) {
       save();
       setHint(pages === 1
         ? text('Fitted to one page. You can still adjust the settings.', '已调整为 1 页，可继续手动微调排版。')
-        : text(`Applied the most compact layout. Still ${pages} pages. Shorten the text to fit one page.`,
-          `已尽量压缩，当前共 ${pages} 页。如需排到一页，请精简内容。`));
+        : text(`Kept the text readable at ${pages} pages. Shorten the content to fit one page.`,
+          `已保留必要的字号和间距，当前共 ${pages} 页。如需排到一页，请精简内容。`));
     } catch {
       setHint(text('Could not measure the resume. Check images and try again.', '无法测量简历，请检查图片后重试。'));
     } finally {
