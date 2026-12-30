@@ -703,3 +703,22 @@
 }
 .rs-preview.rs-heading-before :is(h1,h2,h3,h4,h5,h6) { margin-top: var(--rs-before) !important; }
 .rs-preview.rs-heading-after :is(h1,h2,h3,h4,h5,h6) { margin-bottom: var(--rs-after) !important; }
+
+/* Keep short fields evenly spaced. Narrow rails can wrap instead of clipping. */
+.rs-preview .rs-inline-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: .7em;
+  text-align: left;
+  break-inside: avoid;
+}
+.rs-preview .rs-inline-row > span {
+  flex: 1 1 6em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rs-preview .rs-inline-row > span:not(:first-child,:last-child) { text-align: center; }
+.rs-preview .rs-inline-row > span:last-child { text-align: right; }
+.rs-preview .rs-pin-end > span:last-child { flex: 0 1 auto; margin-left: auto; }
+.rs-preview .rs-pin-end > span:first-child:nth-last-child(2) { flex-basis: auto; }

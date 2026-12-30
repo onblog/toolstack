@@ -690,10 +690,14 @@ const promptInstructions = {
   zh: `请根据我提供的真实经历和目标岗位，写一份简洁的中文 Markdown 简历。信息不足时先向我提问，不编造经历或数据。定稿只输出 Markdown 正文，不要代码围栏。
 - 第一行写「# 姓名」，只用一次。下一行写联系方式，例如「icon:phone 电话 | icon:email 邮箱 | icon:location 城市」。
 - 用「## icon:work 工作经历」这样的二级标题分区，模板自动设置标题样式和分隔线，无需再写 ---。图标代码后留一个空格。
+- 普通段落或三级标题可以分栏，分隔符两侧各留一个空格。用「 || 」均分一行，例如「### 公司 || 部门 || 岗位 || 任职时间」。单个 | 只显示竖线。
+- 用「 >> 」将最后一项靠右，例如「### 公司 | 部门 | 岗位 >> 2024.06 – 至今」。两种写法可组合，例如「学校 || 专业 || 学历 >> 毕业时间」。每行最多用一次 >>，内容较长时优先只将日期靠右。
 - 用「### 公司或项目名称」写小标题。经历按时间倒序，用「- 」列出行动和成果，关键词用 **加粗**。段落间空一行，不用 HTML。`,
   en: `Write a concise Markdown resume based on my experience and target role. Ask for missing details first. Never invent facts or metrics. Return only the finished Markdown without code fences.
 - Use one # Name heading, then contact details such as icon:phone Phone | icon:email Email | icon:location City.
 - Use ## icon:work Experience for sections. The template styles section dividers automatically, so omit ---. Leave a space after each icon code.
+- In a paragraph or ### heading, use spaced double pipes to split a line evenly, e.g. "### Company || Team || Role || Dates". A single | stays visible.
+- Use a spaced >> once before the final field to align it right, e.g. "### Company | Team | Role >> 2024.06 – Present" or "School || Major || Degree >> Graduation date". For long entries, align only the date.
 - Use ### Company or project for subheadings. List recent roles first. Use - bullets for actions and results, **bold** for key terms and blank lines between paragraphs. Avoid HTML.`
 };
 

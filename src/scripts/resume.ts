@@ -1,3 +1,4 @@
+import { formatResumeRows } from '../lib/resume-rows';
 import { arrangePortrait } from '../lib/resume-portrait';
 import { pageCapacity, resumePages } from '../lib/resume-pagination';
 import { marked } from 'marked';
@@ -247,6 +248,7 @@ if (root && editor && preview) {
       }
       list.style.setProperty('--rs-marker-width', `calc(${digits}ch + .75em)`);
     }
+    formatResumeRows(doc.body);
     formatInlineText(doc.body);
     return doc.body.innerHTML;
   };
@@ -538,6 +540,7 @@ if (root && editor && preview) {
   // Keep rich text and links intact when separating an entry from its dates.
   const alignDates = (page: HTMLElement) => {
     for (const row of page.querySelectorAll('.rs-content > :is(h3, p:has(> strong:first-child))')) {
+      if (row.querySelector('.rs-inline-row')) continue;
       const tail = row.lastChild;
       if (!(tail instanceof Text || tail instanceof HTMLElement && tail.matches('em,time'))) continue;
       const text = tail.textContent ?? '';
