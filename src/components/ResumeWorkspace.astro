@@ -38,7 +38,7 @@ const layoutFields = [
   { key: 'bodyWeight', label: zh ? '正文字重' : 'Body weight', values: bodyWeights, unit: '' },
   { key: 'headingWeight', label: zh ? '标题字重' : 'Heading weight', values: headingWeights, unit: '' }
 ] as const;
-const featured = ['default', 'peony', 'linen', 'aurora', 'graphite', 'cobalt', 'modern', 'backend', 'audit', 'graduate', 'brand', 'amber', 'forest', 'trial', 'social'];
+const featured = ['default', 'dossier', 'peony', 'linen', 'aurora', 'graphite', 'cobalt', 'modern', 'backend', 'audit', 'graduate', 'brand', 'amber', 'forest', 'trial', 'social'];
 const rank = (id: string) => featured.includes(id) ? featured.indexOf(id) : featured.length;
 const gallery = [...resumeThemes].sort((a, b) => rank(a.id) - rank(b.id));
 const sizeOptions = fontSizes.map((size) => ({ value: size, label: `${size}px` }));

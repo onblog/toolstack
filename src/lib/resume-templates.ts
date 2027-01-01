@@ -40,6 +40,8 @@ export function typography(
 
 export interface ResumeTheme {
   typography: ReturnType<typeof typography>;
+  pageMargin?: number;
+  alignDates?: boolean;
   id: string;
   accent: string;
   label: Label;

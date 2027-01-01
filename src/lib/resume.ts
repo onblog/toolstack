@@ -215,9 +215,21 @@ export const findResumeFont = (id: string): ResumeFont =>
 
 export const resumeThemes: ResumeTheme[] = [
   {
-    id: 'default', layout: 'paper', accent: '#171717', label: { en: 'Default', zh: '默认' },
+    id: 'default', layout: 'paper', pageMargin: 10, alignDates: true, accent: '#171717', label: { en: 'Default', zh: '默认' },
     typography: typography('system', 16, 26, 20, 18, 1.7, 0.5),
     note: { en: 'Monochrome, with a top-right photo and right-aligned dates.', zh: '黑白单栏，照片居右，经历日期右对齐。' }
+  },
+  {
+    id: 'dossier', layout: 'paper', accent: '#171717', label: { en: 'Multi-page CV', zh: '多页履历' },
+    typography: typography('system', 14, 21, 17, 15, 1.5, 0.25),
+    pageMargin: 12,
+    alignDates: true,
+    keywords: '多页 长简历 详细履历 项目经历 技术 工程师 multi-page long resume projects',
+    outline: { zh: '工作经历 · 教育经历 · 专业技能 · 荣誉奖项', en: 'Experience · Education · Skills · Awards' },
+    note: {
+      zh: '居中页首，日期靠右。用 ### 标注公司、#### 标注项目，分页时标题与下文尽量保持在一起。',
+      en: 'Centred header and right-aligned dates. Use ### for employers and #### for projects to keep headings with the text that follows.'
+    }
   },
   {
     id: 'modern', layout: 'aside', accent: '#175d94', label: { en: 'Bay', zh: '海湾蓝' },
@@ -360,7 +372,7 @@ export interface ResumeConfig {
 export function templateDefaults(themeId: string): ResumeConfig {
   const theme = findResumeTheme(themeId);
   return {
-    pageMargin: theme.id === DEFAULT_RESUME_THEME_ID ? 10 : A4.marginMm,
+    pageMargin: theme.pageMargin ?? A4.marginMm,
     letterSpacing: 'default',
     headingBefore: 'default',
     headingAfter: 'default',

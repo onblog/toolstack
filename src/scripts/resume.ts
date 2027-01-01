@@ -587,7 +587,7 @@ if (root && editor && preview) {
         const choice = target.nextElementSibling as HTMLButtonElement;
         const theme = findResumeTheme(choice.dataset.theme!);
         const sheet = sample.cloneNode(true) as HTMLElement;
-        if (theme.id === DEFAULT_RESUME_CONFIG.themeId) alignDates(sheet);
+        if (theme.alignDates) alignDates(sheet);
         arrangePortrait(sheet, theme, iconMap);
         sheet.className = `rs-preview ${templateClasses(theme)}`;
         for (const [name, value] of Object.entries(resumeVariables(templateDefaults(theme.id)))) {
@@ -606,8 +606,9 @@ if (root && editor && preview) {
   const render = () => {
     const config = readConfig();
     typeset(preview, editor.value);
-    if (config.themeId === DEFAULT_RESUME_CONFIG.themeId) alignDates(preview);
-    arrangePortrait(preview, findResumeTheme(config.themeId), iconMap);
+    const theme = findResumeTheme(config.themeId);
+    if (theme.alignDates) alignDates(preview);
+    arrangePortrait(preview, theme, iconMap);
     apply(config);
     paginate();
     save();

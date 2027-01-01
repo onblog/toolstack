@@ -224,13 +224,42 @@
 }
 .theme-default .rs-content h3 { margin-bottom: .16em; }
 .theme-default .rs-content p:has(> strong:only-child) { margin-bottom: .12em; }
-.theme-default .rs-entry { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1em; }
-.theme-default .rs-entry > :first-child { min-width: 0; }
+:is(.theme-default,.theme-dossier) .rs-entry { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1em; }
+:is(.theme-default,.theme-dossier) .rs-entry > :first-child { min-width: 0; }
 .theme-default .rs-entry strong { font-size: 1.1em; }
-.theme-default .rs-dates {
+:is(.theme-default,.theme-dossier) .rs-dates {
   margin-left: auto; color: var(--rs-body-color, #757575);
   font-size: var(--rs-font-size); font-weight: 400; font-variant-numeric: tabular-nums;
 }
+
+/* A centred first-page header and a single continuous column for long CVs. */
+.theme-dossier {
+  --rs-text: #202020;
+  --portrait: 76px;
+  --height: 94px;
+  --round: 0;
+  --gap: calc(.8em + var(--rs-paragraph));
+}
+.theme-dossier .rs-identity { display: grid; grid-template-columns: minmax(0,1fr); gap: 0; }
+.theme-dossier .rs-details { grid-area: 1 / 1; text-align: center; }
+.theme-dossier .rs-photo { grid-area: 1 / 1; justify-self: end; }
+.theme-dossier .rs-photo:only-child { justify-self: center; }
+.theme-dossier .rs-photo + .rs-details { padding-inline: calc(var(--portrait) + 1em); }
+.theme-dossier .rs-details h1 { margin-bottom: .32em; }
+.theme-dossier .rs-details p { margin: 0; }
+.theme-dossier .rs-section > h2 {
+  border-bottom: 1px solid var(--rule); padding-bottom: .13em; margin-bottom: .42em; font-weight: 700;
+}
+.theme-dossier .rs-content :is(h3,h4) {
+  margin: calc(.5em + var(--rs-paragraph)) 0 var(--rs-paragraph);
+  line-height: 1.4; font-weight: 700;
+}
+.theme-dossier .rs-content h4 { font-size: 1em; }
+.theme-dossier .rs-content > :first-child { margin-top: 0; }
+.theme-dossier .rs-dates { color: var(--rs-body-color, var(--rs-text)); }
+.theme-dossier .rs-content :is(p,li) { orphans: 2; widows: 2; }
+.theme-dossier .rs-content > p.rs-entry { break-after: avoid; }
+
 .theme-classic { --direction: column; --portrait: 76px; --height: 96px; --round: 0; }
 .theme-classic .rs-identity { text-align: center; gap: .55em; }
 .theme-classic h1 { letter-spacing: .14em; }

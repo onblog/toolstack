@@ -22,6 +22,31 @@ export function resumePages(root: HTMLElement, margin: number): Span[] {
   }
   const capacity = pageCapacity(origin.width, margin);
   const blocks = [...lines];
+  if (root.classList.contains('theme-dossier')) {
+    // Keep short entries intact. Longer text can break between lines, leaving
+    // at least two lines on either side of a page break when possible.
+    for (const el of root.querySelectorAll('.rs-identity, .rs-content p, .rs-content li, .rs-inline-row')) {
+      const box = el.getBoundingClientRect();
+      const top = box.top - origin.top;
+      const bottom = box.bottom - origin.top;
+      if (!box.height) continue;
+      const label = el.matches('p') && el.firstElementChild?.matches('strong') &&
+        el.firstElementChild.textContent?.trim() === el.textContent?.trim();
+      if ((label || el.matches('p.rs-entry')) && box.height < capacity / 4) {
+        const next = lines.find(line => line.top >= bottom);
+        if (next && next.top - bottom < 60) blocks.push({ top, bottom: next.bottom });
+      }
+      const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
+      if (!Number.isFinite(lineHeight)) continue;
+      if (box.height <= Math.min(capacity / 4, 4 * lineHeight + 1) ||
+          (el.matches('.rs-identity') && box.height < capacity / 3)) {
+        blocks.push({ top, bottom });
+      } else if (!el.querySelector('ul, ol, p')) {
+        // A cut within either outer line pair would leave a single line behind.
+        blocks.push({ top, bottom: top + 1.5 * lineHeight }, { top: bottom - 1.5 * lineHeight, bottom });
+      }
+    }
+  }
   // A short pair of columns should travel together. Leave long sections
   // splittable at line boundaries instead of pushing a full column forward.
   for (const section of root.querySelectorAll('.layout-columns .rs-section')) {

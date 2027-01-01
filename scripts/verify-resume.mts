@@ -184,11 +184,14 @@ section('catalogue');
 check('font ids are unique', new Set(resumeFonts.map((font) => font.id)).size, resumeFonts.length);
 check('theme ids are unique', new Set(resumeThemes.map((theme) => theme.id)).size, resumeThemes.length);
 check('colour ids are unique', new Set(titleColors.map((color) => color.id)).size, titleColors.length);
-check('sixty templates', resumeThemes.length, 60);
+check('61 templates', resumeThemes.length, 61);
+check('multi-page CV is a separate paper template', findResumeTheme('dossier').layout, 'paper');
+check('multi-page CV aligns dates', findResumeTheme('dossier').alignDates, true);
+check('multi-page CV uses 12mm margins', templateDefaults('dossier').pageMargin, 12);
 const industry = resumeThemes.filter(t => t.group);
 check('eight industry categories', new Set(industry.map(t => t.group)).size, 8);
 for (const layout of Object.keys(layouts)) {
-  check(layout + ' template count', resumeThemes.filter(t => t.layout === layout).length, layout === 'portrait' ? 10 : 5);
+  check(layout + ' template count', resumeThemes.filter(t => t.layout === layout).length, layout === 'portrait' ? 10 : layout === 'paper' ? 6 : 5);
 }
 check('all templates have unique document classes', new Set(resumeThemes.map(templateClasses)).size, resumeThemes.length);
 for (const theme of resumeThemes.filter(t => t.layout === 'portrait')) {
