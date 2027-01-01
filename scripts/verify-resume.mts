@@ -76,8 +76,8 @@ check('fit keeps every template readable and uses valid controls', resumeThemes.
   return [...onePageCandidates(original)].every(step => {
     const normalized = normalizeResumeConfig(step);
     return (Object.keys(step) as (keyof typeof step)[]).every(key => normalized[key] === step[key]) &&
-      step.globalFontSize >= 14 && step.h1FontSize >= 22 && step.h2FontSize >= 18 && step.h3FontSize >= 16 &&
-      step.lineHeight >= 1.5 && step.listLineHeight >= 1.5 && step.paragraphSpacing >= .5 && step.pageMargin >= 10;
+      step.globalFontSize >= 14 && step.h1FontSize >= 20 && step.h2FontSize >= 17 && step.h3FontSize >= 15 &&
+      step.lineHeight >= 1.4 && step.listLineHeight >= 1.4 && step.paragraphSpacing >= .25 && step.pageMargin >= 10;
   });
 }), true);
 
@@ -136,14 +136,15 @@ const repaired = fitResume(oldFit, () => false);
 check('old cramped drafts recover on fit',
   [repaired.globalFontSize, repaired.h1FontSize, repaired.h2FontSize, repaired.h3FontSize,
     repaired.lineHeight, repaired.listLineHeight, repaired.paragraphSpacing, repaired.pageMargin],
-  [14, 22, 18, 16, 1.5, 1.5, .5, 10]);
+  [14, 20, 17, 15, 1.4, 1.4, .25, 10]);
+check('custom heading gaps tighten to a quarter em', [compact.headingBefore, compact.headingAfter], [.25, .25]);
 check('manual settings remain available', oldFit.globalFontSize, 12);
 check('overflow retains the most compact layout', compact, fits[fits.length - 1]);
 check('repeating fit at the limit preserves settings', fitResume(compact, () => false), compact);
 check('fit tries smaller margins before shrinking text',
   fits.some(c => c.pageMargin === 10 && c.globalFontSize === advanced.globalFontSize), true);
 check('fit preserves weights and restores readable gaps',
-  fits.every(c => c.bodyWeight === 500 && c.headingWeight === 800 && c.headingBefore === .5 && c.letterSpacing === 0), true);
+  fits.every(c => c.bodyWeight === 500 && c.headingWeight === 800 && c.headingBefore === .25 && c.letterSpacing === 0), true);
 check('font size clamped up', normalizeResumeConfig({ globalFontSize: 99 }).globalFontSize, RESUME_FONT_SIZE_MAX);
 check('font size clamped down', normalizeResumeConfig({ globalFontSize: 1 }).globalFontSize, RESUME_FONT_SIZE_MIN);
 check('font size rounded', normalizeResumeConfig({ globalFontSize: 14.6 }).globalFontSize, 15);
@@ -156,7 +157,7 @@ const independentVars = resumeVariables(independent);
 check('independent list spacing', independentVars['--rs-list-line-height'], '1.9');
 check('list spacing leaves paragraphs unchanged', independentVars['--rs-line-height'], '1');
 const compactLists = fitResume(independent, () => false);
-check('fitting protects both paragraphs and lists', [compactLists.lineHeight, compactLists.listLineHeight], [1.5, 1.5]);
+check('fitting protects both paragraphs and lists', [compactLists.lineHeight, compactLists.listLineHeight], [1.4, 1.4]);
 check('line height snaps onto the scale', normalizeResumeConfig({ lineHeight: '1.9' }).lineHeight, 1.9);
 check('spacing snaps onto the scale', normalizeResumeConfig({ paragraphSpacing: '0.75' }).paragraphSpacing, 0.75);
 

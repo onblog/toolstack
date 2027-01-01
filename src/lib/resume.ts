@@ -745,8 +745,8 @@ export function prepareResumeMarkdown(source: string): string {
 // Apply these limits only when fitting a multi-page resume. Older fitted drafts
 // can already be below the limits, so repair them before measuring candidates.
 const fitMinimum = {
-  globalFontSize: 14, h1FontSize: 22, h2FontSize: 18, h3FontSize: 16,
-  lineHeight: 1.5, listLineHeight: 1.5, paragraphSpacing: .5, pageMargin: 10
+  globalFontSize: 14, h1FontSize: 20, h2FontSize: 17, h3FontSize: 15,
+  lineHeight: 1.4, listLineHeight: 1.4, paragraphSpacing: .25, pageMargin: 10
 } as const;
 
 export function* onePageCandidates(original: ResumeConfig): Generator<ResumeConfig> {
@@ -756,13 +756,13 @@ export function* onePageCandidates(original: ResumeConfig): Generator<ResumeConf
   }
   if (current.letterSpacing !== 'default') current.letterSpacing = Math.max(current.letterSpacing, 0);
   for (const key of ['headingBefore', 'headingAfter'] as const) {
-    if (current[key] !== 'default') current[key] = Math.max(current[key], .5);
+    if (current[key] !== 'default') current[key] = Math.max(current[key], fitMinimum.paragraphSpacing);
   }
   if ((Object.keys(current) as (keyof ResumeConfig)[]).some(key => current[key] !== original[key])) {
     yield { ...current };
   }
   for (const key of ['letterSpacing', 'headingBefore', 'headingAfter'] as const) {
-    const target = key === 'letterSpacing' ? 0 : .5;
+    const target = key === 'letterSpacing' ? 0 : fitMinimum.paragraphSpacing;
     if (current[key] !== 'default' && current[key] > target) {
       current[key] = target;
       yield { ...current };
