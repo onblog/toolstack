@@ -1,6 +1,6 @@
 import { formatResumeRows } from '../lib/resume-rows';
 import { arrangePortrait } from '../lib/resume-portrait';
-import { pageCapacity, resumePages } from '../lib/resume-pagination';
+import { pageCapacity, previewColumns, resumePages, sheetGap } from '../lib/resume-pagination';
 import { marked } from 'marked';
 import { templateClasses, templateOutline } from '../lib/resume-templates';
 import { downloadBlob, loadImageElement, readAsDataUrl } from '../lib/image';
@@ -635,8 +635,10 @@ if (root && editor && preview) {
   let previousLeft = 0;
   let zoom = 1;
   let fitWidth = false;
-  let singleView: { zoom: number; fitWidth: boolean; page: number } | undefined;
-  const minZoom = () => singleView ? Math.min(.25, (scroll.clientWidth - 32) / stack.offsetWidth) : .25;
+  let singleView: { zoom: number; fitWidth: boolean } | undefined;
+  let columns = 1;
+  let anchorPage = 0;
+  stack.style.setProperty('--rs-sheet-gap', sheetGap + 'px');
   let gestureStart: number | undefined;
 
   const scalePages = (next: number, pointer?: { clientX: number; clientY: number }) => {
@@ -647,16 +649,43 @@ if (root && editor && preview) {
     const before = frame.getBoundingClientRect();
     const pageX = (x - before.left) / zoom;
     const pageY = (y - before.top) / zoom;
-    zoom = Math.max(minZoom(), Math.min(2.5, next));
+    const target = Math.max(.25, Math.min(2.5, next));
+    const count = singleView ? previewColumns(scroll.clientWidth - 32, target, stack.childElementCount) : 1;
+    // A column change moves sheets between rows. Anchor on the page under
+    // the pinch, or the previously visible sheet when using the toolbar.
+    const reflow = count !== columns;
+    let anchor: Element | undefined;
+    let offset = 0;
+    const anchorY = pointer ? y : viewport.top + 16;
+    if (reflow) {
+      const sheets = [...stack.children];
+      const first = sheets.findIndex(sheet => sheet.getBoundingClientRect().bottom > anchorY);
+      const pointed = pointer ? sheets.findIndex(sheet => {
+        const rect = sheet.getBoundingClientRect();
+        return rect.left <= x && x <= rect.right && rect.top <= y && y <= rect.bottom;
+      }) : -1;
+      if (pointed >= 0) anchorPage = pointed;
+      else if (anchorPage < first || anchorPage >= first + columns || !sheets[anchorPage]) anchorPage = Math.max(0, first);
+      anchor = sheets[anchorPage];
+      offset = (anchorY - anchor.getBoundingClientRect().top) / zoom;
+      columns = count;
+      stack.style.setProperty('--rs-columns', String(columns));
+    }
+    zoom = target;
     frame.style.width = stack.offsetWidth * zoom + 'px';
     frame.style.height = stack.offsetHeight * zoom + 'px';
     stack.style.transform = `scale(${zoom})`;
     percent.value = Math.round(zoom * 100) + '%';
-    smaller.disabled = zoom <= minZoom();
+    smaller.disabled = zoom <= .25;
     larger.disabled = zoom >= 2.5;
     // Auto margins change when the page grows wider than the viewport.
     const after = frame.getBoundingClientRect();
-    scroll.scrollBy(after.left + pageX * zoom - x, after.top + pageY * zoom - y);
+    if (anchor) {
+      scroll.scrollLeft = 0;
+      scroll.scrollTop += anchor.getBoundingClientRect().top + offset * zoom - anchorY;
+    } else {
+      scroll.scrollBy(after.left + pageX * zoom - x, after.top + pageY * zoom - y);
+    }
   };
   const resizePages = () => scalePages(fitWidth ? (scroll.clientWidth - 32) / stack.offsetWidth : zoom);
   const setSpread = (enabled: boolean) => {
@@ -665,26 +694,12 @@ if (root && editor && preview) {
     spread.disabled = !enabled && stack.childElementCount < 2;
   };
   spread.addEventListener('click', () => {
-    // Anchor to the current sheet, including the right-hand page when returning
-    // to the same pair. Scaling the stack leaves pagination and PDF untouched.
-    const sheets = [...stack.children];
-    const top = scroll.getBoundingClientRect().top + 16;
-    const first = sheets.findIndex(sheet => sheet.getBoundingClientRect().bottom > top);
-    const page = singleView?.page === first + 1 ? first + 1 : Math.max(0, first);
-    const offset = (top - sheets[page].getBoundingClientRect().top) / zoom;
-    if (singleView) {
-      fitWidth = singleView.fitWidth;
-      zoom = singleView.zoom;
-      singleView = undefined;
-    } else {
-      singleView = { zoom, fitWidth, page };
-      fitWidth = true;
-    }
+    const previous = singleView;
+    singleView = previous ? undefined : { zoom, fitWidth };
     setSpread(!!singleView);
-    resizePages();
+    fitWidth = previous?.fitWidth ?? false;
+    scalePages(fitWidth ? (scroll.clientWidth - 32) / A4.widthPx : previous?.zoom ?? 1);
     scroll.scrollLeft = 0;
-    const sheetTop = sheets[page].getBoundingClientRect().top - stack.getBoundingClientRect().top;
-    scroll.scrollTop = sheetTop + offset * zoom;
   });
   const changeZoom = (delta: number) => {
     fitWidth = false;
@@ -693,8 +708,9 @@ if (root && editor && preview) {
   smaller.addEventListener('click', () => changeZoom(-10));
   larger.addEventListener('click', () => changeZoom(10));
   viewer.querySelector('[data-fit-width]')!.addEventListener('click', () => {
-    fitWidth = true;
-    resizePages();
+    // Fit the current row once, then let window changes reflow the spread.
+    fitWidth = !singleView;
+    scalePages((scroll.clientWidth - 32) / stack.offsetWidth);
   });
 
   // Chromium and Firefox deliver a trackpad pinch as a Ctrl+wheel stream.
@@ -745,6 +761,9 @@ if (root && editor && preview) {
     gestureStart = undefined;
     resizeViewer.disconnect();
     singleView = undefined;
+    columns = 1;
+    anchorPage = 0;
+    stack.style.removeProperty('--rs-columns');
     setSpread(false);
     stack.style.removeProperty('transform');
     frame.style.removeProperty('height');

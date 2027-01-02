@@ -333,10 +333,10 @@
   }
 }
 .rs-pages { width: max-content; margin: 0 auto; }
-.rs-viewer .rs-pages.rs-paired {
+.rs-viewer .rs-pages {
   display: grid;
-  grid-template-columns: repeat(2, max-content);
-  column-gap: 20px;
+  grid-template-columns: repeat(var(--rs-columns, 1), max-content);
+  column-gap: var(--rs-sheet-gap);
 }
 .rs-pages .rs-paper { box-shadow: 0 2px 8px rgba(0,0,0,.16); }
 .rs-page-crop { overflow: clip; }

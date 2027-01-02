@@ -1,5 +1,12 @@
 import { A4 } from './resume.ts';
 
+export const sheetGap = 20;
+
+export function previewColumns(available: number, zoom: number, count: number) {
+  const fitting = Math.floor((available / zoom + sheetGap + 1e-6) / (A4.widthPx + sheetGap));
+  return Math.max(1, Math.min(count, fitting));
+}
+
 export type Span = { top: number; bottom: number };
 
 export const pageCapacity = (width: number, margin: number = A4.marginMm) =>

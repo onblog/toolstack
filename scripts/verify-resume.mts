@@ -1,4 +1,4 @@
-import { pageCapacity, splitPages } from '../src/lib/resume-pagination.ts';
+import { pageCapacity, previewColumns, splitPages } from '../src/lib/resume-pagination.ts';
 import { layouts, templateClasses, templateOutline } from '../src/lib/resume-templates.ts';
 import {
   A4,
@@ -61,6 +61,11 @@ const check = (label: string, actual: unknown, expected: unknown) => {
 const section = (title: string) => console.log(`\n${title}`);
 
 section('A4 pagination and fitting');
+check('spread keeps one column below the two-sheet threshold', previewColumns(1607, 1, 7), 1);
+check('spread includes the scaled gutter', previewColumns(1608, 1, 7), 2);
+check('spread adds columns when zooming out', previewColumns(1608, .5, 7), 3);
+check('spread does not reserve empty columns', previewColumns(2400, .4, 2), 2);
+check('spread permits horizontal scrolling on narrow screens', previewColumns(340, 1, 3), 1);
 check('8mm margins use the printable area', pageCapacity(776, 8), 1124);
 check('25mm margins use the printable area', pageCapacity(640, 25), 988);
 check('A4 content aspect ratio', pageCapacity(680.625), 1009);
