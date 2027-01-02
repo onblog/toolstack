@@ -307,6 +307,7 @@ if (root && editor && preview) {
 
   const scroll = root.querySelector<HTMLElement>('.rs-scroll')!;
   const stack = root.querySelector<HTMLElement>('[data-pages]')!;
+  const spread = root.querySelector<HTMLButtonElement>('[data-spread]')!;
   // Keep the original readable once for assistive technology. Only the
   // visual copies are clipped, with page numbers outside the print area.
   stack.setAttribute('aria-hidden', 'true');
@@ -339,15 +340,18 @@ if (root && editor && preview) {
       crop.style.height = (bottom - top) + 'px';
       crop.dataset.top = String(top);
       paper.append(crop);
-      fragment.append(paper);
       if (pages.length > 5) nearby.observe(crop);
       else populatePage(crop);
       const label = document.createElement('div');
       label.className = 'rs-page-label';
       label.textContent = `${index + 1} / ${pages.length}`;
-      fragment.append(label);
+      const sheet = document.createElement('div');
+      sheet.className = 'rs-sheet';
+      sheet.append(paper, label);
+      fragment.append(sheet);
     });
     stack.replaceChildren(fragment);
+    spread.disabled = pages.length < 2 && !stack.classList.contains('rs-paired');
     const chars = editor.value.replace(/\s/g, '').length;
     if (stats) stats.textContent = text(
       `${chars} characters · ${pages.length} page${pages.length === 1 ? '' : 's'}`,
@@ -631,6 +635,8 @@ if (root && editor && preview) {
   let previousLeft = 0;
   let zoom = 1;
   let fitWidth = false;
+  let singleView: { zoom: number; fitWidth: boolean; page: number } | undefined;
+  const minZoom = () => singleView ? Math.min(.25, (scroll.clientWidth - 32) / stack.offsetWidth) : .25;
   let gestureStart: number | undefined;
 
   const scalePages = (next: number, pointer?: { clientX: number; clientY: number }) => {
@@ -641,18 +647,45 @@ if (root && editor && preview) {
     const before = frame.getBoundingClientRect();
     const pageX = (x - before.left) / zoom;
     const pageY = (y - before.top) / zoom;
-    zoom = Math.max(.25, Math.min(2.5, next));
-    frame.style.width = A4.widthPx * zoom + 'px';
+    zoom = Math.max(minZoom(), Math.min(2.5, next));
+    frame.style.width = stack.offsetWidth * zoom + 'px';
     frame.style.height = stack.offsetHeight * zoom + 'px';
     stack.style.transform = `scale(${zoom})`;
     percent.value = Math.round(zoom * 100) + '%';
-    smaller.disabled = zoom <= .25;
+    smaller.disabled = zoom <= minZoom();
     larger.disabled = zoom >= 2.5;
     // Auto margins change when the page grows wider than the viewport.
     const after = frame.getBoundingClientRect();
     scroll.scrollBy(after.left + pageX * zoom - x, after.top + pageY * zoom - y);
   };
-  const resizePages = () => scalePages(fitWidth ? (scroll.clientWidth - 32) / A4.widthPx : zoom);
+  const resizePages = () => scalePages(fitWidth ? (scroll.clientWidth - 32) / stack.offsetWidth : zoom);
+  const setSpread = (enabled: boolean) => {
+    stack.classList.toggle('rs-paired', enabled);
+    spread.textContent = enabled ? text('Single page', '单列展示') : text('Side by side', '并排展示');
+    spread.disabled = !enabled && stack.childElementCount < 2;
+  };
+  spread.addEventListener('click', () => {
+    // Anchor to the current sheet, including the right-hand page when returning
+    // to the same pair. Scaling the stack leaves pagination and PDF untouched.
+    const sheets = [...stack.children];
+    const top = scroll.getBoundingClientRect().top + 16;
+    const first = sheets.findIndex(sheet => sheet.getBoundingClientRect().bottom > top);
+    const page = singleView?.page === first + 1 ? first + 1 : Math.max(0, first);
+    const offset = (top - sheets[page].getBoundingClientRect().top) / zoom;
+    if (singleView) {
+      fitWidth = singleView.fitWidth;
+      zoom = singleView.zoom;
+      singleView = undefined;
+    } else {
+      singleView = { zoom, fitWidth, page };
+      fitWidth = true;
+    }
+    setSpread(!!singleView);
+    resizePages();
+    scroll.scrollLeft = 0;
+    const sheetTop = sheets[page].getBoundingClientRect().top - stack.getBoundingClientRect().top;
+    scroll.scrollTop = sheetTop + offset * zoom;
+  });
   const changeZoom = (delta: number) => {
     fitWidth = false;
     scalePages(Math.round(zoom * 100 + delta) / 100);
@@ -711,6 +744,8 @@ if (root && editor && preview) {
   viewer.addEventListener('close', () => {
     gestureStart = undefined;
     resizeViewer.disconnect();
+    singleView = undefined;
+    setSpread(false);
     stack.style.removeProperty('transform');
     frame.style.removeProperty('height');
     frame.style.removeProperty('width');

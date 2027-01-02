@@ -202,6 +202,7 @@ const sizeOptions = fontSizes.map((size) => ({ value: size, label: `${size}px` }
         <button class="button-secondary" type="button" data-zoom-out aria-label={zh ? '缩小' : 'Zoom out'}>−</button>
         <output data-zoom-value></output>
         <button class="button-secondary" type="button" data-zoom-in aria-label={zh ? '放大' : 'Zoom in'}>+</button>
+        <button class="button-secondary" type="button" data-spread>{zh ? '并排展示' : 'Side by side'}</button>
         <button class="button-secondary" type="button" data-fit-width>{zh ? '适宽' : 'Fit width'}</button>
       </div>
       <button class="button-secondary" type="button" data-exit-viewer autofocus>{zh ? '关闭' : 'Close'}</button>
