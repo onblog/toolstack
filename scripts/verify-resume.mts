@@ -81,7 +81,7 @@ check('fit keeps every template readable and uses valid controls', resumeThemes.
   return [...onePageCandidates(original)].every(step => {
     const normalized = normalizeResumeConfig(step);
     return (Object.keys(step) as (keyof typeof step)[]).every(key => normalized[key] === step[key]) &&
-      step.globalFontSize >= 14 && step.h1FontSize >= 16 && step.h2FontSize >= 15 && step.h3FontSize >= 14 &&
+      step.globalFontSize >= 14 && step.h1FontSize >= 17 && step.h2FontSize >= 16 && step.h3FontSize >= 15 &&
       step.lineHeight >= 1.4 && step.listLineHeight >= 1.4 && step.paragraphSpacing >= .25 && step.pageMargin >= 10;
   });
 }), true);
@@ -141,7 +141,7 @@ const repaired = fitResume(oldFit, () => false);
 check('old cramped drafts recover on fit',
   [repaired.globalFontSize, repaired.h1FontSize, repaired.h2FontSize, repaired.h3FontSize,
     repaired.lineHeight, repaired.listLineHeight, repaired.paragraphSpacing, repaired.pageMargin],
-  [14, 16, 15, 14, 1.4, 1.4, .25, 10]);
+  [14, 17, 16, 15, 1.4, 1.4, .25, 10]);
 check('custom heading gaps tighten to a quarter em', [compact.headingBefore, compact.headingAfter], [.25, .25]);
 check('manual settings remain available', oldFit.globalFontSize, 12);
 check('overflow retains the most compact layout', compact, fits[fits.length - 1]);

@@ -745,7 +745,7 @@ export function prepareResumeMarkdown(source: string): string {
 // Apply these limits only when fitting a multi-page resume. Older fitted drafts
 // can already be below the limits, so repair them before measuring candidates.
 const fitMinimum = {
-  globalFontSize: 14, h1FontSize: 16, h2FontSize: 15, h3FontSize: 14,
+  globalFontSize: 14, h1FontSize: 17, h2FontSize: 16, h3FontSize: 15,
   lineHeight: 1.4, listLineHeight: 1.4, paragraphSpacing: .25, pageMargin: 10
 } as const;
 
