@@ -30,7 +30,7 @@ function layoutLine(doc: Document, line: Node[]): HTMLElement | undefined {
 
 export function formatResumeRows(body: HTMLElement) {
   const doc = body.ownerDocument;
-  for (const block of body.querySelectorAll('p,h1,h3,h4,h5,h6')) {
+  for (const block of body.querySelectorAll('p,h1,h2,h3,h4,h5,h6')) {
     if (block.closest('pre,code,table,textarea') || !separator.test(block.textContent ?? '')) continue;
     // Marked can combine adjacent Markdown lines in one paragraph.
     const lines: Node[][] = [[]];

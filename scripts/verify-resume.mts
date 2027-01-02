@@ -343,7 +343,7 @@ for (const locale of ['zh', 'en'] as const) {
   const icons = [{ id: 'target', zh: '求职意向', en: 'Objective' }, { id: 'star', zh: '亮点', en: 'Highlights' }];
   const prompt = resumePrompt(locale, icons);
   check(locale + ' prompt demonstrates equal fields and right alignment',
-    [' || ', ' >> '].every(marker => prompt.includes(marker)), true);
+    [' || ', ' >> '].every(marker => [...prompt.matchAll(/(?<!#)## [^\n"」]+/g)].some(match => match[0].includes(marker))), true);
   check('prompt includes every supplied icon and label', icons.every(icon => prompt.includes(`icon:${icon.id} ${icon[locale]}`)), true);
   check('prompt explains headings and icons', ['# ', '## icon:work', '### ', 'icon:phone', 'icon:email'].every(part => prompt.includes(part)), true);
 }

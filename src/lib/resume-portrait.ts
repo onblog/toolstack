@@ -73,7 +73,8 @@ export function arrangePortrait(page: HTMLElement, theme: ResumeTheme, icons: Re
       continue;
     }
     const heading = node.querySelector('h2')!;
-    const label = heading.textContent ?? '';
+    const firstField = heading.querySelector<HTMLElement>(':scope > .rs-inline-row > :first-child');
+    const label = (firstField ?? heading).textContent ?? '';
     if ((id === 'sakura' || id === 'aurora') && !heading.querySelector('svg')) {
       const key = education.test(label)
         ? 'school'
@@ -90,7 +91,7 @@ export function arrangePortrait(page: HTMLElement, theme: ResumeTheme, icons: Re
       if (icon) {
         icon.setAttribute('class', 'rs-icon');
         icon.setAttribute('aria-hidden', 'true');
-        heading.prepend(icon, ' ');
+        (firstField ?? heading).prepend(icon, ' ');
       }
     }
     if (wide) {
@@ -99,7 +100,7 @@ export function arrangePortrait(page: HTMLElement, theme: ResumeTheme, icons: Re
         (node.textContent?.length ?? 0) < 140
       )
         node.classList.add('rs-compact');
-      if (id === 'cobalt') {
+      if (id === 'cobalt' && !firstField) {
         const tab = document.createElement('span');
         tab.append(...heading.childNodes);
         heading.append(tab);
